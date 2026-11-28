@@ -326,6 +326,8 @@ export function evalBL(hist){const R=(hist||[]).filter(e=>e.r&&e.p&&e.bl);if(!R.
   return{n:R.length,model:sc("bl"),bsd:sc("p"),sk:R2.length?{n:R2.length,stack:sc2("sk"),bsd:sc2("p")}:{n:0}}}   // V21: penilaian langsung lapisan koreksi
 // V59: penilaian UJI MAJU koreksi faktor saja — hanya laga dengan angka fx yang tercatat sebelum kickoff (riwayat dibekukan saat kickoff).
 // diff = rata-rata (log loss fx − log loss BSD) per laga (negatif = faktor lebih baik), se = galat baku. Laga tanpa hasil/ditunda tidak dinilai.
+// V63: satu pembuat isi bsd-eval.json untuk bsd.mjs DAN highlightly.mjs (dulu highlightly menulis ulang tanpa fxf)
+export function evalDoc(hist,now){return{updated:new Date(now).toISOString(),...evalHistory(hist),move:evalMove(hist),risk:evalRisk(hist),bl:evalBL(hist),fxf:evalFx(hist),rk:recapOf(hist,now),miss:evalMiss(hist,now)}}
 export function evalFx(hist){const R=(hist||[]).filter(e=>e&&e.r&&e.p&&e.fx&&e.fx.length===3);if(!R.length)return{n:0};
   const L=(p,o)=>-Math.log(Math.max(p[o]/100,1e-6)),am=p=>p.indexOf(Math.max(...p));let lb=0,lf=0,ab=0,af=0;const d=[];
   for(const e of R){const o=e.r[0]>e.r[1]?0:e.r[0]===e.r[1]?1:2,x=L(e.p,o),y=L(e.fx,o);lb+=x;lf+=y;d.push(y-x);if(am(e.p)===o)ab++;if(am(e.fx)===o)af++}
@@ -794,7 +796,7 @@ async function main(){
     {const HM=new Map(hist.map(e=>[e.id,e]));for(const m of matches){if(m.status!=="FT"||!m.eid)continue;const e=HM.get(m.eid);if(e&&e.p)m.pm={p:e.p,bl:e.bl||null}}}
     // V52: potret sebelum/sesudah line-up resmi ikut tayang di laga (tanpa daftar line-up perkiraan)
     {const HM=new Map(hist.map(e=>[e.id,e]));for(const m of matches){if(!m.eid)continue;const e=HM.get(m.eid);if(e&&(e.sp||e.sx))m.lx={sp:e.sp?{t:e.sp.t,p:e.sp.p,bl:e.sp.bl,k:e.sp.k}:null,sx:e.sx||null}}}deep.missF=fillMissFacts(hist,now,id=>{try{return JSON.parse(readFileSync(dir+"m/"+id+".json","utf8"))}catch(e){return null}});
-    writeState("bsd-history.json",hist,{dir});writeFileSync(dir+"bsd-eval.json",JSON.stringify({updated:new Date(now).toISOString(),...evalHistory(hist),move:evalMove(hist),risk:evalRisk(hist),bl:evalBL(hist),fxf:evalFx(hist),rk:recapOf(hist,now),miss:evalMiss(hist,now)}))}
+    writeState("bsd-history.json",hist,{dir});writeFileSync(dir+"bsd-eval.json",JSON.stringify(evalDoc(hist,now)))}
     // V50: arsip rekam jejak per bulan (tayang + data internal). Hanya bila riwayat terbaca (tidak menulis arsip dari riwayat kosong).
     if(hist.length){try{const I0=await readState("rekam-index.json"),prev=[],miss=[];if(I0&&Array.isArray(I0.months))for(const q of I0.months){const R=await readState("rekam-"+q.m+".json");if(R&&Array.isArray(R.rows))prev.push(...R.rows);else miss.push(q.m)}
       if(miss.length)throw new Error("arsip bulan "+miss.join(", ")+" tidak terbaca; arsip tidak ditulis ulang agar tidak menyusut");

@@ -406,7 +406,8 @@ console.log("OK    V57: uji coba faktor saja (walk-forward, test akhir terkunci)
  H=updateHistory(H,[{...mk([10,10,80]),status:"LIVE"}],ko+6e5);assert.deepEqual(H[0].fx,[45,28,27],"terkunci setelah kickoff");
  const K1=mergeRekam([],H,ko-6e5).rows,K2=mergeRekam(K1,[{...H[0],fx:[1,1,98],r:[1,0]}],ko+3*36e5);assert.deepEqual(K2.rows[0].fx,[45,28,27],"rekam jejak menolak angka baru setelah kickoff");assert.deepEqual(K2.rows[0].r,[1,0]);
  assert.equal(evalFx([]).n,0);const E=[{u:"a",p:[50,25,25],fx:[60,20,20],r:[1,0]},{u:"b",p:[50,25,25],fx:[40,35,25],r:[0,0]},{u:"c",p:[50,25,25],fx:null,r:[0,1]},{u:"d",p:[50,25,25],fx:[50,25,25],r:null}];
- const Q=evalFx(E),L=x=>-Math.log(x);assert.equal(Q.n,2,"hanya laga selesai dengan fx");
+ {const {evalDoc}=await import("./bsd.mjs"),{readFileSync:rf}=await import("node:fs");const D=evalDoc(E,Date.UTC(2026,10,28));assert.equal(D.fxf.n,2,"V63: bsd-eval memuat fxf");const src=rf(new URL("./highlightly.mjs",import.meta.url),"utf8");assert(/JSON\.stringify\(evalDoc\(/.test(src)&&!/bsd-eval\.json",JSON\.stringify\(\{/.test(src),"V63: highlightly menulis bsd-eval lewat evalDoc (tidak menghapus fxf)")}
+const Q=evalFx(E),L=x=>-Math.log(x);assert.equal(Q.n,2,"hanya laga selesai dengan fx");
  assert(Math.abs(Q.diff-((L(.6)-L(.5))+(L(.35)-L(.25)))/2)<1e-4&&Math.abs(Q.bsd.ll-(L(.5)+L(.25))/2)<1e-4&&Math.abs(Q.fx.ll-(L(.6)+L(.35))/2)<1e-4,"hitungan log loss & selisih: "+JSON.stringify(Q));
  assert.equal(Q.bsd.acc,50);assert.equal(Q.fx.acc,50);assert(Q.se>0)}
 console.log("OK    V59: uji maju faktor saja (tercatat sebelum kickoff, terkunci, dinilai)");
