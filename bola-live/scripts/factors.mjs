@@ -30,6 +30,8 @@ export function factorTests(ms,J,eu,cup){cup=cup||new Set();
     });
     // H2H: minimal 2 pertemuan sebelumnya (setahun terakhir) dan satu tim menang semuanya
     {const meet=H.L.slice(0,H.i).filter(x=>x.opp===m.a&&m.t-x.t<370*DAY);if(meet.length>=2){if(meet.every(x=>x.gf>x.ga))add("h2hDominan",res[0],pb[0],pp[0]);else if(meet.every(x=>x.gf<x.ga))add("h2hDominan",res[1],pb[1],pp[1])}}
+    // V65: H2H gaya uji arsip (lolos di arsip 10 liga): rata-rata selisih poin ≤5 pertemuan terakhir ≥ 0,4 untuk satu tim -> tim itu
+    {const meet=H.L.slice(0,H.i).filter(x=>x.opp===m.a).slice(-5);if(meet.length>=2){const v=meet.reduce((s,x)=>s+(x.gf>x.ga?1:x.gf<x.ga?-1:0),0)/meet.length;if(v>=.4)add("h2hKuat",res[0],pb[0],pp[0]);else if(v<=-.4)add("h2hKuat",res[1],pb[1],pp[1])}}
     // perjalanan jauh tim tamu
     if(m.tr!=null&&m.tr>=1500)add("tamuJauh",res[1],pb[1],pp[1]);
     // derby: seri

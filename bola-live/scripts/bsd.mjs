@@ -4,6 +4,7 @@ import {pathToFileURL} from "node:url";
 import {sleep,tfetch,cleanKey,outDir,overDeadline,deadline,ghWarn,siteBase,readPrev,readState,writeState,stateDir,prevDir} from "./net.mjs";
 import {fitModel,predictModel,rollingBacktest,score,rps,disagree,experiments,lineupExp,drawExp,drawShift,bestBlend,addTimes,probs,regulars,missingCore,adjustL,CORE,DEF,temper,bestTemp,tablesAt,tableTest,luckOf,strengthRanks,matchFeatures} from "./model.mjs";
 import {factorTests,EU_RE} from "./factors.mjs";
+import {teamIndex,formCheck,h2hScore} from "./checklist.mjs";
 import {trainStack,trainLean,trainFx,applyStack,trainMarket,marketP,poolMarket,labelOf} from "./stack.mjs";
 import {ingest as psIngest,compact as psCompact,teamSummary,valueOf,playerQuality,xiRatio,xiFromStats,startersOf,statRow,formOf,formNeedNames} from "./players.mjs";
 import {morningReport,reportText} from "./laporan.mjs";
@@ -726,10 +727,11 @@ async function main(){
       let fac=null;try{const eu=EUS,CUP=new Set((leagues||[]).filter(l=>/cup|coupe|copa del rey|taça|taca|pokal|puchar|piala|beker|kupa|coppa/i.test(l.name||"")&&!EU_RE.test(l.name||"")).map(l=>l.id));fac=factorTests(ms,J,eu,CUP);
         fac.cov={coach:Math.round(rows.filter(r=>r[12]!=null).length/rows.length*100),travel:Math.round(rows.filter(r=>r[11]!=null).length/rows.length*100),eu:eu.size}}catch(e){errors.push("uji faktor: "+e.message)}
       const M=fitModel(ms,now,{...(best?best.c:{}),sweeps:40});addTimes(M,every.filter(m=>m.hid!=null&&m.aid!=null).map(m=>({h:m.hid,a:m.aid,t:Date.parse(m.utc)})));
-      const pred={};for(const m of every){if(m.status!=="NS"||m.hid==null||m.aid==null||m.lid==null)continue;const a=M.team.get(m.hid),b=M.team.get(m.aid);if(!a||!b||a.n<4||b.n<4)continue;
+      const pred={},CKB=teamIndex(ms),nmOf=id=>(typeof NM!=="undefined"&&NM.get(id))||null;for(const m of every){if(m.status!=="NS"||m.hid==null||m.aid==null||m.lid==null)continue;const a=M.team.get(m.hid),b=M.team.get(m.aid);if(!a||!b||a.n<4||b.n<4)continue;
         const ev=EV.get(m.eid)||{},fe=FE.get("u"+m.eid)||{};const q=predictModel(M,{h:m.hid,a:m.aid,l:m.lid,n:ev.is_neutral_ground?1:0,t:Date.parse(m.utc),zv:ZV.has(m.hid)&&ZV.has(m.aid)?[ZV.get(m.hid),ZV.get(m.aid)]:null,dby:ev.is_local_derby?1:0,tb:fe.tb||null,nc:fe.nc||null});
         const SRk=strengthRanks(M,m.lid,curOf(m.lid,m.hid,m.aid)),sr=SRk.get(m.hid)!=null&&SRk.get(m.aid)!=null?[SRk.get(m.hid),SRk.get(m.aid),SRk.size]:null;
-        pred[m.eid]={x:q.xg.map(v=>Math.round(v*1000)/1000),r:q.rest,lp:q.lp,n:q.n,f:{tb:fe.tb?fe.tb.map(r2):null,nc:fe.nc||null,eu:fe.eu||null,tr:fe.tr||null,sr}}}
+        pred[m.eid]={x:q.xg.map(v=>Math.round(v*1000)/1000),r:q.rest,lp:q.lp,n:q.n,f:{tb:fe.tb?fe.tb.map(r2):null,nc:fe.nc||null,eu:fe.eu||null,tr:fe.tr||null,sr}};
+        try{const T0=Date.parse(m.utc);pred[m.eid].ck={fa:[formCheck(M,CKB,m.hid,T0,{nm:nmOf}),formCheck(M,CKB,m.aid,T0,{nm:nmOf})],h2:h2hScore(CKB,m.hid,m.aid,T0)}}catch(e){}}   // V65: daftar periksa 7 indikator (tampilan saja)
       MB={updated:new Date(now).toISOString(),srCur:6,temp:TT,xgCov:Math.round(xgCov*1000)/10,partial:span<RD-10,span:Math.round(span),nMatches:ms.length,nTeams:M.team.size,cfg:{...DEF,...(best?best.c:{})},hfa:M.hfa,rest:{own:M.bo,opp:M.bd},
         bt:best?{n:best.sc.n,model:best.sc,ev:{cut:new Date(tcut).toISOString(),tune:score(best.rb.filter(inA)),test:score(best.rb.filter(r=>!inA(r))),by:"setelan, V20 & suhu dari paruh pertama; test = paruh kedua"},joined:J.length,bsd:J.length?score(J,"b"):null,modelJ:J.length?score(J,"p"):null,blendAll:wa,holdout:hold,calib:cal,days:Number(process.env.BL_BT_DAYS??90)}:null,
         useful,w:wa?wa.w:1,core:CORE,cov:M.cov,xrHist:XRH?1:0,zvHist:ZVH?1:0,v20,stk:STK,blLg,dis:J.length?disagree(J):null,exp:J.length?experiments(J,id=>NM.get(id)||""):null,lu2:J.length&&typeof X2!=="undefined"&&X2&&X2.e?lineupExp(J,X2.e):null,drw:J.length?(()=>{try{const d=drawExp(J);if(d){const LGN=new Map((leagues||[]).map(l=>[l.id,l.name]));d.lg=d.lg.map(x=>[LGN.get(x[0])||String(x[0]),...x.slice(1)])}return d}catch(e){errors.push("analisis seri: "+e.message);return null}})():null,tbl,fac,pred};   // V22d: dis = BSD vs BL berbeda arah

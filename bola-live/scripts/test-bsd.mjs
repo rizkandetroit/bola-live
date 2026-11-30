@@ -768,6 +768,9 @@ sc("Model BL: riwayat setahun, uji mundur vs BSD, bobot gabungan, koreksi pemain
      assert(!existsSync(join(r2.out,"xi2.json")),"xi2 tidak ikut tayang");assert(E2.every(e=>e.t*1000>NOW-165*DAYm),"hanya jendela 160 hari")}
     const res2=JSON.parse(readFileSync(join(st,"results.json"),"utf8")),M=JSON.parse(readFileSync(join(r2.out,"model-bl.json"),"utf8"));
     assert(res2.rows.length>res1.rows.length,"isi mundur berlanjut");
+    {const P=Object.values(M.pred||{}),C=P.filter(q=>q.ck&&q.ck.fa&&q.ck.fa[0]);assert(C.length>0,"V65: daftar periksa form tertimbang lawan terisi");const f=C[0].ck.fa[0];
+      assert.equal(f.g.length,5);assert(f.g.every(g=>g[6]>=0&&g[6]<=3),"poin harapan 0..3");assert(Math.abs(f.adj-(f.pts-f.xp))<.02,"adj = poin − harapan");
+      assert(f.g.some(g=>typeof g[2]==="string"),"nama lawan ada");assert(f.g.every((g,i)=>!i||g[0]>=f.g[i-1][0]),"urut waktu")}
     const X=JSON.parse(readFileSync(join(st,"xg.json"),"utf8")).e,xv=Object.values(X);assert(xv.filter(v=>v&&v.length).length>=300,"xG terisi bertahap: "+xv.length);
     assert(xv.every(v=>v===0||(Array.isArray(v)&&v.length===3)),"tiap laga yang sudah dicek tercatat (xG atau 0)");assert(M.xgCov>=20,"cakupan xG "+M.xgCov);
     // laga bertanda punya xG didahulukan: selama masih ada yang bertanda 1 dan belum diambil, laga bertanda 0 belum diminta

@@ -185,6 +185,7 @@ select#kl-sel,select#lgs,select#sl-lig{max-width:100%;text-overflow:ellipsis}
 .more{background:var(--pn);border:1px solid var(--ln2);color:var(--ink);border-radius:10px;padding:10px 18px;font:inherit;cursor:pointer}.more:hover{background:var(--pn3)}
 .an h3{font-size:14px;margin:16px 0 6px;color:var(--ink)}.an ul{margin:0;padding-left:18px}.an li{margin:5px 0;line-height:1.5}.an small{color:var(--mut)}
 .anc{background:var(--pn2);border:1px solid var(--ln2);border-radius:10px;padding:10px 12px;line-height:1.5}
+.ck7 li{margin-bottom:6px}.ck7 .frm i{cursor:help}
 .evt{display:inline-block;font-size:11px;line-height:1.5;padding:0 6px;border-radius:9px;margin-left:6px;border:1px solid var(--ln2);white-space:nowrap;cursor:help;vertical-align:1px}.evt.eg{color:#16a34a;border-color:#16a34a55}.evt.ey{color:#b45309;border-color:#b4530955}.evt.ei{color:var(--mut)}.evx{display:block;color:var(--mut);font-size:12px;margin:2px 0 0}
 .tt{margin-top:3px;line-height:1}.tm .r .tt{text-align:right}.tm .n .nm{min-width:0}   /* V38d: tanda Putri/Tim muda turun ke baris berikut, tidak menimpa skor */
 .rt{display:inline-block;font-size:11.5px;line-height:1.5;white-space:nowrap;margin-left:6px;padding:0 7px;border-radius:9px;font-weight:600;vertical-align:1px}.rt.ok{color:#16a34a;background:#16a34a1f}.rt.no{color:#dc2626;background:#dc26261f}.rt.dr{color:#b45309;background:#d977061f}
@@ -565,7 +566,7 @@ table.kl td b{font-family:var(--mono)}
 <div class="hdr">
   <div class="logo">
     <div class="logo-icon">⚽</div>
-    Bola Live <span style="color:var(--mut);font-weight:400;margin-left:2px">V61</span>
+    Bola Live <span style="color:var(--mut);font-weight:400;margin-left:2px">V65</span>
     <button id="hd-dot" class="hdot" data-hd="1" title="Kesehatan data" aria-label="Kesehatan data" hidden></button>
   </div>
   <div class="nvb">
@@ -1989,6 +1990,40 @@ function anPost(x,d){var nm=[shortNm(x.home.name),shortNm(x.away.name)],sc=x.sco
   else if(P)box("Catatan",[li("Tebakan BSD sesuai hasil.")]);
   return'<div class="an"><div class="anc"><b>Selesai · '+esc(nm[0])+' '+sc[0]+'-'+sc[1]+' '+esc(nm[1])+'</b> — '+res+'.</div>'+sec.join("")+'<p class="cap">Bedah otomatis dari skor akhir, xG, dan kejadian laga. Kategori sama dengan Evaluasi › Bedah meleset.</p></div>'}
 function anHtml(x,d,ld){var h=anHtml_0(x,d);if(!x||!x.home)return h;var q='',l='';try{l=lxHtml(x)}catch(e){try{console.warn("potret line-up gagal",x&&x.eid,e&&e.message)}catch(z){}}if(ld&&!d)return l+h;try{q=dqHtml(x,d)}catch(e){try{console.warn("kelengkapan data gagal",x&&x.eid,e&&e.message)}catch(z){}}var rr='';try{rr=relLine(x)}catch(e){}return q+rr+l+h}   /* V51: baris kelengkapan data di atas Analisa */
+/* V65: Daftar periksa 7 indikator (tampilan saja; angka peluang tidak berubah). Status uji dari arsip 10 liga (uji-arsip.json) & uji live (model-bl.json fac). */
+var ARS=null;
+function arsB(k){var r=ARS&&ARS.res&&ARS.res.filter(function(z){return z.key===k})[0];if(!r||r.why)return"";var t="Uji arsip "+(ARS.n||"").toLocaleString("id-ID")+" laga (10 liga, "+ARS.span+"): perbaikan log loss "+n1(r.gain)+" ± "+n1(r.se)+" (×0,001).";
+  return r.ok?' <span class="evt ey" title="'+esc(t+" Lolos di arsip, sedang diuji ulang dengan Model BL asli sebelum dipakai.")+'">🟡 lolos arsip</span>':evDone(t+" Tidak menambah akurasi: sudah tercakup Model BL.").replace("sudah diperhitungkan BSD","tidak menambah akurasi")}
+function ckHtml(x,d,T,si,nm,ids){var P=MBL&&MBL.pred&&MBL.pred[x.eid],ck=P&&P.ck,R=[],li=function(n,t){R.push('<li><b>'+n+'</b> '+t+'</li>')};
+  var dt=function(s){return new Intl.DateTimeFormat("id-ID",{day:"numeric",month:"short",timeZone:"Asia/Makassar"}).format(new Date(s*1000))};
+  // 1. form tertimbang lawan
+  var f1=[0,1].map(function(i){var f=ck&&ck.fa&&ck.fa[i];if(!f)return null;var g=f.g.slice().reverse();
+    var L=g.map(function(r){var c=r[4]>r[5]?"M":r[4]===r[5]?"S":"K";return'<i class="'+(c==="M"?"W":c==="S"?"D":"L")+'" title="'+esc(dt(r[0])+" · "+(r[3]?"kandang":"tandang")+" vs "+(r[2]||"lawan")+(r[7]?" (kekuatan #"+r[7]+")":"")+" · "+r[4]+"-"+r[5]+(r[6]!=null?" · poin harapan "+n1(r[6]):""))+'">'+c+'</i>'}).join("");
+    var a=f.adj,tx=a==null?"":a>=1.5?"<b>"+n1(a)+" poin di atas perkiraan</b>":a<=-1.5?"<b>"+n1(-a)+" poin di bawah perkiraan</b>":"sesuai perkiraan ("+(a>=0?"+":"")+n1(a)+")";
+    var lw=g.map(function(r){return(r[2]?esc(shortNm(r[2])):"?")+(r[7]?" #"+r[7]:"")}).join(", ");
+    return esc(nm[i])+' <span class="frm">'+L+'</span> '+f.pts+" poin dari harapan "+n1(f.xp||0)+" → "+tx+'<br><small>Lawan (terbaru di kiri): '+lw+'</small>'});
+  li("1. Form 5 laga, tertimbang lawan"+arsB("formAdj"),f1.some(Boolean)?f1.map(function(t){return t||"-"}).join("<br>"):"<small>Belum ada 5 laga di data model.</small>");
+  // 2. kandang vs tandang
+  var F=d&&d.form,v2=F&&F.home&&F.away?esc(nm[0])+" di kandang: "+(rec5(F.home.home)||"-")+"<br>"+esc(nm[1])+" di tandang: "+(rec5(F.away.away)||"-"):"<small>Rekor kandang/tandang muncul setelah detail laga dimuat.</small>";
+  li("2. Kandang vs tandang"+arsB("kandangTandang"),v2+'<br><small>Keunggulan kandang per liga sudah dihitung Model BL.</small>');
+  // 3. cedera & skors
+  var ab=x.ab||{},k=x.bl&&x.bl.k||[0,0],c3=[0,1].map(function(i){var a=(i?ab.a:ab.h)||[];return esc(nm[i])+": "+(a.length?a.length+" absen"+(k[i]?", <b>"+k[i]+" pemain inti</b>":""):"tidak ada absen tercatat")}).join(" · ");
+  li("3. Cedera & skors"+evDone("Model BL sudah menurunkan peluang tim yang kehilangan pemain inti (koreksi pemain inti / kekuatan line-up)."),c3);
+  // 4. xG & pertahanan
+  var c4=[0,1].map(function(i){var t=T&&T[ids[i]],L=t&&t.luck;if(!L)return null;var b=[];if(L.n&&L.gf!=null)b.push("gol "+n1(L.gf/L.n)+" · kebobolan "+n1(L.ga/L.n));if(L.xn&&L.xgf!=null)b.push("xG "+n1(L.xgf/L.xn)+" · xGA "+n1(L.xga/L.xn));return b.length?esc(nm[i])+": "+b.join(" · ")+" per laga":null}).filter(Boolean);
+  li("4. Gol, kebobolan & xG"+evDone("Inti Model BL: kekuatan serang/bertahan dari gol dan xG, dikoreksi kekuatan lawan."),c4.length?c4.join("<br>"):"<small>Data musim ini belum cukup.</small>");
+  // 5. jadwal & istirahat
+  var lp=x.bl&&x.bl.lp,c5=[0,1].map(function(i){var v=lp&&lp[i];if(!v)return null;var dd=Math.floor((Date.parse(x.utc)/1000-v)/86400);return esc(nm[i])+": "+dd+" hari istirahat"+(dd<=3?" (<b>padat</b>)":"")}).filter(Boolean),eu=P&&P.f&&P.f.eu;
+  if(eu&&(eu[0]||eu[1]))c5.push("Ada laga Eropa dekat jadwal ini");
+  li("5. Jadwal padat & istirahat"+evDone("Model BL sudah memperhitungkan jeda ≤3 hari; uji 'habis laga Eropa' dan selisih istirahat tidak menambah akurasi."),c5.length?c5.join(" · "):"<small>-</small>");
+  // 6. H2H
+  var H=d&&d.h2h,c6=H&&H.total_matches?esc(nm[0])+" menang "+(H.home_wins||0)+", seri "+(H.draws||0)+", "+esc(nm[1])+" menang "+(H.away_wins||0)+" ("+H.total_matches+" pertemuan)":"",h2=ck&&ck.h2;
+  if(h2)c6+=(c6?"<br>":"")+"Pertemuan terakhir di data model ("+h2.n+"×): "+(h2.v>=.4?"<b>"+esc(nm[0])+" dominan</b>":h2.v<=-.4?"<b>"+esc(nm[1])+" dominan</b>":"berimbang");
+  var g6=MBL&&MBL.fac&&MBL.fac.h2hKuat;li("6. Head-to-head"+(g6&&g6.n>=100?evFac("h2hKuat","tim yang dominan di H2H"):arsB("h2h")),c6||"<small>Belum ada pertemuan tercatat.</small>");
+  // 7. motivasi & konteks
+  var c7=[];if(si){c7.push(si.h);c7.push(si.a);if(si.tag)c7.push("<b>"+si.tag+"</b>")}if((x.why||[]).some(function(w){return/baru ganti pelatih/.test(w)}))c7.push("Ada tim yang <b>baru ganti pelatih</b>"+evFac("pelatihBaru","tim yang baru ganti pelatih"));
+  li("7. Motivasi & konteks"+evInd("Zona klasemen dan laga penting belum diuji; pelatih baru sudah diuji (lihat tanda)."),c7.length?c7.join("<br>"):"<small>Klasemen belum dimuat.</small>");
+  return'<h3>Daftar periksa 7 indikator</h3><ul class="ck7">'+R.join("")+'</ul><p class="cap">Tampilan saja: angka peluang hanya diubah faktor yang lolos uji dan disetujui. Ketuk tanda untuk penjelasan.</p>'}
 function anHtml_0(x,d){
   if(!x||!x.home)return'<div class="em">Analisa belum tersedia.</div>';
   if(x.status==="LIVE")return anLive(x,d);
@@ -2001,6 +2036,7 @@ function anHtml_0(x,d){
   var box=function(title,items){items=items.filter(Boolean);if(items.length)sec.push("<h3>"+title+"</h3><ul>"+items.join("")+"</ul>")};
   // 1. situasi & motivasi
   var si=L?anSit(x,L):null;
+  try{sec.push(ckHtml(x,d,T,si,nm,ids))}catch(e){try{console.warn("daftar periksa gagal",x&&x.eid,e&&e.message)}catch(z){}}
   box("Situasi di klasemen",si?[li(si.h),li(si.a),si.tag?li("<b>"+si.tag+"</b>"+evInd("Laga penting bisa membuat kedua tim bermain lebih hati-hati; belum diuji dengan data kita")):""]:[L===undefined&&x.lid!=null?li("Memuat klasemen…"):""]);
   // 2. form
   var F=d&&d.form,fi=[];
@@ -2131,7 +2167,7 @@ document.addEventListener("change",function(e){if(e.target.id==="sl-lig"){SLF.lg
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&TP.id!=null){tpClose();return}if(e.key==="Escape"&&MC.id&&!MC.panel)closeMC();var tk=(e.key==="Enter"||e.key===" ")&&e.target.closest&&e.target.closest("[data-tp]");if(tk){e.preventDefault();tpOpen(tk.dataset.tp,tk.dataset.tl);return}if((e.key==="Enter"||e.key===" ")&&e.target.closest&&e.target.closest("#tp [data-mc]"))tpClose();var c=e.target.closest&&!e.target.closest(".cdt")&&(e.target.closest(".cc[data-mc]")||e.target.closest(".rkc[data-mc]")||e.target.closest("#tp [data-mc]"));if(c&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openMC(c.dataset.mc)}});
 
 nav("j");load(); fetch("bsd-eval.json",NC).then(function(r){return r.ok?r.json():null}).then(function(j){if(j){EV=j;draw()}}).catch(function(){}); fetch("bsd-backtest.json",NC).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.n){BT=j;draw()}}).catch(function(){});
-fetch("model-bl.json",NC).then(function(r){return r.ok?r.json():null}).then(function(j){if(j){MBL=j;draw()}}).catch(function(){}); setInterval(function(){if(!document.hidden)load()},60000); setInterval(function(){if(!document.hidden&&VIEW==="s")load()},30000); setInterval(function(){if(!document.hidden&&MC.id&&(MC.panel||!$("#mc").hidden))openMC(MC.id,true)},60000);
+fetch("model-bl.json",NC).then(function(r){return r.ok?r.json():null}).then(function(j){if(j){MBL=j;draw()}}).catch(function(){}); fetch("uji-arsip.json",NC).then(function(r){return r.ok?r.json():null}).then(function(j){if(j){ARS=j;draw()}}).catch(function(){}); setInterval(function(){if(!document.hidden)load()},60000); setInterval(function(){if(!document.hidden&&VIEW==="s")load()},30000); setInterval(function(){if(!document.hidden&&MC.id&&(MC.panel||!$("#mc").hidden))openMC(MC.id,true)},60000);
 </script>
 </body>
 </html>
