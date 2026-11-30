@@ -11,12 +11,12 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const hide=s=>KEY?String(s).split(KEY).join("***"):String(s);
 // liga utama: [negara, pola nama]. Dicocokkan ke daftar liga BSD (ID tidak ditulis mati).
 export const TARGET=[["England",/^Premier League$/],["England",/^Championship$/],["Spain",/^(La ?Liga|LaLiga)/i],["Italy",/^Serie A$/],["Germany",/^Bundesliga$/],
-  ["France",/^Ligue 1$/],["Netherlands",/^Eredivisie$/],["Portugal",/^(Liga Portugal|Primeira Liga)/i],["Belgium",/^Pro League$/],["Brazil",/^Brasileir.o Serie A$/i]];
+  ["France",/^Ligue 1$/],["Netherlands",/^Eredivisie$/],["Portugal",/^(Liga Portugal|Primeira Liga)( Betclic)?$/i],["Belgium",/^Pro League$/],["Brazil",/^Brasileir.o Serie A$/i]];
 let calls=0;
 async function get(url){for(let i=0;i<5;i++){calls++;const r=await fetch(url,{headers:{Accept:"application/json",...(KEY?{Authorization:"Token "+KEY}:{})},signal:AbortSignal.timeout(30000)});
   if(r.status===429||r.status>=500){await sleep(1500*(i+1));continue}const t=await r.text();if(!r.ok)throw new Error("HTTP "+r.status+" "+hide(t.slice(0,200)));return JSON.parse(t)}
   throw new Error("gagal: "+hide(url))}
-async function pages(path,max=80){const out=[];let url=BASE+path,n=0;while(url&&n<max){const j=await get(url);n++;out.push(...(Array.isArray(j)?j:j.results||[]));url=Array.isArray(j)?null:j.next||null;
+async function pages(path,max=80){const out=[];let url=BASE+path,n=0;while(url&&n<max){const j=await get(url);n++;out.push(...(Array.isArray(j)?j:j.results||j.seasons||[]));url=Array.isArray(j)?null:j.next||null;
   if(url&&!/^https?:/.test(url))url=new URL(url,BASE).toString();await sleep(150)}return out}
 export const rowOf=e=>{const gh=Number(e.home_score),ga=Number(e.away_score),t=Date.parse(e.event_date);
   if(e.status!=="finished"||!Number.isFinite(gh)||!Number.isFinite(ga)||!Number.isFinite(t)||e.home_team_id==null||e.away_team_id==null)return null;
@@ -31,9 +31,9 @@ async function main(){
   for(const [c,re] of TARGET){const x=L.find(l=>(l.country||"")===c&&re.test(l.name||"")&&!l.is_women);if(x)picked.push(x);else console.log("liga tidak ketemu:",c,re)}
   console.log("liga:",picked.map(l=>l.id+" "+l.name).join(" · "));
   const now=Date.now(),info=[];
-  for(const l of picked){const S=(await pages(`/seasons/?league=${l.id}&limit=200`,5)).filter(s=>s.year>=FROM_YEAR).sort((a,b)=>a.year-b.year);
+  for(const l of picked){const S=(await pages(`/leagues/${l.id}/seasons/`,5)).filter(s=>s.year>=FROM_YEAR).sort((a,b)=>a.year-b.year);
     for(const s of S){const key=l.id+":"+s.id;if(done.has(key)){info.push([l.name,s.name,"(cache)"]);continue}
-      const ev=await pages(`/events/?season_id=${s.id}&status=finished&limit=200`);let n=0;for(const e of ev){const r=rowOf(e);if(r){rows.set(r[0],r);n++}}
+      const ev=await pages(`/events/?league_id=${l.id}&season_id=${s.id}&status=finished&limit=200`);let n=0;for(const e of ev){const r=rowOf(e);if(r){rows.set(r[0],r);n++}}
       info.push([l.name,s.name,n]);if(Date.parse(s.end_date)<now-30*864e5)done.add(key)}}   // musim yang sudah lama selesai tidak diambil ulang
   const R=[...rows.values()].sort((a,b)=>a[1]-b[1]);
   writeFileSync(DIR+"arsip.json",JSON.stringify({v:1,updated:new Date(now).toISOString(),leagues:picked.map(l=>[l.id,l.name,l.country]),done:[...done],rows:R}));
