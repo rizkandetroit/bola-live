@@ -1066,6 +1066,17 @@ T.push(["V43b peringkat kekuatan hanya tim klasemen musim ini",async()=>{const {
  assert.equal(R2.size,25,"tim promosi ikut");assert(R2.get(40)>R2.get(2),"tim promosi dari liga lemah tidak langsung #1");// kompetisi antarklub: tim dari liga lain semua -> tanpa peringkat
  const eu=new Set([1,2,3,4,5,6,7,8].map(i=>100+i));for(const i of eu)team.set(i,{lg:50+i%3,n:10,a:0,d:0});assert.equal(strengthRanks(M,7,eu).size,0,"Liga Champions: tanpa peringkat lintas liga");
  return "28 -> 24, promosi ikut, antarklub kosong"}]);
+sc("V64 arsip: indikator hanya dari laga sebelumnya; form tertimbang lawan; baris arsip",async()=>{const {histories,features,shift}=await import("./arsip-uji.mjs"),{rowOf}=await import("./arsip-musim.mjs");
+  const D=864e5,ms=[];for(let i=0;i<8;i++)ms.push({id:i+1,t:i*7*D,l:1,h:i%2?2:1,a:i%2?1:2,gh:i%2?0:2,ga:i%2?1:0,n:0});
+  const P=new Map(ms.map(m=>[m.id,[50,25,25]])),f1=features(ms[6],histories(ms,P));
+  // ubah hasil laga ke-7 dan sesudahnya: indikator laga ke-7 tidak boleh berubah (tidak bocor)
+  const ms2=ms.map((m,i)=>i>=6?{...m,gh:9,ga:0}:m),f2=features(ms2[6],histories(ms2,P));assert.deepEqual(f1,f2,"tidak bocor");
+  // tim 1 menang 6 laga beruntun. 5 laga terakhir: 2× kandang (poin harapan 3·50%+25% = 1,75) + 3× tandang (3·25%+25% = 1,0) = 6,5 -> +8,5
+  // tim 2 kalah semua: 3× kandang + 2× tandang = 7,25 -> −7,25. Selisih 15,75. Beruntun: 6 − (−6) = 12.
+  assert.equal(f1.formRaw,15);assert(Math.abs(f1.formAdj-15.75)<1e-9,"8,5 − (−7,25) = 15,75");assert.equal(f1.beruntun,12);
+  const q=shift([.5,.25,.25],.1,1);assert(q[0]>.5&&q[2]<.25&&Math.abs(q[0]+q[1]+q[2]-1)<1e-12);
+  assert.equal(rowOf({id:1,status:"postponed",event_date:"2025-01-01T00:00:00Z",home_team_id:1,away_team_id:2,home_score:null,away_score:null}),null);
+  assert.deepEqual(rowOf({id:5,status:"finished",event_date:"2025-01-01T00:00:00Z",league_id:3,season_id:7,home_team_id:1,away_team_id:2,home_score:2,away_score:1}),[5,1735689600,3,1,2,2,1,0,7])});
 let bad=0;
 for(const [n,f] of T){try{const m=await f();console.log("OK    "+n+(m?"  ["+m+"]":""))}catch(e){bad++;console.log("GAGAL "+n+"\n      "+String(e.message).split("\n").slice(0,4).join("\n      "))}}
 srv.close();console.log(bad?`\n${bad} GAGAL`:"\ntest-bsd ok");process.exit(bad?1:0);
