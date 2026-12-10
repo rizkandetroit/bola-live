@@ -27,7 +27,7 @@ export function faseInfo(ms,o={}){const cup=o.cup||(()=>false),eu=o.eu||(()=>fal
         const euNear=G.some(g=>g.id!==m.id&&eu(g.l)&&Math.abs(g.t-m.t)<=3*DAY);
         const nxBig=!!(nx&&next!=null&&next<=3&&(eu(nx.l)||(()=>{const k2=sk.get(nx.id),T2=TB.get(k2);if(!T2)return false;const opp=nx.h===id?nx.a:nx.h,r2=rankIn(T2,opp).rk.get(opp);return r2!=null&&r2<=4})()));
         const d=dom.get(id),dT=d&&TB.get(d),drk=dT?rankIn(dT,id).rk.get(id):null;
-        return{rest,next,euNear,nxBig,f5:L5.length?[L5.filter(x=>x===3).length,L5.filter(x=>x===1).length,L5.filter(x=>x===0).length,L5.reduce((s,x)=>s+x,0),L5.length]:null,
+        return{rest,next,euNear,nxBig,f5:L5.length?[L5.filter(x=>x===3).length,L5.filter(x=>x===1).length,L5.filter(x=>x===0).length,L5.reduce((s,x)=>s+x,0),L5.length,L5.slice(-3).filter(x=>x===1).length]:null,   // [m,s,k,poin,jumlah,seri dari 3 terakhir]
           dom:isC&&dT?[drk,teamsOf.get(d).size]:null}};
       const th=tm(m.h),ta=tm(m.a);
       const pad=[th,ta].map(x=>(x.rest!=null&&x.rest<4)||x.euNear),rot=[th,ta].map(x=>isC||x.nxBig);

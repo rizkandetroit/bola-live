@@ -1135,6 +1135,24 @@ T.push(["V72 pantau kalah >=3 dari 5: dicatat pra-laga, dinilai per kompetisi",a
   let H=updateHistory([],[m],now);assert.deepEqual(H[0].l5,[3,0],"form dicatat sebelum kickoff");
   H=updateHistory(H,[{...m,status:"FT",score:[1,1],bl:{h:70,d:20,a:10,l5:[0,0]}}],Date.parse("2026-12-13T15:00:00Z"));assert.deepEqual(H[0].l5,[3,0],"tidak berubah sesudah kickoff");assert.deepEqual(H[0].r,[1,1]);
   const E=evalL5(H,Date.parse("2026-12-14T00:00:00Z"));assert.equal(E["B:k3"].n,1);assert.equal(E["B:k3"].draw,100);assert.equal(E["B:k3:eropa"].n,1);assert.equal(E["A:k3:sesudah"].n,1);assert.equal(E.from,"2026-12-11")}]);
+T.push(["V73 form dari hasil BSD: hanya sebelum kick-off, semua kompetisi, Eropa",async()=>{const {teamGames,formFeat}=await import("./formfeat.mjs");const {evalT3,formCover}=await import("./bsd.mjs");
+  const D=864e5,t0=Date.parse("2026-11-01"),rows=[];let id=1;
+  // tim 7: 6 laga: K,K,K,S,M lalu laga Eropa (liga 99) 2 hari sebelum target, satu laga SESUDAH target (tidak boleh terhitung)
+  const res=[[0,1],[0,2],[1,3],[1,1],[2,0],[1,1]];res.forEach(([a,b],i)=>rows.push([id++,(t0+i*5*D)/1000,i===5?99:10,7,8,a,b]));
+  const T=t0+27*D;rows.push([id++,(T+D)/1000,10,7,8,0,5]);const G=teamGames(rows),F=formFeat(G,7,T,l=>l===99);
+  assert.deepEqual(F,[1,2,2,2,1],"5 laga terakhir sebelum t: M1 S2 K2, seri 2 dari 3 terakhir, ada laga Eropa ≤4 hari");
+  assert.equal(formFeat(G,7,t0+3*D),null,"kurang dari 5 laga: null");assert.equal(formFeat(G,999,T),null);
+  // evaluasi live
+  const E=evalT3([{u:"2026-12-20T12:00:00Z",p:[75,15,10],r:[1,1],bl:[1,1,1],o:[1.4,4,8],xq:1,fm:[[1,3,1,2,1],[4,1,0,1,0]]}],Date.parse("2026-12-25"));
+  assert.equal(E["B:seriBeruntun:ya"].n,1);assert.equal(E["B:lawanBagus:ya"].n,1);assert.equal(E["B:rawanMusim:ya"],undefined,"peluang seri 15% < 25%");assert.equal(E["B:pascaEropa:ya"].draw,100);assert.equal(E["A:tandang:tidak"].n,1);
+  // cakupan form
+  const now=Date.parse("2026-12-10T12:00:00Z"),m=(eid,o)=>Object.assign({eid,status:"NS",utc:"2026-12-11T12:00:00Z",league:"Serie A",p:{h:76,d:16,a:8,xg:[2,1]},bl:{h:70,d:20,a:10},pin:{o:[1.4,4.8,8],c:[1.35,5,9]}},o);
+  const C=formCover([m(1,{l5:[3,0]}),m(2,{l5:[0,1],bl:{h:70,d:20,a:10,l5:[0,1]}}),m(3,{})],now).days["2026-12-11"];
+  assert.equal(C.fav,3);assert.equal(C.lamaAda,1);assert.equal(C.baruAda,2);assert.deepEqual(C.baru,{lolos:1,k3:1,nodata:1});assert.deepEqual(C.lama,{lolos:1,k3:0,nodata:2});assert.equal(C.rawan,1)}]);
+T.push(["V73 uji arsip Tahap 3: dibanding perkiraan model",async()=>{const {analyseT3}=await import("./arsip-fase.mjs");
+  const R=[];for(let i=0;i<200;i++)R.push({t:Date.parse("2025-10-10"),nl:90,w:75,pd:15,s:0,won:i<150?(i<60?i%2===0:true):i%3!==0,draw:false,f:[2,1,2,7,5,i<60?2:0],g:[2,1,2,7,5,0]});
+  const A=analyseT3(R),sb=A.B[0];assert.equal(sb.flag.win.n,60);assert.equal(sb.flag.win.real,50);assert.equal(sb.flag.win.exp,75);assert(sb.kandidatMenang,"selisih -25 dengan galat baku 5,6 > 3x");
+  assert.equal(A.B[3].flag.win.n,0,"bukan musim dingin")}]);
 let bad=0;
 for(const [n,f] of T){try{const m=await f();console.log("OK    "+n+(m?"  ["+m+"]":""))}catch(e){bad++;console.log("GAGAL "+n+"\n      "+String(e.message).split("\n").slice(0,4).join("\n      "))}}
 srv.close();console.log(bad?`\n${bad} GAGAL`:"\ntest-bsd ok");process.exit(bad?1:0);

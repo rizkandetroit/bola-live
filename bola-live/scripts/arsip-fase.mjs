@@ -44,9 +44,30 @@ export function analyse(rows){const out={};
 export function buildRows(ms,P,from){const FI=faseInfo(ms),R=[];
   for(const m of ms){if(m.t<from)continue;const p=P.get(m.id),F=FI.get(m.id);if(!p||!F)continue;
     const vh=p[0]+p[1],va=p[2]+p[1],home=vh>=va,s=home?0:2,T=tandaOf(F,s);
-    const won=home?m.gh>m.ga:m.ga>m.gh;R.push({id:m.id,t:m.t,l:m.l,nl:home?vh:va,w:p[s],won,draw:m.gh===m.ga,T})}
+    const won=home?m.gh>m.ga:m.ga>m.gh,i=home?0:1,f=F.f5&&F.f5[i],g=F.f5&&F.f5[1-i];
+    R.push({id:m.id,t:m.t,l:m.l,nl:home?vh:va,w:p[s],pd:p[1],s,won,draw:m.gh===m.ga,T,f,g})}
   return R}
 
+// V73 (Tahap 3): aturan baru dinilai terhadap PERKIRAAN model: selisih = % nyata - % perkiraan pada kelompok bertanda, galat baku = sqrt(p(1-p)/n).
+// Terbukti (arsip) bila |selisih| > 3 x galat baku DAN >= 30 laga; status akhir "terbukti" baru bila arahnya sama di data live.
+export const T3=[
+  ["seri beruntun (favorit seri ≥2 dari 3 laga terakhir)",r=>!!(r.f&&r.f.length>5&&r.f[5]>=2),r=>!!(r.f&&r.f.length>5)],
+  ["lawan sedang bagus (tak kalah 5 laga atau menang ≥4 dari 5)",r=>!!(r.g&&r.g[4]>=5&&(r.g[2]===0||r.g[0]>=4)),r=>!!(r.g&&r.g[4]>=5)],
+  ["favorit tandang (dibanding kandang)",r=>r.s===2,r=>true],
+  ["rawan seri musim dingin (Des–Feb + peluang seri model ≥25%)",r=>{const mo=new Date(r.t+8*36e5).getUTCMonth()+1;return(mo===12||mo<=2)&&r.pd>=25},r=>true]];
+const ex=(L,key,pk)=>{const n=L.length;if(!n)return{n:0};const a=L.filter(r=>r[key]).length/n,p=L.reduce((s,r)=>s+r[pk],0)/n/100,se=Math.sqrt(Math.max(p*(1-p),1e-6)/n);
+  return{n,real:Math.round(a*1000)/10,exp:Math.round(p*1000)/10,dif:Math.round((a-p)*1000)/10,se:Math.round(se*1000)/10}};
+export function analyseT3(rows){const out={};
+  for(const [nm,defn] of [["A",r=>r.nl>=80],["B",r=>r.w>=70]]){const F=rows.filter(defn);
+    out[nm]=T3.map(([name,flag,ok])=>{const E=F.filter(ok),Y=E.filter(flag),N=E.filter(r=>!flag(r));
+      const w=ex(Y,"won","w"),d=ex(Y,"draw","pd"),wo=ex(N,"won","w"),dn=ex(N,"draw","pd");
+      const sig=x=>x.n>=30&&Math.abs(x.dif)>3*x.se;return{name,flag:{win:w,draw:d},other:{win:wo,draw:dn},kandidatMenang:sig(w),kandidatSeri:sig(d)}})}
+  return out}
+export function reportT3(T){const L=["","== Tahap 3: aturan baru vs perkiraan model (kandidat bila |selisih| > 3× galat baku dan ≥30 laga) =="],
+  f=x=>x.n?`${x.n} laga: nyata ${x.real}% vs perkiraan ${x.exp}% (selisih ${x.dif>0?"+":""}${x.dif} ±${x.se})`:"0 laga";
+  for(const k of ["B","A"]){L.push(k==="B"?"-- favorit menang ≥70% --":"-- favorit tab --");
+    for(const r of T[k])L.push(`  ${r.name}\n    bertanda MENANG ${f(r.flag.win)}${r.kandidatMenang?" ✅ kandidat":""} | SERI ${f(r.flag.draw)}${r.kandidatSeri?" ✅ kandidat":""}\n    lainnya MENANG ${f(r.other.win)} | SERI ${f(r.other.draw)}`)}
+  return L.join("\n")}
 export function report(A){const L=[],f=x=>x.n?`${x.n} laga · menang ${x.win}% (perkiraan model ${x.pw}%) · seri ${x.draw}%`:"0 laga";
   for(const k of ["A","B"]){const a=A[k];L.push("",k==="A"?"== Favorit tab (tidak kalah ≥80%) ==":"== Favorit peluang menang ≥70% ==","semua: "+f(a.base));
     L.push("-- per fase --");for(const [p,x] of Object.entries(a.ph))L.push(`  ${p}: ${f(x)}`);
@@ -61,7 +82,7 @@ async function main(){const dir=(process.env.ARSIP_DIR||"arsip").replace(/\/*$/,
   const ms=A0.rows.map(r=>({id:r[0],t:r[1]*1000,l:r[2],h:r[3],a:r[4],gh:r[5],ga:r[6],n:r[7]||0,se:r[8]??null}));
   const from=Date.parse(process.env.ARSIP_TEST_FROM||"2023-08-01"),t0=Date.now();
   const bt=rollingBacktest(ms,from,Date.now(),{...DEF,hl:120},7),P=new Map(bt.map(r=>[r.id,r.p]));
-  const rows=buildRows(ms,P,from),A=analyse(rows),txt=`Uji arsip fase musim & risiko: ${rows.length} laga (${new Date(from).toISOString().slice(0,10)} s.d. sekarang), Model BL walk-forward\n`+report(A);
+  const rows=buildRows(ms,P,from),A=analyse(rows);A.t3=analyseT3(rows);const txt=`Uji arsip fase musim & risiko: ${rows.length} laga (${new Date(from).toISOString().slice(0,10)} s.d. sekarang), Model BL walk-forward\n`+report(A)+"\n"+reportT3(A.t3);
   console.log(txt);console.log(`(${Math.round((Date.now()-t0)/1000)} dtk)`);
   if(process.env.GITHUB_STEP_SUMMARY)appendFileSync(process.env.GITHUB_STEP_SUMMARY,"```\n"+txt+"\n```\n");
   const out=process.env.ARSIP_OUT||"uji-fase.json",J=JSON.stringify({updated:new Date().toISOString(),n:rows.length,from:new Date(from).toISOString(),src:"arsip 10 liga, Model BL walk-forward",...A});writeFileSync(out,J);

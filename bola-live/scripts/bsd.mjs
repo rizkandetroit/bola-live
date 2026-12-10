@@ -6,6 +6,7 @@ import {fitModel,predictModel,rollingBacktest,score,rps,disagree,experiments,lin
 import {factorTests,EU_RE} from "./factors.mjs";
 import {teamIndex,formCheck,h2hScore} from "./checklist.mjs";
 import {faseInfo} from "./fase.mjs";
+import {teamGames,formFeat} from "./formfeat.mjs";
 import {trainStack,trainLean,trainFx,applyStack,trainMarket,marketP,poolMarket,labelOf} from "./stack.mjs";
 import {ingest as psIngest,compact as psCompact,teamSummary,valueOf,playerQuality,xiRatio,xiFromStats,startersOf,statRow,formOf,formNeedNames} from "./players.mjs";
 import {morningReport,reportText} from "./laporan.mjs";
@@ -208,7 +209,7 @@ export function updateHistory(hist,matches,now,o={}){
       const v=bestVal(m),P=[m.p.h,m.p.d,m.p.a],nowI=new Date(now).toISOString();
       H.set(m.eid,{id:m.eid,lg:m.league,u:m.utc,h:m.home.name,a:m.away.name,p:P,t0:e?(e.t0??null):nowI,p0:e?(e.p0??null):P,ts:nowI,tc:e&&e.p&&e.p.join()===P.join()?(e.tc??null):nowI,pu:m.p.pu??null,mv:m.p.mv??null,ou:m.p.ou??null,bt:m.p.bt??null,
         o:m.odds?[m.odds.h&&m.odds.h.o,m.odds.d&&m.odds.d.o,m.odds.a&&m.odds.a.o]:(e&&e.o)||null,v:v,r:e&&e.r||null,
-        po:(e&&e.po)||(m.pin&&m.pin.o)||null,pc:(m.pin&&m.pin.c)||(e&&e.pc)||null,ab:m.ab?[m.ab.nh,m.ab.na]:(e&&e.ab)||null,bl:m.bl?[m.bl.h,m.bl.d,m.bl.a]:(e&&e.bl)||null,sk:m.sk?[m.sk.h,m.sk.d,m.sk.a]:(e&&e.sk)||null,fx:m.fx||(e&&e.fx)||null,lu:m.bl&&m.bl.lu?m.bl.lu:(e&&e.lu)||null,l5:m.bl&&m.bl.l5?m.bl.l5:(e&&e.l5)||null,xq:m.p.xg!=null?1:0,xg:m.p.xg||(e&&e.xg)||null});   // V25c: xq = BSD punya xG (syarat data lengkap tab Favorit)
+        po:(e&&e.po)||(m.pin&&m.pin.o)||null,pc:(m.pin&&m.pin.c)||(e&&e.pc)||null,ab:m.ab?[m.ab.nh,m.ab.na]:(e&&e.ab)||null,bl:m.bl?[m.bl.h,m.bl.d,m.bl.a]:(e&&e.bl)||null,sk:m.sk?[m.sk.h,m.sk.d,m.sk.a]:(e&&e.sk)||null,fx:m.fx||(e&&e.fx)||null,lu:m.bl&&m.bl.lu?m.bl.lu:(e&&e.lu)||null,l5:m.l5&&(m.l5[0]!=null||m.l5[1]!=null)?m.l5:m.bl&&m.bl.l5?m.bl.l5:(e&&e.l5)||null,fm:m.fm||(e&&e.fm)||null,xq:m.p.xg!=null?1:0,xg:m.p.xg||(e&&e.xg)||null});   // V25c: xq = BSD punya xG (syarat data lengkap tab Favorit)
       lineupSnap(H.get(m.eid),e,m,o.lu?o.lu(m.eid):null,nowI);
     }
     // V22c: skor akhir BSD = skor 90 menit (gol perpanjangan waktu terpisah di m.et). Saat laga baru selesai BSD kadang sempat
@@ -367,7 +368,30 @@ export function evalL5(hist,now){const R=(hist||[]).filter(e=>e.r&&e.p&&e.u&&Dat
     const seg=EU_RE.test(e.lg||"")?"eropa":CUP_RE.test(e.lg||"")?"piala":"liga",k3=l>=3?"k3":"ok",after=e.u.slice(0,10)>=VER2_FROM?"sesudah":"sebelum";
     for(const grp of w>=70?["A","B"]:["A"]){add(grp+":"+k3,won,draw,w);add(grp+":"+k3+":"+seg,won,draw,w);add(grp+":"+k3+":"+after,won,draw,w)}}
   const out={from:VER2_FROM};for(const k in G){const g=G[k];out[k]={n:g.n,win:Math.round(g.win/g.n*1000)/10,draw:Math.round(g.draw/g.n*1000)/10,pw:Math.round(g.pw/g.n*10)/10}}return out}
-export function evalDoc(hist,now){return{updated:new Date(now).toISOString(),...evalHistory(hist),move:evalMove(hist),risk:evalRisk(hist),bl:evalBL(hist),fxf:evalFx(hist),rk:recapOf(hist,now),miss:evalMiss(hist,now),ver:evalVer(hist,now),l5:evalL5(hist,now)}}
+// V73: cakupan data form & alasan gugur Favorit terverifikasi per hari (WITA), sumber lama (Model BL) vs baru (hasil BSD semua kompetisi)
+export function verPipe(m,src){const P=m.p;if(!P||m.np||P.h==null||P.d==null||P.a==null||P.xg==null||!m.bl||!(m.odds||m.pin))return null;const f=favOf([P.h,P.d,P.a]);if(!f)return null;
+  const s=f.s,i=s,w=[P.h,P.d,P.a][s];if(w<70)return{fav:1};const B=[m.bl.h,m.bl.d,m.bl.a];if(!(B[i]>=55&&B[i]===Math.max(...B)))return{fav:1};
+  const mk=devig(m.pin&&m.pin.c)||devig(m.odds&&[m.odds.h&&m.odds.h.o,m.odds.d&&m.odds.d.o,m.odds.a&&m.odds.a.o]),mo=devig(m.pin&&m.pin.o);
+  if(!mk||mk[i]!==Math.max(...mk)||(mo&&mk[i]-mo[i]<=-2))return{fav:1};if(CUP_RE.test(m.league||""))return{fav:1};
+  const L=src==="lama"?(m.bl.l5||null):(m.l5||null),l=L?L[s===0?0:1]:null;return{fav:1,cand:1,res:l==null?"nodata":l>=3?"k3":"lolos"}}
+export function formCover(every,now){const D={},W=8*36e5;
+  for(const m of every||[]){if(m.status!=="NS")continue;const t=Date.parse(m.utc);if(!(t>now&&t<now+5*864e5))continue;const d=new Date(t+W).toISOString().slice(0,10);
+    const g=D[d]=D[d]||{fav:0,lamaAda:0,baruAda:0,lama:{lolos:0,k3:0,nodata:0},baru:{lolos:0,k3:0,nodata:0},rawan:0};
+    const P=m.p;if(!P||P.h==null||P.a==null||P.d==null)continue;const f=favOf([P.h,P.d,P.a]);if(!f||P.xg==null||!m.bl||!(m.odds||m.pin))continue;const k=f.s===0?0:1;
+    g.fav++;if(m.bl.l5&&m.bl.l5[k]!=null)g.lamaAda++;if(m.l5&&m.l5[k]!=null)g.baruAda++;if(m.l5&&m.l5[k]!=null&&m.l5[k]>=3)g.rawan++;
+    for(const src of["lama","baru"]){const v=verPipe(m,src);if(v&&v.cand)g[src][v.res]++}}
+  return{updated:new Date(now).toISOString(),days:D}}
+// V73 (Tahap 3): aturan baru di data live (BSD; form dari hasil BSD sebelum kick-off, e.fm). Dibandingkan dengan perkiraan BSD.
+//  "pasca Eropa" hanya bisa diuji di sini (arsip tidak punya laga Eropa); dipantau sampai Maret 2027.
+export const T3L=[["seriBeruntun",(F,O)=>F[3]>=2],["lawanBagus",(F,O)=>!!O&&(O[2]===0||O[0]>=4)],["tandang",(F,O,e,s)=>s===2],
+  ["rawanMusim",(F,O,e)=>{const mo=new Date(Date.parse(e.u)+8*36e5).getUTCMonth()+1;return(mo===12||mo<=2)&&e.p[1]>=25}],["pascaEropa",(F,O)=>F[4]===1],["kalah3",(F,O)=>F[2]>=3]];
+export function evalT3(hist,now){const R=(hist||[]).filter(e=>e.r&&e.p&&e.u&&Date.parse(e.u)<=now&&e.fm),G={};
+  const add=(k,won,draw,w,d)=>{const g=G[k]=G[k]||{n:0,win:0,draw:0,pw:0,pd:0};g.n++;if(won)g.win++;if(draw)g.draw++;g.pw+=w;g.pd+=d};
+  for(const e of R){const f=favOf(e.p);if(!f)continue;if(!(e.bl&&e.o&&e.o.every(x=>x>1)&&e.xq!==0))continue;const s=f.s,k=s===0?0:1,F=e.fm[k],O=e.fm[1-k];if(!F)continue;
+    const won=s===0?e.r[0]>e.r[1]:e.r[1]>e.r[0],draw=e.r[0]===e.r[1],w=e.p[s],d=e.p[1];
+    for(const grp of w>=70?["A","B"]:["A"])for(const [nm,fl] of T3L){add(grp+":"+nm+":"+(fl(F,O,e,s)?"ya":"tidak"),won,draw,w,d)}}
+  const out={};for(const k in G){const g=G[k],r=x=>Math.round(x*10)/10;out[k]={n:g.n,win:r(g.win/g.n*100),draw:r(g.draw/g.n*100),pw:r(g.pw/g.n),pd:r(g.pd/g.n)}}return out}
+export function evalDoc(hist,now){return{updated:new Date(now).toISOString(),...evalHistory(hist),move:evalMove(hist),risk:evalRisk(hist),bl:evalBL(hist),fxf:evalFx(hist),rk:recapOf(hist,now),miss:evalMiss(hist,now),ver:evalVer(hist,now),l5:evalL5(hist,now),t3:evalT3(hist,now)}}
 export function evalFx(hist){const R=(hist||[]).filter(e=>e&&e.r&&e.p&&e.fx&&e.fx.length===3);if(!R.length)return{n:0};
   const L=(p,o)=>-Math.log(Math.max(p[o]/100,1e-6)),am=p=>p.indexOf(Math.max(...p));let lb=0,lf=0,ab=0,af=0;const d=[];
   for(const e of R){const o=e.r[0]>e.r[1]?0:e.r[0]===e.r[1]?1:2,x=L(e.p,o),y=L(e.fx,o);lb+=x;lf+=y;d.push(y-x);if(am(e.p)===o)ab++;if(am(e.fx)===o)af++}
@@ -592,6 +616,7 @@ async function main(){
     }else if(prev){BTS=prev;writeState("bsd-backtest.json",prev,{pub:true,dir})}
   }
   lap("model_mulai");
+  let TGALL=null,RIALL=null,EUL=new Set();   // V73: form dari hasil BSD (semua kompetisi) untuk filter, label, rekam jejak
   // V15: Model BL — lihat model.mjs. Riwayat hasil (results.json) dan line-up resmi (starters.json) disimpan di situs dan diperbarui sedikit demi sedikit.
   if(process.env.BL!=="0"&&!fatal){
     const RD=Number(process.env.BL_DAYS??365),CH=Number(process.env.BL_BACKFILL_WEEKS??26);
@@ -607,6 +632,9 @@ async function main(){
         const got=await safe("model riwayat",()=>pages(`/events/?status=finished&date_from=${wday(f)}&date_to=${wday(t)}&limit=200`,60,{soft:true}));for(const e of got)put(e);from=f}
     }
     let rows=[...R.values()].filter(r=>r[1]*1000>now-(RD+35)*DAY).sort((a,b)=>a[1]-b[1]);
+    try{TGALL=teamGames(rows);RIALL=new Map(rows.map(r=>[r[0],r]));EUL=new Set((leagues||[]).filter(l=>EU_RE.test(l.name||"")).map(l=>l.id));
+      for(const m of every){if(m.hid==null||m.aid==null||!m.utc)continue;const T0=Date.parse(m.utc),ie=l=>EUL.has(l);m.fm=[formFeat(TGALL,m.hid,T0,ie),formFeat(TGALL,m.aid,T0,ie)];m.l5=[m.fm[0]?m.fm[0][2]:null,m.fm[1]?m.fm[1][2]:null]}}
+    catch(e){errors.push("form BSD: "+e.message)}
     // line-up resmi: dari Match Center run ini (laga live/selesai) + isi mundur untuk tim yang akan bermain dalam 48 jam
     const xiOf=(lu,side)=>{const L=lu&&lu.lineups&&lu.lineups[side];return L&&Array.isArray(L.players)&&L.players.length>=11?L.players.map(p=>p.id).filter(x=>x!=null):null};
     const rec=(team,t,ids)=>{if(team==null||!ids)return;const a=st.t[team]=st.t[team]||[];if(!a.some(x=>x[0]===t)){a.push([t,ids]);a.sort((x,y)=>x[0]-y[0]);if(a.length>10)a.splice(0,a.length-10)}};
@@ -841,6 +869,9 @@ async function main(){
     {const HM=new Map(hist.map(e=>[e.id,e]));for(const m of matches){if(m.status!=="FT"||!m.eid)continue;const e=HM.get(m.eid);if(e&&e.p)m.pm={p:e.p,bl:e.bl||null}}}
     // V52: potret sebelum/sesudah line-up resmi ikut tayang di laga (tanpa daftar line-up perkiraan)
     {const HM=new Map(hist.map(e=>[e.id,e]));for(const m of matches){if(!m.eid)continue;const e=HM.get(m.eid);if(e&&(e.sp||e.sx))m.lx={sp:e.sp?{t:e.sp.t,p:e.sp.p,bl:e.sp.bl,k:e.sp.k}:null,sx:e.sx||null}}}deep.missF=fillMissFacts(hist,now,id=>{try{return JSON.parse(readFileSync(dir+"m/"+id+".json","utf8"))}catch(e){return null}});
+    // V73: isi form pra-laga untuk catatan lama yang belum punya (dari hasil BSD sebelum kick-off; ditandai fmb=1)
+    if(TGALL&&RIALL){let nb=0;for(const e of hist){if(e.fm||!e.u)continue;const r=RIALL.get(e.id);if(!r)continue;const T0=Date.parse(e.u),ie=l=>EUL.has(l);e.fm=[formFeat(TGALL,r[3],T0,ie),formFeat(TGALL,r[4],T0,ie)];e.fmb=1;nb++}deep.fmBack=nb}
+    try{writeFileSync(dir+"cek-form.json",JSON.stringify(formCover(every,now)))}catch(e){errors.push("cek form: "+e.message)}
     writeState("bsd-history.json",hist,{dir});writeFileSync(dir+"bsd-eval.json",JSON.stringify(evalDoc(hist,now)))}
     // V50: arsip rekam jejak per bulan (tayang + data internal). Hanya bila riwayat terbaca (tidak menulis arsip dari riwayat kosong).
     if(hist.length){try{const I0=await readState("rekam-index.json"),prev=[],miss=[];if(I0&&Array.isArray(I0.months))for(const q of I0.months){const R=await readState("rekam-"+q.m+".json");if(R&&Array.isArray(R.rows))prev.push(...R.rows);else miss.push(q.m)}
