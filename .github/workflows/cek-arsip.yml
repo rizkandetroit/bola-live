@@ -29,3 +29,8 @@ jobs:
       - run: node bola-live/scripts/arsip-liga.mjs
         env:
           ARSIP_DIR: arsip
+      # V71: uji fase musim & risiko (tanpa kebocoran) — hanya laporan
+      - run: node bola-live/scripts/arsip-fase.mjs
+        env:
+          ARSIP_DIR: arsip
+          ARSIP_OUT: uji-fase.json

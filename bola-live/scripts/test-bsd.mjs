@@ -1106,6 +1106,30 @@ T.push(["V70 Favorit terverifikasi: tiap lapis syarat",async()=>{const {verOf,ev
   assert.equal(verOf({...b,lg:"Coppa Italia"}).lv,4,"piala");assert.equal(verOf({...b,bl:null}).lv,-1,"data belum lengkap");
   const A=[{...b,s:0},{...b,id:2,r:[1,1]},{...b,id:3,p:[65,20,15],r:[0,1]}],E=evalVer(A,Date.parse("2026-12-10T00:00:00Z"));
   assert.deepEqual(E.lv.map(x=>x.n),[3,2,2,2,2,2]);assert.equal(E.lv[5].win,1);assert.equal(E.lv[0].win,1);assert.deepEqual(E.days,[["2026-12-08",2,1]])}]);
+T.push(["V71 fase musim: tanpa kebocoran, fase, motivasi, jadwal, favorit palsu",async()=>{const {faseInfo,tandaOf,motOf}=await import("./fase.mjs");
+  const D=864e5,t0=Date.parse("2025-08-01"),ms=[];let id=1;const T=[1,2,3,4,5,6];   // 6 tim, 10 pekan (2 putaran)
+  const sched=[];for(let r=0;r<10;r++)for(let k=0;k<3;k++){const h=T[(r+k)%6],a=T[(r+k+3)%6];sched.push([r,h,a])}
+  for(const [r,h,a] of sched)ms.push({id:id++,t:t0+r*7*D+(h%3)*3600e3,l:9,h,a,gh:h===1?2:1,ga:h===1?0:1,se:7});
+  const F=faseInfo(ms),first=ms[0],mid=ms[15],last=ms[29];
+  assert.equal(F.get(first.id).ph,"awal");assert.equal(F.get(mid.id).ph,"tengah");assert.equal(F.get(last.id).ph,"akhir");
+  assert.deepEqual(F.get(first.id).pl,[0,0],"laga pertama: belum ada yang dimainkan");
+  // tanpa kebocoran: mengubah SEMUA hasil sesudah laga ke-16 tidak boleh mengubah info laga ke-16
+  const ms2=ms.map((m,i)=>i>15?{...m,gh:0,ga:5}:m),F2=faseInfo(ms2);assert.deepEqual(F2.get(mid.id),F.get(mid.id),"info pra-laga tidak terpengaruh hasil sesudahnya");
+  // jadwal padat: tim main lagi 2 hari kemudian di liga lain
+  const ms3=ms.concat([{id:999,t:mid.t+2*D,l:8,h:mid.h,a:77,gh:null,ga:null,se:1}]),F3=faseInfo(ms3,{eu:l=>l===8});
+  assert.equal(F3.get(mid.id).eu[0],true,"main di Eropa dalam 3 hari");assert.equal(F3.get(mid.id).pad[0],true);assert.equal(F3.get(mid.id).next[0],2);
+  // piala: fase "piala" + posisi liga domestik
+  const ms4=ms.concat([{id:998,t:last.t+D,l:5,h:1,a:2,gh:1,ga:0,se:2}]),F4=faseInfo(ms4,{cup:l=>l===5});assert.equal(F4.get(998).ph,"piala");assert.equal(F4.get(998).dom[0][0],1,"tim 1 juara liga");
+  // favorit palsu: kalah >= 3 dari 5
+  const P=tandaOf({ph:"tengah",rk:[3,5],f5:[[1,0,4,3,5],[2,1,2,7,5]],pad:[false,false],rot:[false,false],mot:null},0);assert.equal(P.palsu,true);assert.equal(P.kalah3,true);assert.equal(P.lebihBagus,false);
+  const G=tandaOf({ph:"tengah",rk:[1,5],f5:[[4,1,0,13,5],[1,1,3,4,5]],pad:[true,false],rot:[true,false],mot:null},0);assert.equal(G.palsu,false);assert.equal(G.lebihBagus,true);assert.equal(G.padRot,true);
+  // motivasi: juara bila poin tak terkejar
+  const Tb=new Map([[1,{p:30,n:9}],[2,{p:20,n:9}],[3,{p:10,n:9}],[4,{p:9,n:9}],[5,{p:8,n:9}],[6,{p:1,n:9}]]),ord=[...Tb.entries()].sort((x,y)=>y[1].p-x[1].p);
+  assert.equal(motOf(ord,Tb,1,6,10),"juara");assert.equal(motOf(ord,Tb,6,6,10),"degradasi")}]);
+T.push(["V71 uji arsip fase: aturan dan galat baku",async()=>{const {analyse,diff}=await import("./arsip-fase.mjs");
+  const R=[];for(let i=0;i<100;i++)R.push({t:Date.parse("2025-12-10"),nl:90,w:75,won:i<80,draw:i>=80&&i<90,T:{palsu:i>=70,ph:"tengah"}});
+  const A=analyse(R),r=A.A.rules[0];assert.equal(r.before.n,100);assert.equal(r.after.n,70);assert.equal(r.after.win,100);assert.equal(r.drop.win,33.3);assert(r.gain>2*r.se);
+  assert.equal(A.A.month["12"].n,100);assert.equal(diff([],[]).gain,null)}]);
 let bad=0;
 for(const [n,f] of T){try{const m=await f();console.log("OK    "+n+(m?"  ["+m+"]":""))}catch(e){bad++;console.log("GAGAL "+n+"\n      "+String(e.message).split("\n").slice(0,4).join("\n      "))}}
 srv.close();console.log(bad?`\n${bad} GAGAL`:"\ntest-bsd ok");process.exit(bad?1:0);
