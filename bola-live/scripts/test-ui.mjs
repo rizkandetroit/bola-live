@@ -264,10 +264,10 @@ console.log("test-ui V25 ok");
  const r=F.favRaporHtml({days:[{d:"2026-11-21",fv:{n:1,hit:1,m:[["L","A","B",1,0,0,90,0]]}}]});assert(r.includes("menang 1/1 🏆")&&r.includes("data lengkap"),"rapor memakai data lengkap")}
 {const F=new Function(pre+";return {lgLabel,lgFull}")();assert.equal(F.lgLabel("Thai League 1"),"Thai League 1");assert.equal(F.lgFull("Malaysia Super League","Malaysia"),"Malaysia | Super League");assert.equal(F.lgFull("Ligue 1 Algeria","Algeria"),"Ligue 1 Profesional Algeria")}
 {const F=new Function(pre+";return {verOf,verBox,set:function(e){EV=e}}")();F.set({ver:{lv:[{},{},{},{n:110,win:89}]}});
- const X=(o)=>Object.assign({eid:9,status:"NS",utc:"2026-12-11T12:00:00Z",league:"Serie A",lc:"Italy",home:{name:"Inter"},away:{name:"Lecce"},p:{h:76,d:16,a:8,xg:[2,0.7]},bl:{h:70,d:20,a:10,k:[0,1],src:"abs"},pin:{o:[1.40,4.8,8],c:[1.35,5,9]}},o||{});
+ const X=(o)=>Object.assign({eid:9,status:"NS",utc:"2026-12-11T12:00:00Z",league:"Serie A",lc:"Italy",home:{name:"Inter"},away:{name:"Lecce"},p:{h:76,d:16,a:8,xg:[2,0.7]},bl:{h:70,d:20,a:10,k:[0,1],src:"abs",l5:[0,2]},pin:{o:[1.40,4.8,8],c:[1.35,5,9]}},o||{});
  assert(F.verOf(X()),"lolos");assert.equal(F.verOf(X({p:{h:66,d:20,a:14,xg:[1,1]}})),null,"menang < 70");assert.equal(F.verOf(X({bl:{h:40,d:30,a:30}})),null,"BL tidak setuju");
  assert.equal(F.verOf(X({pin:{o:[1.30,5,9],c:[1.6,4,5]}})),null,"pasar menjauh");assert.equal(F.verOf(X({league:"Coppa Italia"})),null,"piala");
- assert.equal(F.verOf(X({bl:{h:70,d:20,a:10,k:[3,0],src:"xi"}})).warn[0],"3 pemain inti tak main (line-up resmi)");
+ assert.equal(F.verOf(X({bl:{h:70,d:20,a:10,k:[3,0],src:"xi",l5:[1,1]}})).warn[0],"3 pemain inti tak main (line-up resmi)");
  const h=F.verBox([X(),X({eid:10,league:"Coppa Italia"})]);assert(h.includes("Favorit terverifikasi <small>1 laga")&&h.includes("<b>Inter</b>")&&h.includes("89 dari 110 menang (81%)")&&!/undefined|NaN/.test(h),h);
  assert(F.verBox([]).includes("Belum ada laga yang lolos"))}
 {const F=new Function(pre+";return {fsRow,fsHtml,fsuHtml,set:function(m){MBL=m}}")();
@@ -280,6 +280,17 @@ console.log("test-ui V25 ok");
  const c=F.fsHtml(X(9),["Inter","Lecce"]);assert(c.includes("🟡 Laga piala")&&c.includes("Inter #3 dari 20 · Lecce #12 dari 22"),c);
  const S0={n:10,win:80,draw:10,pw:75};const U={n:1000,updated:"2026-12-10T00:00:00Z",A:{base:S0,ph:{tengah:S0},month:{"12":S0,"08":S0},rules:[{name:"kalah ≥3 dari 5 laga terakhir",before:S0,after:{n:8,win:90,draw:5,pw:76},drop:{n:2,win:40,draw:30,pw:70},gain:50,se:10}],tg:{palsu:S0,bukanPalsu:S0,kalah3:S0,mot:{aman:S0,juara:S0,berjuang:S0}}}};U.B=U.A;
  const e=F.fsuHtml(U);assert(e.includes("Uji fase musim & risiko")&&e.includes("10 → 8")&&e.includes("+50,0 ±10,0 ✅")&&e.includes("<td style=\"text-align:left\">Agu</td>")&&e.indexOf(">Agu<")<e.indexOf(">Des<")&&!/undefined|NaN/.test(e),e);assert.equal(F.fsuHtml(null),"")}
+{const F=new Function(pre+";return {verOf,verBox,fsRow,fsuHtml,l5LiveHtml,set:function(m,e){MBL=m;EV=e}}")();F.set({pred:{}},{ver:{lv:[{},{},{},{n:110,win:89}]}});
+ const X=(o)=>Object.assign({eid:9,status:"NS",utc:"2026-12-12T12:00:00Z",league:"Serie A",lc:"Italy",home:{name:"Inter"},away:{name:"Lecce"},p:{h:76,d:16,a:8,xg:[2,0.7]},bl:{h:70,d:20,a:10,k:[0,1],src:"abs",l5:[0,2]},pin:{o:[1.40,4.8,8],c:[1.35,5,9]}},o||{});
+ const K3=X({eid:10,home:{name:"Napoli"},bl:{h:70,d:20,a:10,k:[0,0],src:"abs",l5:[3,1]}}),NO=X({eid:11,home:{name:"Roma"},bl:{h:70,d:20,a:10,k:[0,0],src:"abs"}});
+ assert.equal(F.verOf(K3),null,"kalah 3 dari 5: tidak lolos");assert.equal(F.verOf(K3,true).out,"kalah 3 dari 5 laga terakhir — ⚠️ Rawan seri");assert.equal(F.verOf(NO,true).out,"data form 5 laga belum ada");
+ const h=F.verBox([X(),K3,NO]);assert(h.includes("Favorit terverifikasi <small>1 laga")&&h.includes("❌ Gugur filter <small>2 laga")&&h.includes("❌ kalah 3 dari 5 laga terakhir — ⚠️ Rawan seri")&&h.includes("❌ data form 5 laga belum ada")&&h.includes("berlaku sejak <b>")&&!/undefined|NaN/.test(h),h);
+ assert(F.fsRow(K3).includes("Napoli: kalah 3 dari 5 laga · ⚠️ Rawan seri"),"label rawan seri tanpa data fase");assert.equal(F.fsRow(X()),"");
+ const S0={n:10,win:80,draw:10,pw:75},U={n:1000,updated:"2026-12-10",A:{base:S0,ph:{},month:{"12":{n:40,win:60,draw:27.5,pw:65},"09":S0},rules:[],tg:{palsu:S0,bukanPalsu:S0,kalah3:S0,mot:{aman:S0,juara:S0,berjuang:S0}}}};U.B=U.A;
+ const e=F.fsuHtml(U);assert(e.includes("% seri per bulan")&&e.includes("<b>27,5%</b>")&&e.indexOf(">Sep<")<e.indexOf(">Des<"),e);
+ const L=F.l5LiveHtml({from:"2026-12-11","B:k3":{n:5,win:40,draw:40,pw:74},"B:ok":{n:50,win:80,draw:12,pw:77},"B:k3:eropa":{n:2,win:50,draw:50,pw:75}});
+ assert(L.includes("kalah ≥3 dari 5: 5 laga · menang <b>40,0%</b>")&&L.includes("Eropa: 2 laga")&&L.includes("piala: belum ada")&&!/undefined|NaN/.test(L),L)}
+console.log("test-ui V72 ok");
 console.log("test-ui V71 ok");
 console.log("test-ui V70 ok");
 console.log("test-ui V26 ok");
@@ -329,7 +340,7 @@ console.log("test-ui V33 ok");
 console.log("test-ui V34 ok");
 {const F=new Function(pre+";return {rlId,h2d}")();
  assert.equal(F.rlId("Regular season · Matchday 15"),"Musim reguler · Pekan 15");assert.equal(F.rlId("League phase · Round 5"),"Fase liga · Babak 5");assert.equal(F.rlId("Quarter-finals"),"Perempat final");assert.equal(F.rlId("Round of 16"),"16 besar");assert.equal(F.rlId(null),"");
- assert(/19 Feb 2026/.test(F.h2d("2026-02-19")),F.h2d("2026-02-19"));assert(html.includes("menunggu persetujuan pemilik")&&html.includes("K.on&&K.use===true"),"V58: teks Evaluasi membedakan lolos uji vs disetujui");assert(html.includes("Uji maju (angka dicatat sebelum kickoff dan dikunci")&&html.includes("EV&&EV.fxf"),"V59: baris uji maju di Evaluasi");assert(html.includes("Status sakelar persetujuan")&&html.includes('actOn("drawRule")')&&html.includes('actOn("blend")')&&html.includes('actOn("rel")'),"V60: sakelar persetujuan di tampilan");assert(html.includes("lalu per liga (urut abjad), lalu jam main")&&html.includes("favLg(a).localeCompare(favLg(b)"),"V61: Favorit urut hari → liga → jam");assert(html.includes(">V71</span>")&&html.includes("Favorit belum main")&&!html.includes("Rata-rata keunggulan</span>"))}
+ assert(/19 Feb 2026/.test(F.h2d("2026-02-19")),F.h2d("2026-02-19"));assert(html.includes("menunggu persetujuan pemilik")&&html.includes("K.on&&K.use===true"),"V58: teks Evaluasi membedakan lolos uji vs disetujui");assert(html.includes("Uji maju (angka dicatat sebelum kickoff dan dikunci")&&html.includes("EV&&EV.fxf"),"V59: baris uji maju di Evaluasi");assert(html.includes("Status sakelar persetujuan")&&html.includes('actOn("drawRule")')&&html.includes('actOn("blend")')&&html.includes('actOn("rel")'),"V60: sakelar persetujuan di tampilan");assert(html.includes("lalu per liga (urut abjad), lalu jam main")&&html.includes("favLg(a).localeCompare(favLg(b)"),"V61: Favorit urut hari → liga → jam");assert(html.includes(">V72</span>")&&html.includes("Favorit belum main")&&!html.includes("Rata-rata keunggulan</span>"))}
 console.log("test-ui V34c ok");
 {const F=new Function(pre+";return {dataQ}")();const b={p:{h:30,d:30,a:40,xg:1},src:"BSD",odds:{},home:{name:"A"},away:{name:"B"}};
  assert.equal(F.dataQ({...b,bl:{src:"abs",lsrc:"pred",lu:[1,1,1,1]}}).L[3][1],false,"line-up perkiraan bukan resmi");assert.equal(F.dataQ({...b,bl:{src:"xi",lsrc:"xi"}}).L[3][1],true)}

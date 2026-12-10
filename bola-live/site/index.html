@@ -568,7 +568,7 @@ table.kl td b{font-family:var(--mono)}
 <div class="hdr">
   <div class="logo">
     <div class="logo-icon">⚽</div>
-    Bola Live <span style="color:var(--mut);font-weight:400;margin-left:2px">V71</span>
+    Bola Live <span style="color:var(--mut);font-weight:400;margin-left:2px">V72</span>
     <button id="hd-dot" class="hdot" data-hd="1" title="Kesehatan data" aria-label="Kesehatan data" hidden></button>
   </div>
   <div class="nvb">
@@ -1004,19 +1004,30 @@ function favDayTxt(d){var w=new Intl.DateTimeFormat("id-ID",{timeZone:"UTC",day:
    peluang MENANG >= 70%, Model BL setuju, pasar setuju dan tidak menjauh (> -2 poin dari harga buka), bukan laga piala.
    Pemain inti absen >= 2 di tim favorit tidak mencoret, tetapi diberi tanda ⚠️ (data absen BSD kadang kosong). */
 var VER_CUP=/cup|coupe|copa|taça|taca|pokal|puchar|piala|beker|kupa|coppa|trophy/i;
-function verOf(x){var f=favOf(x);if(!f)return null;var s=f.s,i=s===0?0:2,why=[];
+/* V72 (Tahap 2): filter tambahan "kalah ≥3 dari 5 laga terakhir" (uji arsip 3 musim: favorit seperti ini menang 51%, perkiraan model 74%,
+   seri 32%). Berlaku sejak VER2_FROM. Laga yang lolos syarat lama tetapi gugur di sini tampil di "❌ Gugur filter" beserta alasannya. */
+var VER2_FROM="2026-12-11";
+function l5Of(x,i){var b=x&&x.bl&&x.bl.l5;if(b&&b[i]!=null)return b[i];var P=MBL&&MBL.pred&&MBL.pred[x.eid],f=P&&P.fs&&P.fs.f5&&P.fs.f5[i];if(f)return f[2];
+  var c=P&&P.ck&&P.ck.fa&&P.ck.fa[i];return c&&c.g&&c.g.length>=5?c.g.filter(function(r){return r[4]<r[5]}).length:null}
+function verOf(x,all){var f=favOf(x);if(!f)return null;var s=f.s,i=s===0?0:2,why=[];
   if(f.w<70)return null;var b=x.bl&&[x.bl.h,x.bl.d,x.bl.a];if(!b||b[i]<55||b[i]!==Math.max.apply(null,b))return null;
   var mk=mkP(x),mo=x.pin&&dvg(x.pin.o);if(!mk||mk[i]!==Math.max.apply(null,mk))return null;var mv=mo?mk[i]-mo[i]:0;if(mv<=-2)return null;
   if(VER_CUP.test(x.league||""))return null;var k=x.bl.k,ka=k?k[s===0?0:1]:null,xi=x.bl.src==="xi";
   if(ka!=null&&ka>=2)why.push(ka+" pemain inti "+(xi?"tak main (line-up resmi)":"absen"));
-  return{f:f,w:f.w,bl:b[i],mk:mk[i],mv:mv,xi:xi,warn:why}}
-function verBox(L){var V=(L||[]).filter(function(x){return x.status==="NS"}).map(function(x){return[x,verOf(x)]}).filter(function(q){return q[1]}).sort(function(a,b){return a[0].utc.localeCompare(b[0].utc)});
+  var l5=l5Of(x,s===0?0:1),out=null;
+  if(l5==null)out="data form 5 laga belum ada";else if(l5>=3)out="kalah "+l5+" dari 5 laga terakhir — ⚠️ Rawan seri";
+  var r={f:f,w:f.w,bl:b[i],mk:mk[i],mv:mv,xi:xi,warn:why,l5:l5,out:out};return out&&!all?null:r}
+function verBox(L){var A=(L||[]).filter(function(x){return x.status==="NS"}).map(function(x){return[x,verOf(x,true)]}).filter(function(q){return q[1]}).sort(function(a,b){return a[0].utc.localeCompare(b[0].utc)});
+  var V=A.filter(function(q){return!q[1].out}),G=A.filter(function(q){return q[1].out});
   var E=EV&&EV.ver&&EV.ver.lv&&EV.ver.lv[3],h='<div class="c verb"><div class="fht">✅ Favorit terverifikasi <small>'+V.length+' laga</small></div>';
-  h+='<p class="cap">Dicek otomatis: peluang <b>menang</b> ≥70%, Model BL setuju, pasar setuju dan tidak menjauh, bukan laga piala. Line-up resmi ikut dicek ±1 jam sebelum main.'+(E&&E.n?' Uji 21 Nov–10 Des: <b>'+E.win+' dari '+E.n+' menang ('+Math.round(E.win/E.n*100)+'%)</b>.':'')+' Bukan kepastian.</p>';
-  if(!V.length)return h+'<p class="cap">Belum ada laga yang lolos semua syarat'+(S.dt?' pada tanggal ini':'')+'.</p></div>';
-  h+='<div class="ov"><table class="ev"><tr><th style="text-align:left">Tim</th><th>Menang</th><th>BL</th><th>Pasar</th><th>Jam</th></tr>'+V.map(function(q){var x=q[0],v=q[1],t=v.f.t,o=v.f.s===0?x.away:x.home;
-    return'<tr'+(x.eid?' data-mc="'+x.eid+'" role="button" tabindex="0"':'')+'><td style="text-align:left"><b>'+esc(shortNm(t.name))+'</b> <small>'+(v.f.s===0?'kandang vs ':'tandang vs ')+esc(shortNm(o.name))+'</small><br><span class="cap">'+esc(lgLabel(x.league,x.lc))+'</span>'+(v.warn.length?'<br><span class="ki">⚠️ '+esc(v.warn.join("; "))+'</span>':'')+'</td><td><b>'+Math.round(v.w)+'%</b></td><td>'+Math.round(v.bl)+'%</td><td>'+Math.round(v.mk)+'%</td><td>'+esc(prDay(x.utc))+'</td></tr>'}).join("")+'</table></div></div>';
-  return h}
+  h+='<p class="cap">Dicek otomatis: peluang <b>menang</b> ≥70%, Model BL setuju, pasar setuju dan tidak menjauh, bukan laga piala, dan <b>tidak kalah ≥3 dari 5 laga terakhir</b> (filter ini berlaku sejak <b>'+dLabel(VER2_FROM)+'</b>). Line-up resmi ikut dicek ±1 jam sebelum main.'+(E&&E.n?' Uji 21 Nov–10 Des (sebelum filter form): <b>'+E.win+' dari '+E.n+' menang ('+Math.round(E.win/E.n*100)+'%)</b>.':'')+' Bukan kepastian.</p>';
+  var row=function(q,gug){var x=q[0],v=q[1],t=v.f.t,o=v.f.s===0?x.away:x.home;
+    return'<tr'+(x.eid?' data-mc="'+x.eid+'" role="button" tabindex="0"':'')+'><td style="text-align:left"><b>'+esc(shortNm(t.name))+'</b> <small>'+(v.f.s===0?'kandang vs ':'tandang vs ')+esc(shortNm(o.name))+'</small><br><span class="cap">'+esc(lgLabel(x.league,x.lc))+'</span>'+(gug?'<br><span class="ki">❌ '+esc(v.out)+'</span>':'')+(v.warn.length?'<br><span class="ki">⚠️ '+esc(v.warn.join("; "))+'</span>':'')+'</td><td><b>'+Math.round(v.w)+'%</b></td><td>'+Math.round(v.bl)+'%</td><td>'+Math.round(v.mk)+'%</td><td>'+esc(prDay(x.utc))+'</td></tr>'};
+  var th='<tr><th style="text-align:left">Tim</th><th>Menang</th><th>BL</th><th>Pasar</th><th>Jam</th></tr>';
+  if(!V.length)h+='<p class="cap">Belum ada laga yang lolos semua syarat'+(S.dt?' pada tanggal ini':'')+'.</p>';
+  else h+='<div class="ov"><table class="ev">'+th+V.map(function(q){return row(q,false)}).join("")+'</table></div>';
+  if(G.length)h+='<details class="why"><summary>❌ Gugur filter <small>'+G.length+' laga — lolos syarat lama, tetapi gugur di filter form</small></summary><div class="ov"><table class="ev">'+th+G.map(function(q){return row(q,true)}).join("")+'</table></div></details>';
+  return h+'</div>'}
 function favHead(L,td){var b=BT&&BT.dc&&BT.dc.all,r=EV&&EV.rk&&EV.rk.days,last=null;
   if(r)for(var i=0;i<r.length;i++)if(r[i].d<td&&r[i].fv){last=r[i];break}
   return'<div class="c favh"><div class="fht">🛡️ Favorit <small>'+L.length+' laga belum main</small></div>'
@@ -2108,8 +2119,9 @@ function fsOf(x){var P=MBL&&MBL.pred&&x&&MBL.pred[x.eid];return P?(P.fs||null):u
 function fsSide(x){var q=x&&x.p;if(!q||q.h==null||q.a==null)return null;return q.h>=q.a?0:1}
 function fsTags(F,i,fav){var o=1-i,t=[],f=F.f5&&F.f5[i],g=F.f5&&F.f5[o];
   if(F.mot&&F.mot[i])t.push(FS_MOT[F.mot[i]]);if(F.pad&&F.pad[i])t.push("⚠️ Jadwal padat");if(F.rot&&F.rot[i])t.push("⚠️ Rotasi");
-  if(fav&&f&&(f[2]>=3||(g&&f[3]<g[3])))t.push("🔴 Favorit palsu");return t}
-function fsRow(x){if(!x||x.status!=="NS")return"";var F=fsOf(x);if(F===undefined)return"";
+  if(fav&&f&&(f[2]>=3||(g&&f[3]<g[3])))t.push("🔴 Favorit palsu");if(fav&&f&&f[2]>=3)t.push("⚠️ Rawan seri");return t}
+function fsRow(x){if(!x||x.status!=="NS")return"";var F=fsOf(x);
+  if(F===undefined||(F&&!F.f5)){var j=fsSide(x),l=j==null?null:l5Of(x,j);if(F===undefined)return favOf(x)&&l!=null&&l>=3?'<div class="fsr">'+esc(shortNm(j===0?x.home.name:x.away.name))+': kalah '+l+' dari 5 laga · ⚠️ Rawan seri</div>':""}
   if(!F||!F.ph)return'<div class="fsr"><small>data fase belum tersedia</small></div>';
   var i=fsSide(x),t=i==null?[]:fsTags(F,i,true),nm=i==null?"":shortNm(i===0?x.home.name:x.away.name);
   return'<div class="fsr">'+FS_LB[F.ph]+(t.length?' · <span title="Tanda untuk '+esc(nm)+'">'+esc(nm)+': '+t.join(" ")+'</span>':"")+'</div>'}
@@ -2135,7 +2147,16 @@ function fsuHtml(U){if(!U||!U.A)return"";var f=function(z){return z&&z.n?z.n.toL
     h+='<p class="cap"><b>Per aturan</b>: laga & % menang sebelum → sesudah aturan dipakai; "dicoret" = laga yang akan dibuang aturan itu.</p><div class="ov"><table class="ev"><tr><th style="text-align:left">Aturan</th><th>Laga</th><th>Menang</th><th>Seri</th><th>Dicoret (menang / perkiraan)</th><th>Selisih</th></tr>'+a.rules.map(function(r){var ok=r.gain!=null&&r.gain>2*r.se;
       return'<tr><td style="text-align:left">'+esc(r.name)+'</td><td>'+r.before.n+' → '+r.after.n+'</td><td>'+n1(r.before.win)+'% → <b>'+n1(r.after.win)+'%</b></td><td>'+n1(r.before.draw)+'% → '+n1(r.after.draw)+'%</td><td>'+(r.drop.n?r.drop.n+' laga · '+n1(r.drop.win)+'% / '+n1(r.drop.pw)+'%':"-")+'</td><td>'+(r.gain==null?"-":(r.gain>0?"+":"")+n1(r.gain)+' ±'+n1(r.se)+(ok?' ✅':' <small>belum terbukti</small>'))+'</td></tr>'}).join("")+'</table></div>';
     var t=a.tg;h+='<p class="cap"><b>Favorit palsu</b>: '+f(t.palsu)+' · bukan palsu: '+f(t.bukanPalsu)+'<br><b>Kalah ≥3 dari 5</b>: '+f(t.kalah3)+'<br><b>Motivasi akhir musim</b> — sudah aman: '+f(t.mot.aman)+' · sudah juara: '+f(t.mot.juara)+' · berjuang: '+f(t.mot.berjuang)+'</p></details>'});
+  var mA=U.A&&U.A.month,mB=U.B&&U.B.month;if(mA){var ks=Object.keys(mA).sort(function(p,q){return((+p+4)%12)-((+q+4)%12)});
+    h+='<details class="why"><summary><b>% seri per bulan</b> <small>(Des–Feb cenderung lebih banyak seri)</small></summary><div class="ov"><table class="ev"><tr><th style="text-align:left">Bulan</th><th>Favorit tab: seri</th><th>Laga</th><th>Menang ≥70%: seri</th><th>Laga</th></tr>'+ks.map(function(k){var a=mA[k],b=mB&&mB[k];
+      return'<tr><td style="text-align:left">'+BN[+k]+'</td><td><b>'+n1(a.draw)+'%</b></td><td>'+a.n+'</td><td>'+(b&&b.n?'<b>'+n1(b.draw)+'%</b>':"-")+'</td><td>'+(b?b.n:0)+'</td></tr>'}).join("")+'</table></div><p class="cap">Rata-rata seri: favorit tab '+n1(U.A.base.draw)+'%, menang ≥70% '+n1(U.B.base.draw)+'%. Bulan dengan sedikit laga (Jun–Jul) mudah berubah-ubah.</p></details>'}
+  h+=l5LiveHtml(EV&&EV.l5);
   return h+'<p class="cap">Diperbarui '+esc(String(U.updated||"").slice(0,10))+'. Selisih ✅ = lebih dari 2× galat baku (nyata). Aturan baru dipakai sebagai filter hanya bila ✅ dan disetujui.</p></div>'}
+/* V72: pantauan live aturan "kalah ≥3 dari 5" (BSD, termasuk Eropa & piala); form dikunci sebelum kick-off */
+function l5LiveHtml(L){if(!L)return"";var f=function(z){return z&&z.n?z.n+" laga · menang <b>"+n1(z.win)+"%</b> <small>(perkiraan "+n1(z.pw)+"%)</small> · seri "+n1(z.draw)+"%":"belum ada"};
+  var h='<details class="why"><summary><b>Pantauan live: favorit yang kalah ≥3 dari 5 laga</b> <small>sejak form dicatat pra-laga</small></summary><p class="cap">Data BSD langsung, termasuk liga, kompetisi Eropa, dan piala. Filter mulai berlaku '+dLabel(L.from||VER2_FROM)+'. Dinilai ulang sekitar 4 minggu setelahnya.</p><ul>';
+  [["B","Peluang menang ≥70%"],["A","Favorit tab"]].forEach(function(g){h+='<li><b>'+g[1]+'</b><br>kalah ≥3 dari 5: '+f(L[g[0]+":k3"])+'<br>lainnya: '+f(L[g[0]+":ok"])+'<br><small>per kompetisi (kalah ≥3) — liga: '+f(L[g[0]+":k3:liga"])+' · Eropa: '+f(L[g[0]+":k3:eropa"])+' · piala: '+f(L[g[0]+":k3:piala"])+'</small></li>'});
+  return h+'</ul></details>'}
 /* V65: Daftar periksa 7 indikator (tampilan saja; angka peluang tidak berubah). Status uji dari arsip 10 liga (uji-arsip.json) & uji live (model-bl.json fac). */
 var ARS=null;
 function arsB(k){var r=ARS&&ARS.res&&ARS.res.filter(function(z){return z.key===k})[0];if(!r||r.why)return"";var t="Uji arsip "+(ARS.n||"").toLocaleString("id-ID")+" laga (10 liga, "+ARS.span+"): perbaikan log loss "+n1(r.gain)+" ± "+n1(r.se)+" (×0,001).";

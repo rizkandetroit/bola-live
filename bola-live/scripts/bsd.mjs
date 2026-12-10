@@ -208,7 +208,7 @@ export function updateHistory(hist,matches,now,o={}){
       const v=bestVal(m),P=[m.p.h,m.p.d,m.p.a],nowI=new Date(now).toISOString();
       H.set(m.eid,{id:m.eid,lg:m.league,u:m.utc,h:m.home.name,a:m.away.name,p:P,t0:e?(e.t0??null):nowI,p0:e?(e.p0??null):P,ts:nowI,tc:e&&e.p&&e.p.join()===P.join()?(e.tc??null):nowI,pu:m.p.pu??null,mv:m.p.mv??null,ou:m.p.ou??null,bt:m.p.bt??null,
         o:m.odds?[m.odds.h&&m.odds.h.o,m.odds.d&&m.odds.d.o,m.odds.a&&m.odds.a.o]:(e&&e.o)||null,v:v,r:e&&e.r||null,
-        po:(e&&e.po)||(m.pin&&m.pin.o)||null,pc:(m.pin&&m.pin.c)||(e&&e.pc)||null,ab:m.ab?[m.ab.nh,m.ab.na]:(e&&e.ab)||null,bl:m.bl?[m.bl.h,m.bl.d,m.bl.a]:(e&&e.bl)||null,sk:m.sk?[m.sk.h,m.sk.d,m.sk.a]:(e&&e.sk)||null,fx:m.fx||(e&&e.fx)||null,lu:m.bl&&m.bl.lu?m.bl.lu:(e&&e.lu)||null,xq:m.p.xg!=null?1:0,xg:m.p.xg||(e&&e.xg)||null});   // V25c: xq = BSD punya xG (syarat data lengkap tab Favorit)
+        po:(e&&e.po)||(m.pin&&m.pin.o)||null,pc:(m.pin&&m.pin.c)||(e&&e.pc)||null,ab:m.ab?[m.ab.nh,m.ab.na]:(e&&e.ab)||null,bl:m.bl?[m.bl.h,m.bl.d,m.bl.a]:(e&&e.bl)||null,sk:m.sk?[m.sk.h,m.sk.d,m.sk.a]:(e&&e.sk)||null,fx:m.fx||(e&&e.fx)||null,lu:m.bl&&m.bl.lu?m.bl.lu:(e&&e.lu)||null,l5:m.bl&&m.bl.l5?m.bl.l5:(e&&e.l5)||null,xq:m.p.xg!=null?1:0,xg:m.p.xg||(e&&e.xg)||null});   // V25c: xq = BSD punya xG (syarat data lengkap tab Favorit)
       lineupSnap(H.get(m.eid),e,m,o.lu?o.lu(m.eid):null,nowI);
     }
     // V22c: skor akhir BSD = skor 90 menit (gol perpanjangan waktu terpisah di m.et). Saat laga baru selesai BSD kadang sempat
@@ -357,7 +357,17 @@ export function evalVer(hist,now,o={}){const W=8*36e5,R=(hist||[]).filter(e=>e.r
     for(let k=0;k<=v.lv&&k<=5;k++){L[k].n++;if(won)L[k].win++;if(nl)L[k].nl++}
     if(v.lv>=5){const d=new Date(Date.parse(e.u)+W).toISOString().slice(0,10),g=days[d]=days[d]||[d,0,0];g[1]++;if(won)g[2]++}}
   return{lv:L.map(x=>({n:x.n,win:x.win,nl:x.nl,pct:x.n?Math.round(x.win/x.n*1000)/10:null})),days:Object.values(days).sort((a,b)=>b[0].localeCompare(a[0]))}}
-export function evalDoc(hist,now){return{updated:new Date(now).toISOString(),...evalHistory(hist),move:evalMove(hist),risk:evalRisk(hist),bl:evalBL(hist),fxf:evalFx(hist),rk:recapOf(hist,now),miss:evalMiss(hist,now),ver:evalVer(hist,now)}}
+// V72: pantau aturan "kalah >=3 dari 5 laga" di data live (BSD), termasuk Eropa & piala. Form dikunci sebelum kick-off (e.l5).
+//  Favorit = peluang tidak kalah >=80% & data lengkap; kelompok B = peluang menang BSD >=70%. Per jenis kompetisi: liga / eropa / piala.
+export const VER2_FROM="2026-12-11";
+export function evalL5(hist,now){const R=(hist||[]).filter(e=>e.r&&e.p&&e.u&&Date.parse(e.u)<=now&&e.l5),G={};
+  const add=(k,won,draw,w)=>{const g=G[k]=G[k]||{n:0,win:0,draw:0,pw:0};g.n++;if(won)g.win++;if(draw)g.draw++;g.pw+=w};
+  for(const e of R){const f=favOf(e.p);if(!f)continue;const full=!!e.bl&&!!(e.o&&e.o.every(x=>x>1))&&e.xq!==0;if(!full)continue;
+    const s=f.s,l=e.l5[s===0?0:1];if(l==null)continue;const won=s===0?e.r[0]>e.r[1]:e.r[1]>e.r[0],draw=e.r[0]===e.r[1],w=e.p[s];
+    const seg=EU_RE.test(e.lg||"")?"eropa":CUP_RE.test(e.lg||"")?"piala":"liga",k3=l>=3?"k3":"ok",after=e.u.slice(0,10)>=VER2_FROM?"sesudah":"sebelum";
+    for(const grp of w>=70?["A","B"]:["A"]){add(grp+":"+k3,won,draw,w);add(grp+":"+k3+":"+seg,won,draw,w);add(grp+":"+k3+":"+after,won,draw,w)}}
+  const out={from:VER2_FROM};for(const k in G){const g=G[k];out[k]={n:g.n,win:Math.round(g.win/g.n*1000)/10,draw:Math.round(g.draw/g.n*1000)/10,pw:Math.round(g.pw/g.n*10)/10}}return out}
+export function evalDoc(hist,now){return{updated:new Date(now).toISOString(),...evalHistory(hist),move:evalMove(hist),risk:evalRisk(hist),bl:evalBL(hist),fxf:evalFx(hist),rk:recapOf(hist,now),miss:evalMiss(hist,now),ver:evalVer(hist,now),l5:evalL5(hist,now)}}
 export function evalFx(hist){const R=(hist||[]).filter(e=>e&&e.r&&e.p&&e.fx&&e.fx.length===3);if(!R.length)return{n:0};
   const L=(p,o)=>-Math.log(Math.max(p[o]/100,1e-6)),am=p=>p.indexOf(Math.max(...p));let lb=0,lf=0,ab=0,af=0;const d=[];
   for(const e of R){const o=e.r[0]>e.r[1]?0:e.r[0]===e.r[1]?1:2,x=L(e.p,o),y=L(e.fx,o);lb+=x;lf+=y;d.push(y-x);if(am(e.p)===o)ab++;if(am(e.fx)===o)af++}
@@ -795,6 +805,7 @@ async function main(){
         const pr=probs(lh,la,MB.cfg&&MB.cfg.rho);pr.p=temper(pr.p,MB.temp||1);
         m.bl={h:r1(pr.p[0]),d:r1(pr.p[1]),a:r1(pr.p[2]),ou:r1(pr.ou),bt:r1(pr.bt),xg:[r2(lh),r2(la)],ms:pr.ms,r:q.r,lp:q.lp||null,k:[kh,ka],src:conf?"xi":"abs",
           lu:XH&&XA?[XH.r[0],XH.r[1],XA.r[0],XA.r[1]]:null,mi:XH&&XA?[XH.miss.filter(x=>x[1]).slice(0,2).map(x=>x[1]),XA.miss.filter(x=>x[1]).slice(0,2).map(x=>x[1])]:null,lsrc:XH?XH.src:null,ux:useXi?1:0};
+        {const L3=f=>f&&Array.isArray(f.g)&&f.g.length>=5?f.g.filter(r=>r[4]<r[5]).length:null;if(q.ck&&q.ck.fa)m.bl.l5=[L3(q.ck.fa[0]),L3(q.ck.fa[1])]}   // V72: jumlah kalah di 5 laga terakhir (pra-laga) untuk filter Favorit terverifikasi
         // V20: tebakan skor di catatan kartu memakai Model BL (skor BSD sering seragam 1-1 di liga kecil)
         if(m.note&&pr.ms)m.note=m.note.replace(/Skor paling mungkin [^.]*\./,"Skor paling mungkin "+pr.ms[0]+"-"+pr.ms[1]+" (Model BL).");
         // V21: peluang setelah koreksi (selalu dihitung & dicatat; tampil sebagai angka utama hanya bila lolos uji), label keyakinan, alasan

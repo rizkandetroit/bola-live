@@ -1130,6 +1130,11 @@ T.push(["V71 uji arsip fase: aturan dan galat baku",async()=>{const {analyse,dif
   const R=[];for(let i=0;i<100;i++)R.push({t:Date.parse("2025-12-10"),nl:90,w:75,won:i<80,draw:i>=80&&i<90,T:{palsu:i>=70,ph:"tengah"}});
   const A=analyse(R),r=A.A.rules[0];assert.equal(r.before.n,100);assert.equal(r.after.n,70);assert.equal(r.after.win,100);assert.equal(r.drop.win,33.3);assert(r.gain>2*r.se);
   assert.equal(A.A.month["12"].n,100);assert.equal(diff([],[]).gain,null)}]);
+T.push(["V72 pantau kalah >=3 dari 5: dicatat pra-laga, dinilai per kompetisi",async()=>{const {updateHistory,evalL5}=await import("./bsd.mjs");
+  const now=Date.parse("2026-12-12T00:00:00Z"),m={eid:5,status:"NS",utc:"2026-12-13T12:00:00Z",league:"Europa League",home:{name:"A"},away:{name:"B"},p:{h:76,d:16,a:8,xg:[2,1]},bl:{h:70,d:20,a:10,l5:[3,0]},odds:{h:{o:1.4},d:{o:4.5},a:{o:8}}};
+  let H=updateHistory([],[m],now);assert.deepEqual(H[0].l5,[3,0],"form dicatat sebelum kickoff");
+  H=updateHistory(H,[{...m,status:"FT",score:[1,1],bl:{h:70,d:20,a:10,l5:[0,0]}}],Date.parse("2026-12-13T15:00:00Z"));assert.deepEqual(H[0].l5,[3,0],"tidak berubah sesudah kickoff");assert.deepEqual(H[0].r,[1,1]);
+  const E=evalL5(H,Date.parse("2026-12-14T00:00:00Z"));assert.equal(E["B:k3"].n,1);assert.equal(E["B:k3"].draw,100);assert.equal(E["B:k3:eropa"].n,1);assert.equal(E["A:k3:sesudah"].n,1);assert.equal(E.from,"2026-12-11")}]);
 let bad=0;
 for(const [n,f] of T){try{const m=await f();console.log("OK    "+n+(m?"  ["+m+"]":""))}catch(e){bad++;console.log("GAGAL "+n+"\n      "+String(e.message).split("\n").slice(0,4).join("\n      "))}}
 srv.close();console.log(bad?`\n${bad} GAGAL`:"\ntest-bsd ok");process.exit(bad?1:0);
