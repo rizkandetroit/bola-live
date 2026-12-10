@@ -15,7 +15,7 @@ export function morningReport(hist,now){
   const L=(hist||[]).filter(x=>x&&x.u&&x.p&&x.p.length===3&&inW(x)),done=L.filter(x=>x.r&&x.r[0]!=null),vd=L.filter(x=>!(x.r&&x.r[0]!=null)&&x.x).length,wait=L.length-done.length-vd;   // V56: ditunda/batal bukan "menunggu hasil"
   const J=done.map(x=>({x,j:judge(x.p,x.r)}));
   const ok=J.filter(q=>q.j.ok).length,imb=J.filter(q=>q.j.imb).length,openN=J.filter(q=>q.j.k==="terbuka"),openSeri=openN.filter(q=>q.j.ok&&q.j.seri).length;
-  const strong=J.filter(q=>q.j.k==="arah"&&q.j.pv>=60),fav=done.filter(x=>Math.max(x.p[0]+x.p[1],x.p[2]+x.p[1])>=80),favOk=fav.filter(x=>{const hf=x.p[0]+x.p[1]>=x.p[2]+x.p[1];return hf?x.r[0]>=x.r[1]:x.r[1]>=x.r[0]});
+  const strong=J.filter(q=>q.j.k==="arah"&&q.j.pv>=60),fav=done.filter(x=>Math.max(x.p[0]+x.p[1],x.p[2]+x.p[1])>=80),favOk=fav.filter(x=>{const hf=x.p[0]+x.p[1]>=x.p[2]+x.p[1];return hf?x.r[0]>x.r[1]:x.r[1]>x.r[0]});   // V69: rekap Favorit = menang saja (seri = meleset)
   const acc=k=>{const Q=done.filter(x=>x[k]&&x[k].length===3);return{n:Q.length,hit:Q.filter(x=>top3(x[k])===(x.r[0]>x.r[1]?0:x.r[0]===x.r[1]?1:2)).length}};
   const ouQ=done.filter(x=>x.ou!=null),ouOk=ouQ.filter(x=>(x.ou>=50)===(x.r[0]+x.r[1]>2)).length,btQ=done.filter(x=>x.bt!=null),btOk=btQ.filter(x=>(x.bt>=50)===(x.r[0]>0&&x.r[1]>0)).length;
   // kejutan: tebakan arah yang kalah, urut dari peluang tertinggi
@@ -32,7 +32,7 @@ export function reportText(R){
   o.push(`LAPORAN PAGI BOLA LIVE`);o.push(`Hari bola ${tgl(Date.parse(R.from))} (06.00 s.d. 06.00 WITA)`);o.push("");
   o.push(`• ${R.n} laga selesai${R.wait?` (${R.wait} belum ada hasil)`:""}${R.vd?` (${R.vd} ditunda/dibatalkan/dihentikan, tidak dinilai)`:""}: ✓ Tepat ${P(R.ok,R.n)}, ~ Imbang ${R.imb}, ✕ Meleset ${R.mel}.`);
   if(R.strong.n)o.push(`• Unggulan kuat (≥60% menang): ${P(R.strong.ok,R.strong.n)}.`);
-  if(R.fav.n)o.push(`• Favorit (≥80% tidak kalah): ${P(R.fav.ok,R.fav.n)}.`);
+  if(R.fav.n)o.push(`• Favorit (≥80% tidak kalah) yang menang: ${P(R.fav.ok,R.fav.n)} (seri = meleset).`);
   if(R.open.n)o.push(`• Laga terbuka (tebakan "tidak kalah"): ${P(R.open.ok,R.open.n)}, ${R.open.seri} di antaranya karena seri.`);
   const ab=[];if(R.bsd.n)ab.push(`BSD ${P(R.bsd.hit,R.bsd.n)}`);if(R.bl.n)ab.push(`Model BL ${P(R.bl.hit,R.bl.n)}`);if(R.sk.n)ab.push(`Gabungan ${P(R.sk.hit,R.sk.n)}`);
   if(ab.length)o.push(`• Hasil 1X2 paling mungkin: ${ab.join(" · ")}.`);

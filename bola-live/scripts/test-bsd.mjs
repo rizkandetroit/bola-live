@@ -1091,6 +1091,12 @@ T.push(["V68 liga rumah berbobot waktu: mati = sama seperti dulu, nyala = tim pr
   assert.equal(fitModel(ms,asOf,{...DEF,homeHL:30}).team.get(1).lg,20,"cara baru: liga musim ini");
   const mv=movers(ms);assert.equal(mv.get(31),true,"laga pertama di liga baru = pindah liga");assert.equal(mv.get(2),false);
   const P=paired([{id:1,o:0,p:[50,25,25]},{id:2,o:0,p:[50,25,25]}],[{id:1,o:0,p:[60,20,20]},{id:2,o:0,p:[60,20,20]}]);assert(P.gain>0&&P.n===2)}]);
+T.push(["V69 rekap Favorit menang saja + riwayat 31 hari",async()=>{const {recapOf}=await import("./bsd.mjs");
+  const e=(id,u,r,p)=>({id,u,r,p,bl:[1,1,1],o:[2,3,4],lg:"L",h:"H"+id,a:"A"+id});
+  const H=[e(1,"2026-12-08T10:00:00Z",[2,0],[80,15,5]),e(2,"2026-12-08T11:00:00Z",[1,1],[75,15,10]),e(3,"2026-12-09T10:00:00Z",[3,1],[85,10,5]),e(4,"2026-12-09T11:00:00Z",[0,1],[40,30,30])];
+  const R=recapOf(H,Date.parse("2026-12-10T00:00:00Z"));const d9=R.days.find(d=>d.d==="2026-12-09"),d8=R.days.find(d=>d.d==="2026-12-08");
+  assert.equal(d8.fv.n,2);assert.equal(d8.fv.hit,2,"tidak kalah tetap dicatat");assert.equal(d8.fv.win,1,"seri tidak dihitung menang");assert.equal(d9.fv.win,1);
+  assert.deepEqual(R.fvh,[["2026-12-09",1,1,1],["2026-12-08",2,1,2]])}]);
 let bad=0;
 for(const [n,f] of T){try{const m=await f();console.log("OK    "+n+(m?"  ["+m+"]":""))}catch(e){bad++;console.log("GAGAL "+n+"\n      "+String(e.message).split("\n").slice(0,4).join("\n      "))}}
 srv.close();console.log(bad?`\n${bad} GAGAL`:"\ntest-bsd ok");process.exit(bad?1:0);

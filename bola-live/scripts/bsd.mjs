@@ -283,13 +283,18 @@ export function recapOf(hist,now,o={}){
   const R=(hist||[]).filter(e=>e.r&&e.p&&e.u&&Date.parse(e.u)<=now);const by=new Map();
   for(const e of R){const d=new Date(Date.parse(e.u)+W).toISOString().slice(0,10);(by.get(d)||by.set(d,[]).get(d)).push(e)}
   const keys=[...by.keys()].sort().reverse().slice(0,days);
-  return{days:keys.map((d,i)=>{const L=by.get(d).sort((a,b)=>a.u.localeCompare(b.u)),res=e=>e.r[0]>e.r[1]?0:e.r[0]===e.r[1]?1:2;
+  // V69: riwayat rekap Favorit per hari (hanya angka) untuk 31 hari: [tanggal WITA, jumlah favorit, menang, tidak kalah]
+  const full0=e=>!!e.bl&&!!(e.o&&e.o.every(x=>x>1))&&e.xq!==0;
+  const fvh=[...by.keys()].sort().reverse().slice(0,o.favDays??31).map(d=>{const Q=by.get(d).filter(full0).map(e=>[e,favOf(e.p)]).filter(q=>q[1]);
+    return Q.length?[d,Q.length,Q.filter(q=>q[1].s===0?q[0].r[0]>q[0].r[1]:q[0].r[1]>q[0].r[0]).length,Q.filter(q=>q[1].s===0?q[0].r[0]>=q[0].r[1]:q[0].r[1]>=q[0].r[0]).length]:null}).filter(Boolean);
+  return{fvh,days:keys.map((d,i)=>{const L=by.get(d).sort((a,b)=>a.u.localeCompare(b.u)),res=e=>e.r[0]>e.r[1]?0:e.r[0]===e.r[1]?1:2;
     const cnt=k=>{const Q=L.filter(e=>e[k]);return[Q.length,Q.filter(e=>top(e[k])===res(e)).length]};
     const lg=new Map();for(const e of L){const g=lg.get(e.lg)||[e.lg,0,0,0,0,0,0];g[1]++;if(top(e.p)===res(e))g[2]++;if(e.bl){g[3]++;if(top(e.bl)===res(e))g[4]++}if(e.sk){g[5]++;if(top(e.sk)===res(e))g[6]++}lg.set(e.lg,g)}
     // V25: rapor Favorit per hari: [liga, tuan rumah, tamu, skor h, skor a, sisi favorit 0/2, peluang tidak kalah, 1 = liga kecil (tanpa odds)]
     const full=e=>!!e.bl&&!!(e.o&&e.o.every(x=>x>1))&&e.xq!==0;   // V25c: sama dengan syarat tab Favorit (catatan lama tanpa xq tetap ikut)
     const F=L.filter(full).map(e=>[e,favOf(e.p)]).filter(q=>q[1]).sort((a,b)=>b[1].v-a[1].v),fok=q=>q[1].s===0?q[0].r[0]>=q[0].r[1]:q[0].r[1]>=q[0].r[0];
-    const fv=F.length?{n:F.length,hit:F.filter(fok).length,m:F.slice(0,80).map(q=>[q[0].lg,q[0].h,q[0].a,q[0].r[0],q[0].r[1],q[1].s,q[1].v,q[0].o&&q[0].o.every(x=>x>1)?0:1])}:null;
+    const fwin=q=>q[1].s===0?q[0].r[0]>q[0].r[1]:q[0].r[1]>q[0].r[0];   // V69: rekap Favorit dihitung menang saja (seri = meleset)
+    const fv=F.length?{n:F.length,hit:F.filter(fok).length,win:F.filter(fwin).length,m:F.slice(0,80).map(q=>[q[0].lg,q[0].h,q[0].a,q[0].r[0],q[0].r[1],q[1].s,q[1].v,q[0].o&&q[0].o.every(x=>x>1)?0:1])}:null;
     return{d,fv,bsd:cnt("p"),bl:cnt("bl"),sk:cnt("sk"),lg:[...lg.values()].sort((a,b)=>b[1]-a[1]).slice(0,15),
       m:i<2?L.slice(0,maxM).map(e=>[e.lg,e.h,e.a,e.r[0],e.r[1],top(e.p),top(e.bl),top(e.sk)]):null}})};
 }

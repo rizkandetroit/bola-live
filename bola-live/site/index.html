@@ -567,7 +567,7 @@ table.kl td b{font-family:var(--mono)}
 <div class="hdr">
   <div class="logo">
     <div class="logo-icon">⚽</div>
-    Bola Live <span style="color:var(--mut);font-weight:400;margin-left:2px">V67</span>
+    Bola Live <span style="color:var(--mut);font-weight:400;margin-left:2px">V69</span>
     <button id="hd-dot" class="hdot" data-hd="1" title="Kesehatan data" aria-label="Kesehatan data" hidden></button>
   </div>
   <div class="nvb">
@@ -1005,17 +1005,23 @@ function favHead(L,td){var b=BT&&BT.dc&&BT.dc.all,r=EV&&EV.rk&&EV.rk.days,last=n
     +'<p class="cap">Tim unggulan yang peluang <b>tidak kalah</b>-nya (menang atau seri) ≥'+FAVMIN+'%, hanya laga dengan data lengkap (xG BSD, riwayat kedua tim di Model BL, dan harga pasar). Dikelompokkan per hari, lalu per liga (urut abjad), lalu jam main.'
     +(b&&b.n?' Uji mundur '+(BT.days||90)+' hari: <b>'+String(Math.round(b.hit)).replace(".",",")+'%</b> dari '+b.n.toLocaleString("id-ID")+' laga dengan peluang tidak kalah ≥'+FAVMIN+'% memang tidak kalah (semua laga, belum disaring kelengkapan data).':'')
     +' Bukan kepastian: di angka 90%, wajarnya 1 dari 10 tetap meleset.</p>'
-    +(last?'<p class="cap favr">'+(last.d===favPrev(td)?'Kemarin':favDayTxt(last.d))+': Favorit tidak kalah <b>'+last.fv.hit+' dari '+last.fv.n+'</b> ('+Math.round(last.fv.hit/last.fv.n*100)+'%) · <button class="lnk" data-n="e">rincian di Evaluasi</button></p>':'')
+    +(last?'<p class="cap favr">'+(last.d===favPrev(td)?'Kemarin':favDayTxt(last.d))+': '+(last.fv.win!=null?'Favorit menang <b>'+last.fv.win+' dari '+last.fv.n+'</b>'+(last.fv.win===last.fv.n?' 🏆 tembus semua':' ('+Math.round(last.fv.win/last.fv.n*100)+'%)')+' <small>(seri = meleset)</small>':'Favorit tidak kalah <b>'+last.fv.hit+' dari '+last.fv.n+'</b> ('+Math.round(last.fv.hit/last.fv.n*100)+'%)')+' · <button class="lnk" data-n="e">rincian di Evaluasi</button></p>':'')
     +'</div>'}
 function favPrev(td){return new Date(Date.parse(td+"T12:00:00Z")-864e5).toISOString().slice(0,10)}
 function favRaporHtml(R){if(!R||!R.days)return"";var D2=R.days.filter(function(d){return d.fv});if(!D2.length)return"";
-  var b=BT&&BT.dc&&BT.dc.all,l=EV&&(EV.dcF||EV.dc)&&(EV.dcF||EV.dc).all;   /* V26c: catatan langsung memakai syarat data lengkap (sama dengan tab) */
-  var h='<div class="evs"><h2>Rapor Favorit <small>tim dengan peluang tidak kalah ≥'+FAVMIN+'%, dicatat sebelum kickoff</small></h2>';
-  h+='<p class="cap">'+(b&&b.n?'Uji mundur '+(BT.days||90)+' hari: '+Math.round(b.hit)+'% tidak kalah ('+b.n.toLocaleString("id-ID")+' laga, rata-rata peluang '+Math.round(b.avg)+'%). ':'')+(l&&l.n?'Catatan langsung: '+Math.round(l.hit)+'% ('+l.n+' laga, rata-rata peluang '+Math.round(l.avg)+'%).':'')+'</p>';
-  D2.forEach(function(D,i){var f=D.fv,nm=function(m){return m[5]===0?m[1]:m[2]};
-    h+='<details class="why"'+(i===0?" open":"")+' style="margin-top:8px"><summary><b>'+dLabel(D.d)+'</b> · tidak kalah '+f.hit+'/'+f.n+' ('+Math.round(f.hit/f.n*100)+'%)</summary>';
-    h+='<div class="ov"><table class="ev rkm"><tr><th style="text-align:left">Favorit</th><th>Peluang</th><th>Skor</th><th></th></tr>'+f.m.map(function(m){var ok=m[5]===0?m[3]>=m[4]:m[4]>=m[3];
-      return'<tr><td style="text-align:left"><b>'+esc(nm(m))+'</b> <small>'+(m[5]===0?"kandang vs "+esc(m[2]):"tandang vs "+esc(m[1]))+'</small><br><span class="cap">'+esc(lgLabel(m[0]))+'</span></td><td>'+Math.round(m[6])+'%</td><td>'+m[3]+'-'+m[4]+'</td><td>'+(ok?"✅":"❌")+'</td></tr>'}).join("")+'</table></div></details>'});
+  /* V69: rekap Favorit dihitung MENANG saja (seri = meleset). Pemilihan favorit tetap sama dengan tab Favorit (peluang tidak kalah ≥FAVMIN%). */
+  var won=function(m){return m[5]===0?m[3]>m[4]:m[4]>m[3]},winOf=function(f){return f.win!=null?f.win:f.m.filter(won).length};
+  var h='<div class="evs"><h2>Rapor Favorit <small>dihitung menang saja · seri = meleset</small></h2>';
+  h+='<p class="cap">Favorit dipilih sama seperti tab Favorit (peluang tidak kalah ≥'+FAVMIN+'%, data lengkap, dicatat sebelum kickoff). Di rekap ini hanya kemenangan yang dihitung tembus.</p>';
+  var H=(R.fvh||[]).filter(function(r){return r[1]>0});
+  if(H.length){var n=0,w=0,all=[];H.forEach(function(r){n+=r[1];w+=r[2];if(r[2]===r[1])all.push(r)});
+    h+='<p class="cap"><b>'+H.length+' hari terakhir:</b> menang <b>'+w+'/'+n+'</b> ('+Math.round(w/n*100)+'%) · <b>'+all.length+' hari tembus semua</b>'+(all.length?': '+all.map(function(r){return dLabel(r[0])+' ('+r[2]+'/'+r[1]+')'}).join(", "):'')+'</p>';
+    h+='<details class="why"><summary>Rekap per hari</summary><div class="ov"><table class="ev"><tr><th style="text-align:left">Hari</th><th>Menang</th><th></th></tr>'+H.map(function(r){
+      return'<tr><td style="text-align:left">'+dLabel(r[0])+'</td><td>'+r[2]+'/'+r[1]+'</td><td>'+(r[2]===r[1]?"🏆 tembus semua":Math.round(r[2]/r[1]*100)+'%')+'</td></tr>'}).join("")+'</table></div></details>'}
+  D2.forEach(function(D,i){var f=D.fv,nm=function(m){return m[5]===0?m[1]:m[2]},W=winOf(f);
+    h+='<details class="why"'+(i===0?" open":"")+' style="margin-top:8px"><summary><b>'+dLabel(D.d)+'</b> · menang '+W+'/'+f.n+(W===f.n?' 🏆':' ('+Math.round(W/f.n*100)+'%)')+'</summary>';
+    h+='<div class="ov"><table class="ev rkm"><tr><th style="text-align:left">Favorit</th><th>Peluang</th><th>Skor</th><th></th></tr>'+f.m.map(function(m){var ok=won(m),dr=m[3]===m[4];
+      return'<tr><td style="text-align:left"><b>'+esc(nm(m))+'</b> <small>'+(m[5]===0?"kandang vs "+esc(m[2]):"tandang vs "+esc(m[1]))+'</small><br><span class="cap">'+esc(lgLabel(m[0]))+'</span></td><td>'+Math.round(m[6])+'%</td><td>'+m[3]+'-'+m[4]+'</td><td>'+(ok?"✅":dr?"❌ <small>seri</small>":"❌")+'</td></tr>'}).join("")+'</table></div></details>'});
   return h+'</div>'}
 /* V24b: rincian kartu (line-up, absen, akurasi liga, V10) dilipat agar kartu ringkas di HP */
 /* V29c: kelengkapan data per laga (5 sumber). Makin lengkap, makin kokoh dasar prediksinya. */
@@ -1386,7 +1392,7 @@ function lpBox(){if(!LP&&!LPb){LPb=1;fj("laporan.json").then(function(j){LP=j||{
   var h='<details class="lpb"><summary><b>Laporan hari bola kemarin</b> <small class="cap">'+esc(dl)+' · ✓ Tepat '+P(LP.ok,LP.n)+'</small></summary><ul>';
   h+='<li>'+LP.n+' laga selesai'+(LP.wait?' ('+LP.wait+' belum ada hasil)':'')+': ✓ Tepat '+LP.ok+', ~ Imbang '+LP.imb+', ✕ Meleset '+LP.mel+'.</li>';
   if(LP.strong&&LP.strong.n)h+='<li>Unggulan kuat (≥60% menang): '+P(LP.strong.ok,LP.strong.n)+'.</li>';
-  if(LP.fav&&LP.fav.n)h+='<li>Favorit (≥80% tidak kalah): '+P(LP.fav.ok,LP.fav.n)+'.</li>';
+  if(LP.fav&&LP.fav.n)h+='<li>Favorit (≥80% tidak kalah) yang menang: '+P(LP.fav.ok,LP.fav.n)+' (seri = meleset).</li>';
   if(LP.open&&LP.open.n)h+='<li>Laga terbuka (tebakan "tidak kalah"): '+P(LP.open.ok,LP.open.n)+', '+LP.open.seri+' di antaranya karena seri.</li>';
   var ab=[];if(LP.bsd&&LP.bsd.n)ab.push('BSD '+P(LP.bsd.hit,LP.bsd.n));if(LP.bl&&LP.bl.n)ab.push('Model BL '+P(LP.bl.hit,LP.bl.n));if(LP.sk&&LP.sk.n)ab.push('Gabungan '+P(LP.sk.hit,LP.sk.n));if(ab.length)h+='<li>Hasil 1X2 paling mungkin: '+ab.join(' · ')+'.</li>';
   var ob=[];if(LP.ou&&LP.ou.n)ob.push('Over/Under 2,5 '+P(LP.ou.ok,LP.ou.n));if(LP.bt&&LP.bt.n)ob.push('Kedua tim cetak gol '+P(LP.bt.ok,LP.bt.n));if(ob.length)h+='<li>'+ob.join(' · ')+'.</li>';
