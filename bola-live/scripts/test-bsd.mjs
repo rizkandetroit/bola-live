@@ -1097,6 +1097,15 @@ T.push(["V69 rekap Favorit menang saja + riwayat 31 hari",async()=>{const {recap
   const R=recapOf(H,Date.parse("2026-12-10T00:00:00Z"));const d9=R.days.find(d=>d.d==="2026-12-09"),d8=R.days.find(d=>d.d==="2026-12-08");
   assert.equal(d8.fv.n,2);assert.equal(d8.fv.hit,2,"tidak kalah tetap dicatat");assert.equal(d8.fv.win,1,"seri tidak dihitung menang");assert.equal(d9.fv.win,1);
   assert.deepEqual(R.fvh,[["2026-12-09",1,1,1],["2026-12-08",2,1,2]])}]);
+T.push(["V70 Favorit terverifikasi: tiap lapis syarat",async()=>{const {verOf,evalVer}=await import("./bsd.mjs");
+  const b={id:1,u:"2026-12-08T10:00:00Z",lg:"Serie A",p:[75,17,8],bl:[70,20,10],o:[1.35,5,9],po:[1.4,4.8,8],pc:[1.35,5,9],xq:1,r:[2,0]};
+  assert.equal(verOf(b).ok,true);assert.equal(verOf(b).lv,5);
+  assert.equal(verOf({...b,p:[65,20,15]}).lv,0,"menang < 70");assert.deepEqual(verOf({...b,p:[65,20,15]}).why,["peluang menang < 70%"]);
+  assert.equal(verOf({...b,bl:[40,30,30]}).lv,1,"BL tidak setuju");assert.equal(verOf({...b,pc:[1.6,4,5]}).lv,2,"pasar menjauh");
+  assert.equal(verOf({...b,sx:{k:[2,0]}}).lv,3,"inti absen");assert.equal(verOf({...b,sx:{k:[0,3]}}).ok,true,"absen di lawan tidak apa");
+  assert.equal(verOf({...b,lg:"Coppa Italia"}).lv,4,"piala");assert.equal(verOf({...b,bl:null}).lv,-1,"data belum lengkap");
+  const A=[{...b,s:0},{...b,id:2,r:[1,1]},{...b,id:3,p:[65,20,15],r:[0,1]}],E=evalVer(A,Date.parse("2026-12-10T00:00:00Z"));
+  assert.deepEqual(E.lv.map(x=>x.n),[3,2,2,2,2,2]);assert.equal(E.lv[5].win,1);assert.equal(E.lv[0].win,1);assert.deepEqual(E.days,[["2026-12-08",2,1]])}]);
 let bad=0;
 for(const [n,f] of T){try{const m=await f();console.log("OK    "+n+(m?"  ["+m+"]":""))}catch(e){bad++;console.log("GAGAL "+n+"\n      "+String(e.message).split("\n").slice(0,4).join("\n      "))}}
 srv.close();console.log(bad?`\n${bad} GAGAL`:"\ntest-bsd ok");process.exit(bad?1:0);

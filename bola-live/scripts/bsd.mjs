@@ -333,7 +333,30 @@ export function evalBL(hist){const R=(hist||[]).filter(e=>e.r&&e.p&&e.bl);if(!R.
 // V59: penilaian UJI MAJU koreksi faktor saja — hanya laga dengan angka fx yang tercatat sebelum kickoff (riwayat dibekukan saat kickoff).
 // diff = rata-rata (log loss fx − log loss BSD) per laga (negatif = faktor lebih baik), se = galat baku. Laga tanpa hasil/ditunda tidak dinilai.
 // V63: satu pembuat isi bsd-eval.json untuk bsd.mjs DAN highlightly.mjs (dulu highlightly menulis ulang tanpa fxf)
-export function evalDoc(hist,now){return{updated:new Date(now).toISOString(),...evalHistory(hist),move:evalMove(hist),risk:evalRisk(hist),bl:evalBL(hist),fxf:evalFx(hist),rk:recapOf(hist,now),miss:evalMiss(hist,now)}}
+// V70 (uji): "Favorit terverifikasi" — syarat otomatis berlapis di atas favorit biasa. Tiap lapis dinilai terpisah
+// (berapa laga lolos dan berapa persen MENANG) agar hanya syarat yang terbukti yang dipakai di tampilan.
+//  L0 favorit biasa (tidak kalah >= 80%, data lengkap) · L1 + peluang menang BSD >= 70%
+//  L2 + Model BL setuju (sisi sama unggul, menang >= 55%) · L3 + pasar setuju dan tidak menjauh (>= -2 poin dari harga buka)
+//  L4 + pemain inti absen sisi favorit <= 1 (dari line-up resmi bila ada) · L5 + bukan laga piala
+export const CUP_RE=/cup|coupe|copa|taça|taca|pokal|puchar|piala|beker|kupa|coppa|trophy/i;
+export function verOf(e,o={}){const f=favOf(e.p);if(!f)return{lv:-1,why:["bukan favorit"]};const s=f.s,why=[];let lv=0;
+  const full=!!e.bl&&!!(e.o&&e.o.every(x=>x>1))&&e.xq!==0;if(!full)return{lv:-1,why:["data belum lengkap"]};
+  const win=e.p[s],step=(ok,txt)=>{if(!ok){why.push(txt);return false}lv++;return true};
+  if(!step(win>=(o.min??70),"peluang menang < "+(o.min??70)+"%"))return{lv,s,why};
+  const B=e.bl;if(!step(B&&B[s]>=55&&B[s]===Math.max(...B),"Model BL tidak setuju"))return{lv,s,why};
+  const mk=devig(e.pc)||devig(e.o),mo=devig(e.po);const mv=mk&&mo?(mk[s]-mo[s])*1:0;
+  if(!step(mk&&mk[s]===Math.max(...mk)&&mv>-2,"pasar tidak setuju / menjauh"))return{lv,s,why};
+  const K=(e.sx&&e.sx.k)||(e.sp&&e.sp.k)||null,ka=K?K[s===0?0:1]:null;
+  if(!step(ka==null||ka<=1,"pemain inti absen"))return{lv,s,why};
+  if(!step(!CUP_RE.test(e.lg||""),"laga piala"))return{lv,s,why};
+  return{lv,s,why,ok:true}}
+export function evalVer(hist,now,o={}){const W=8*36e5,R=(hist||[]).filter(e=>e.r&&e.p&&e.u&&Date.parse(e.u)<=now);
+  const L=[],days={};for(let k=0;k<=5;k++)L.push({n:0,win:0,nl:0});
+  for(const e of R){const v=verOf(e,o);if(v.lv<0)continue;const won=v.s===0?e.r[0]>e.r[1]:e.r[1]>e.r[0],nl=v.s===0?e.r[0]>=e.r[1]:e.r[1]>=e.r[0];
+    for(let k=0;k<=v.lv&&k<=5;k++){L[k].n++;if(won)L[k].win++;if(nl)L[k].nl++}
+    if(v.lv>=5){const d=new Date(Date.parse(e.u)+W).toISOString().slice(0,10),g=days[d]=days[d]||[d,0,0];g[1]++;if(won)g[2]++}}
+  return{lv:L.map(x=>({n:x.n,win:x.win,nl:x.nl,pct:x.n?Math.round(x.win/x.n*1000)/10:null})),days:Object.values(days).sort((a,b)=>b[0].localeCompare(a[0]))}}
+export function evalDoc(hist,now){return{updated:new Date(now).toISOString(),...evalHistory(hist),move:evalMove(hist),risk:evalRisk(hist),bl:evalBL(hist),fxf:evalFx(hist),rk:recapOf(hist,now),miss:evalMiss(hist,now),ver:evalVer(hist,now)}}
 export function evalFx(hist){const R=(hist||[]).filter(e=>e&&e.r&&e.p&&e.fx&&e.fx.length===3);if(!R.length)return{n:0};
   const L=(p,o)=>-Math.log(Math.max(p[o]/100,1e-6)),am=p=>p.indexOf(Math.max(...p));let lb=0,lf=0,ab=0,af=0;const d=[];
   for(const e of R){const o=e.r[0]>e.r[1]?0:e.r[0]===e.r[1]?1:2,x=L(e.p,o),y=L(e.fx,o);lb+=x;lf+=y;d.push(y-x);if(am(e.p)===o)ab++;if(am(e.fx)===o)af++}
