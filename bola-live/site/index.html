@@ -567,7 +567,7 @@ table.kl td b{font-family:var(--mono)}
 <div class="hdr">
   <div class="logo">
     <div class="logo-icon">⚽</div>
-    Bola Live <span style="color:var(--mut);font-weight:400;margin-left:2px">V66</span>
+    Bola Live <span style="color:var(--mut);font-weight:400;margin-left:2px">V67</span>
     <button id="hd-dot" class="hdot" data-hd="1" title="Kesehatan data" aria-label="Kesehatan data" hidden></button>
   </div>
   <div class="nvb">
@@ -815,31 +815,60 @@ function rowNp(x){
 }
 
 /* V13.3: nama negara di samping nama liga (mis. "Liga 1" Peru vs Liga 1 Indonesia) */
-/* V26: nama liga versi Indonesia (nama resmi tetap tampil kecil & bisa dicari). Kunci "nama|negara" untuk nama yang sama di beberapa negara. */
-var LGID={"Champions League":"Liga Champions","Europa League":"Liga Europa","Conference League":"Liga Konferensi Eropa","CAF Champions League":"Liga Champions Afrika",
- "Copa Libertadores":"Copa Libertadores (Amerika Selatan)","Copa Sudamericana":"Copa Sudamericana (Amerika Selatan)","Club Friendlies":"Laga persahabatan klub",
- "Premier League|England":"Liga Inggris","Premier League":"Liga Inggris","La Liga":"Liga Spanyol","Serie A|Italy":"Liga Italia","Serie A":"Liga Italia","Bundesliga|Germany":"Liga Jerman","Bundesliga":"Liga Jerman",
- "Ligue 1|France":"Liga Prancis","Ligue 1":"Liga Prancis","Eredivisie":"Liga Belanda","Liga Portugal Betclic":"Liga Portugal","Scottish Premiership":"Liga Skotlandia","Saudi Pro League":"Liga Arab Saudi",
- "MLS":"Liga Amerika (MLS)","Brasileirão Serie A":"Liga Brasil","Liga MX Apertura":"Liga Meksiko","Liga MX Clausura":"Liga Meksiko","J1 League":"Liga Jepang","K League 1":"Liga Korea","A-League Men":"Liga Australia",
- "Trendyol Super Lig":"Liga Turki","Trendyol 1. Lig":"Liga 2 Turki","Stoiximan Super League":"Liga Yunani","Super League|Switzerland":"Liga Swiss","Super League":"Liga Swiss",
- "Pro League|Belgium":"Liga Belgia","Pro League":"Liga Belgia","Challenger Pro League":"Liga 2 Belgia","Austrian Bundesliga":"Liga Austria","Parva Liga":"Liga Bulgaria","Niké liga":"Liga Slovakia",
- "Czech First League":"Liga Ceko","Ekstraklasa":"Liga Polandia","Superliga|Romania":"Liga Rumania","Superliga":"Liga Rumania","Danish Superliga":"Liga Denmark","1st Division Denmark":"Liga 2 Denmark",
- "Allsvenskan":"Liga Swedia","Superettan":"Liga 2 Swedia","Eliteserien":"Liga Norwegia","Girabola":"Liga Angola","Nigeria Premier Football League":"Liga Nigeria","Ligue 1 Algeria":"Liga Aljazair",
- "Tunisian Ligue Professionnelle 1":"Liga Tunisia","Liga Profesional de Fútbol":"Liga Argentina","Categoría Primera A":"Liga Kolombia","Liga de Primera":"Liga Chili","LigaPro Serie A":"Liga Ekuador",
- "Liga 1|Peru":"Liga Peru","Championship|England":"Divisi 2 Inggris (Championship)","Championship":"Divisi 2 Inggris (Championship)","League One":"Divisi 3 Inggris","League Two":"Divisi 4 Inggris","National League":"Divisi 5 Inggris",
- "Serie B|Italy":"Serie B Italia","Serie B":"Serie B Italia","Serie C, Girone A":"Serie C Italia (Grup A)","Serie C, Girone B":"Serie C Italia (Grup B)","Serie C, Girone C":"Serie C Italia (Grup C)",
- "Segunda División":"Divisi 2 Spanyol","2. Bundesliga":"Divisi 2 Jerman","Ligue 2":"Divisi 2 Prancis","Ligue 3":"Divisi 3 Prancis","Eerste Divisie":"Divisi 2 Belanda","Liga Portugal 2":"Divisi 2 Portugal",
- "Liga 3|Portugal":"Divisi 3 Portugal","Liga 3":"Divisi 3 Portugal","Campeonato de Portugal":"Divisi 4 Portugal","Brasileirão Serie B":"Divisi 2 Brasil","USL Championship":"Divisi 2 Amerika",
- "Coupe de France":"Piala Prancis","Taça de Portugal":"Piala Portugal","Carabao Cup":"Piala Liga Inggris","FA Cup":"Piala FA Inggris","Copa do Brasil":"Piala Brasil","Emperor Cup":"Piala Kaisar Jepang","Chinese Super League":"Liga Super China","Coppa Italia":"Piala Italia","DFB Pokal":"Piala Jerman (DFB-Pokal)","Copa Colombia":"Piala Kolombia","Veikkausliiga":"Liga Finlandia","International Friendly Games":"Laga Persahabatan","CONCACAF Nations League":"Nations League CONCACAF","UEFA Nations League":"Nations League UEFA","Botola Pro":"Liga Maroko","Copa del Rey":"Piala Raja Spanyol","Puchar Polski":"Piala Polandia","Liga F":"Liga Spanyol Putri","NWSL":"Liga Amerika Putri","Thai League 1":"Liga Thailand","Malaysia Super League":"Liga Malaysia","1st Division Denmark|Denmark":"Liga 2 Denmark","Ligue 1 Algeria|Algeria":"Liga Aljazair"};
+/* V67 (10 Des 2026): nama liga disamakan dengan StatsHub SBOBET (sh-cdn001.akamaized.net/sbobet/en/sport/1), format "Negara | Liga".
+   Semua nama di bawah dicek langsung di StatsHub 10-17 Des 2026. Liga yang belum terlihat di StatsHub (mis. di luar musim) tetap memakai nama BSD apa adanya.
+   Kunci "nama BSD|negara BSD" untuk nama yang sama di beberapa negara. Nilai: [nama StatsHub, negara StatsHub]. */
+var LGID={"Champions League":["UEFA Champions League","International Clubs"],"Europa League":["UEFA Europa League","International Clubs"],"Conference League":["UEFA Conference League","International Clubs"],
+ "UEFA Women's Champions League":["UEFA Champions League, Women","International Clubs"],"Club Friendlies":["Club Friendly Games","International Clubs"],"International Friendly Games":["International Matches","International"],
+ "Premier League|England":["Premier League","England"],"Premier League":["Premier League","England"],"Championship|England":["Championship","England"],"Championship":["Championship","England"],
+ "League One":["League One","England"],"League Two":["League Two","England"],"National League":["National League","England"],"Carabao Cup":["EFL Cup","England"],"Women's Super League":["Super League, Women","England Amateur"],
+ "La Liga":["LaLiga","Spain"],"Segunda División":["LaLiga 2","Spain"],"Liga F":["Primera Division Femenina","Spain"],"Copa del Rey":["Copa del Rey","Spain"],
+ "Serie A|Italy":["Serie A","Italy"],"Serie A":["Serie A","Italy"],"Serie B|Italy":["Serie B","Italy"],"Serie B":["Serie B","Italy"],"Serie C, Girone A":["Serie C, Group A","Italy"],"Serie C, Girone B":["Serie C, Group B","Italy"],"Serie C, Girone C":["Serie C, Group C","Italy"],"Coppa Italia":["Coppa Italia","Italy"],
+ "Bundesliga|Germany":["Bundesliga","Germany"],"Bundesliga":["Bundesliga","Germany"],"2. Bundesliga":["2. Bundesliga","Germany"],"Frauen-Bundesliga":["Bundesliga, Women","Germany Amateur"],
+ "Ligue 1|France":["Ligue 1","France"],"Ligue 1":["Ligue 1","France"],"Ligue 2":["Ligue 2","France"],"Premiere Ligue":["Premiere Ligue, Women","France"],
+ "Eredivisie":["Eredivisie","Netherlands"],"Liga Portugal Betclic":["Liga Portugal","Portugal"],"Liga Portugal 2":["Liga Portugal 2","Portugal"],"Liga 3|Portugal":["Liga 3","Portugal"],"Liga 3":["Liga 3","Portugal"],
+ "Campeonato de Portugal":["Campeonato de Portugal","Portugal"],"Taça de Portugal":["Taca de Portugal","Portugal"],
+ "Scottish Premiership":["Premiership","Scotland"],"Saudi Pro League":["Saudi Professional League","Saudi Arabia"],"Trendyol Super Lig":["Super Lig","Turkiye"],"Trendyol 1. Lig":["1. Lig","Turkiye"],
+ "Stoiximan Super League":["Super League","Greece"],"Super League|Switzerland":["Super League","Switzerland"],"Super League":["Super League","Switzerland"],
+ "Pro League|Belgium":["First Division A","Belgium"],"Pro League":["First Division A","Belgium"],"Challenger Pro League":["Challenger Pro League","Belgium"],"Austrian Bundesliga":["Bundesliga","Austria"],
+ "Czech First League":["1. Liga","Czechia"],"Ekstraklasa":["Ekstraklasa","Poland"],"Superliga|Romania":["Superliga","Romania"],"Superliga":["Superliga","Romania"],"Niké liga":["Superliga","Slovakia"],
+ "Eliteserien":["Eliteserien","Norway"],"Girabola":["Girabola","Angola"],"Nigeria Premier Football League":["Premier League","Nigeria"],"Ligue 1 Algeria":["Ligue 1","Algeria"],"Ligue 1 Algeria|Algeria":["Ligue 1","Algeria"],
+ "Tunisian Ligue Professionnelle 1":["Ligue 1","Tunisia"],"Botola Pro":["Botola Pro D1","Morocco"],
+ "Liga Profesional de Fútbol":["Primera LPF","Argentina"],"Categoría Primera A":["Liga DIMAYOR","Colombia"],"LigaPro Serie A":["Serie A","Ecuador"],"Liga 1|Peru":["Liga 1","Peru"],
+ "MLS":["MLS","USA"],"Liga MX Apertura":["Liga MX, Apertura","Mexico"],"Liga MX Clausura":["Liga MX, Clausura","Mexico"],"Liga MX Femenil":["Liga MX, Women","Mexico"],
+ "J1 League":["J.League","Japan"],"A-League Men":["A-League","Australia"],"Thai League 1":["Thai League 1","Thailand"],"Malaysia Super League":["Super League","Malaysia"],
+ "Liga 1 Indonesia":["Indonesia Super League","Indonesia"],"Liga 2 Indonesia":["Championship","Indonesia"]};
+/* V67b: nama persis seperti di sportsbook SBOBET (menu "Pilih Liga", dicek 10 Des 2026). Bila ada, nama ini yang dipakai;
+   liga yang belum terlihat di SBOBET memakai nama StatsHub di atas ("Negara | Liga"). Akhiran "Playoff" SBOBET tidak ikut. */
+var LGSB={"Premier League|England":"LIGA UTAMA INGGRIS","Premier League":"LIGA UTAMA INGGRIS","Championship|England":"CHAMPIONSHIP INGGRIS","Championship":"CHAMPIONSHIP INGGRIS",
+ "League One":"LIGA 1 INGGRIS","League Two":"LIGA 2 INGGRIS","Carabao Cup":"ENGLISH FOOTBALL LEAGUE CUP","Champions League":null,
+ "Europa League":"LIGA EUROPA UEFA","Conference League":"UEFA CONFERENCE LEAGUE",
+ "La Liga":"LA LIGA SPANYOL","Segunda División":"LA LIGA 2 SPANYOL","Serie A|Italy":"LIGA SERIE A ITALIA","Serie A":"LIGA SERIE A ITALIA","Serie B|Italy":"LIGA SERIE B ITALIA","Serie B":"LIGA SERIE B ITALIA",
+ "Bundesliga|Germany":"BUNDESLIGA JERMAN","Bundesliga":"BUNDESLIGA JERMAN","2. Bundesliga":"BUNDESLIGA 2 JERMAN","Austrian Bundesliga":"BUNDESLIGA AUSTRIA",
+ "Ligue 1|France":"LIGUE 1 PRANCIS","Ligue 1":"LIGUE 1 PRANCIS","Ligue 2":"FRANCE LIGUE 2","Eredivisie":"NETHERLANDS EREDIVISIE","Eerste Divisie":"Netherlands Eerste Divisie",
+ "Liga Portugal Betclic":"LIGA PORTUGAL","Liga Portugal 2":"Liga 2 Portugal","Pro League|Belgium":"DIVISI PERTAMA A BELGIA","Pro League":"DIVISI PERTAMA A BELGIA","Challenger Pro League":"Divisi Pertama B Belgia",
+ "Scottish Premiership":"PREMIERSHIP SKOTLANDIA","Saudi Pro League":"Pro League Arab Saudi","Trendyol Super Lig":"LIGA SUPER TURKI","Trendyol 1. Lig":"Turkiye 1st Lig",
+ "Stoiximan Super League":"Liga Super Yunani","Super League|Switzerland":"SWISS SUPER LEAGUE","Super League":"SWISS SUPER LEAGUE","Czech First League":"Liga 1 Republik Ceko",
+ "Ekstraklasa":"Ekstraklasa Polandia","Superliga|Romania":"Romania Superliga","Superliga":"Romania Superliga","Niké liga":"Liga Super Slovakia","Eliteserien":"ELITESERIEN NORWEGIA",
+ "J1 League":"LIGA J1 JEPANG","A-League Men":"AUSTRALIA A LEAGUE","MLS":"USA Major League Soccer","Liga Profesional de Fútbol":"Argentina Liga Profesional","Categoría Primera A":"Kolumbia Primera A",
+ "LigaPro Serie A":"Ecuador Liga Pro Serie A","Liga MX Apertura":"Mexico Primera Division","Liga MX Clausura":"Mexico Primera Division","Liga MX Femenil":"Mexico Women Primera Division",
+ "Liga 1 Indonesia":"Indonesia Super League","Ligue 1 Algeria":"Ligue 1 Profesional Algeria","Ligue 1 Algeria|Algeria":"Ligue 1 Profesional Algeria","Tunisian Ligue Professionnelle 1":"Ligue 1 Profesional Tunisia"};
+/* negara versi StatsHub untuk liga yang namanya belum dipetakan */
+var LGC={"Europe":"International Clubs","Turkey":"Turkiye","Czech Republic":"Czechia"};
 var WOMEN={"Liga F":1,"NWSL":1};
 /* V34c: babak/pekan dari BSD ke bahasa Indonesia */
 function rlId(t){return String(t||"").replace(/Regular season\s*-\s*(\d+)/i,"Musim reguler · Pekan $1").replace(/Regular season/i,"Musim reguler").replace(/Matchday\s*(\d+)/i,"Pekan $1").replace(/Round of (\d+)/i,"$1 besar").replace(/Round\s*(\d+)/i,"Babak $1").replace(/Quarter-?finals?/i,"Perempat final").replace(/Semi-?finals?/i,"Semifinal").replace(/Group\s+([A-Z0-9]+)/i,"Grup $1").replace(/League (phase|stage)/i,"Fase liga").replace(/Qualification/i,"Kualifikasi").replace(/Play-?offs?/i,"Babak playoff").replace(/Knockout( stage)?/i,"Fase gugur")}
-function lgLabel(n,c){n=String(n||"");return(c&&LGID[n+"|"+c])||LGID[n]||n}
-function lgSmall(n,c){var l=lgLabel(n,c);if(l===n)return c&&n.indexOf(c)<0?' <span class="lc">'+esc(c)+'</span>':"";return l.indexOf(n)>-1?"":' <span class="lc">'+esc(n)+'</span>'}
+function lgRow(n,c){n=String(n||"");return(c&&LGID[n+"|"+c])||LGID[n]||null}
+function lgSb(n,c){n=String(n||"");return(c&&LGSB[n+"|"+c])||LGSB[n]||null}   /* nama sportsbook SBOBET (sudah memuat negara) */
+function lgLabel(n,c){var b=lgSb(n,c);if(b)return b;var r=lgRow(n,c);return r?r[0]:String(n||"")}
+function lgCountry(n,c){if(lgSb(n,c))return"";var r=lgRow(n,c);return r?r[1]:(c?LGC[c]||c:"")}
+function lcOf(l){var m=(typeof D!=="undefined"&&D&&D.matches||[]).find(function(x){return x.league===l});return m?m.lc:""}
+function lgFull(n,c){var k=lgCountry(n,c),l=lgLabel(n,c);return k?k+" | "+l:l}   /* format StatsHub: "England | Premier League" */
+function lgSmall(n,c){var k=lgCountry(n,c);return k?' <span class="lc">'+esc(k)+'</span>':""}
 /* tanda tim putri / tim muda (cadangan, U-23, B) agar tidak tertukar dengan tim utama */
 var YTH=/(^|\s)(U-?1[7-9]|U-?2[0-3]|Sub-?2[0-3]|Next Gen|Jong|Futures|Reserves?|Youth|Primavera|Castilla)(\s|$)|\s(II|B)$/i;   /* II/B hanya di akhir nama: Willem II tetap tim utama */
 function ttag(x,t){var g=teamTag(x,t);return g?'<div class="tt">'+g+'</div>':""}   /* V38f: tanda di baris sendiri di bawah nama */
-function teamTag(x,t){return WOMEN[x.league]?(/Putri/.test(lgLabel(x.league,x.lc))?"":' <span class="tag tw" title="Tim putri">Putri</span>'):YTH.test(t&&t.name||"")?' <span class="tag tw" title="Tim cadangan / tim muda, bukan tim utama">Tim muda</span>':""}
+function teamTag(x,t){return WOMEN[x.league]?(/Putri|Women|Femenina|Femenil/.test(lgLabel(x.league,x.lc))?"":' <span class="tag tw" title="Tim putri">Putri</span>'):YTH.test(t&&t.name||"")?' <span class="tag tw" title="Tim cadangan / tim muda, bukan tim utama">Tim muda</span>':""}
 function lgName(x){return'<span title="'+esc(x.league)+'">'+esc(lgLabel(x.league,x.lc))+'</span>'+lgSmall(x.league,x.lc)}
 function card_0(x,rank){
   if(x.np)return cardNp(x);
@@ -1477,11 +1506,11 @@ function draw(){
   var hs=$("#hs");if(hs&&hs.querySelectorAll)[].forEach.call(hs.querySelectorAll("button"),function(b){b.className=b.dataset.hs===S.hs?"on":""});
   var top=open.filter(function(x){return(!x.src||x.src==="BSD")&&(S.hs!=="value"||(x.val&&x.val.v>0))}).sort(S.hs==="value"?function(a,b){return b.val.v-a.val.v}:function(a,b){return b.edge-a.edge}).slice(0,14);
   if($("#hero"))$("#hero").innerHTML=top.map(function(x,i){return card(x,i+1)}).join("")||'<div class="em">Belum ada pertandingan yang akan tayang.</div>';
-  var lgs=["Semua"].concat(Array.from(new Set(M.map(function(x){return x.league}))).sort(function(a,b){return lgLabel(a).localeCompare(lgLabel(b))}));
+  var lgs=["Semua"].concat(Array.from(new Set(M.map(function(x){return x.league}))).sort(function(a,b){return lgFull(a,lcOf(a)).localeCompare(lgFull(b,lcOf(b)))}));
   if(lgs.indexOf(S.lg)<0)S.lg="Semua";
   var cnt={},lgc={};M.forEach(function(x){if(stOk(x)){cnt[x.league]=(cnt[x.league]||0)+1;if(x.lgc)lgc[x.league]=x.lgc}});
-  var sd=$("#lgside");if(sd)sd.innerHTML='<h3>Liga</h3>'+lgs.filter(function(l){return l==="Semua"||cnt[l]}).map(function(l){return'<button data-k="lg" data-val="'+esc(l)+'" class="'+(l===S.lg?"on":"")+'">'+(l==="Semua"?'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" style="stroke:var(--ok)" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path></svg>':cr(lgc[l])||"")+'<span>'+esc(l==="Semua"?"Semua liga":lgLabel(l))+'</span><span class="n">'+(l==="Semua"?M.filter(stOk).length:cnt[l])+'</span></button>'}).join("");
-  if(lgs.length>9)$("#lg").innerHTML='<select id="lgs" aria-label="Liga">'+lgs.map(function(l){return'<option value="'+esc(l)+'"'+(l===S.lg?" selected":"")+'>'+esc(l==="Semua"?"Semua liga":lgLabel(l))+'</option>'}).join("")+'</select>';
+  var sd=$("#lgside");if(sd)sd.innerHTML='<h3>Liga</h3>'+lgs.filter(function(l){return l==="Semua"||cnt[l]}).map(function(l){return'<button data-k="lg" data-val="'+esc(l)+'" class="'+(l===S.lg?"on":"")+'">'+(l==="Semua"?'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" style="stroke:var(--ok)" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path></svg>':cr(lgc[l])||"")+'<span>'+esc(l==="Semua"?"Semua liga":lgFull(l,lcOf(l)))+'</span><span class="n">'+(l==="Semua"?M.filter(stOk).length:cnt[l])+'</span></button>'}).join("");
+  if(lgs.length>9)$("#lg").innerHTML='<select id="lgs" aria-label="Liga">'+lgs.map(function(l){return'<option value="'+esc(l)+'"'+(l===S.lg?" selected":"")+'>'+esc(l==="Semua"?"Semua liga":lgFull(l,lcOf(l)))+'</option>'}).join("")+'</select>';
   else chips("#lg",lgs.map(function(l){return[l,l]}),"lg");
   chips("#st",[["NS","Akan Tayang"],["LIVE","Live"],["FT","Selesai"],["FAV","Favorit"]],"st");
   var dkf2=new Intl.DateTimeFormat("en-CA",{timeZone:TZ}),td=dkf2.format(new Date());
@@ -1572,7 +1601,7 @@ function renderLive(){
   var dk=new Intl.DateTimeFormat("en-CA",{timeZone:TZ}),td=dk.format(new Date());
   var M=D.matches.filter(function(x){return x.src==="BSD"||x.status==="LIVE"});
   var lgs=Array.from(new Set(M.map(function(x){return x.league}))).sort();
-  var sel=$("#sl-lig");if(sel&&sel.options){sel.innerHTML='<option value="">Semua liga</option>'+lgs.map(function(l){return'<option value="'+esc(l)+'"'+(l===SLF.lg?" selected":"")+'>'+esc(lgLabel(l))+'</option>'}).join("")}
+  var sel=$("#sl-lig");if(sel&&sel.options){sel.innerHTML='<option value="">Semua liga</option>'+lgs.map(function(l){return'<option value="'+esc(l)+'"'+(l===SLF.lg?" selected":"")+'>'+esc(lgFull(l,lcOf(l)))+'</option>'}).join("")}
   if(!SLF.u&&SLF.st==="LIVE"&&!M.some(function(x){return x.status==="LIVE"}))SLF.st="TODAY";   /* V34: tidak ada laga live -> buka "Hari ini" */
   var L=M.filter(function(x){if(SLF.lg&&x.league!==SLF.lg)return false;if(SLF.st==="LIVE")return x.status==="LIVE";if(SLF.st==="FT")return x.status==="FT";return dk.format(new Date(x.utc))===td});
   L.sort(function(a,b){return a.utc.localeCompare(b.utc)});
@@ -1601,7 +1630,7 @@ function renderKlSel(){
   var sel=$("#kl-sel");if(!KL.idx.length){$("#kl-body").innerHTML='<div class="em">Belum ada liga.</div>';return}
   if(KL.cur==null){var pref=KL.idx.find(function(l){return /premier league/i.test(l.name)&&/england/i.test(l.country)})||KL.idx[0];KL.cur=pref.id}
   var LV={};if(D)D.matches.forEach(function(x){if(x.status==="LIVE"&&x.lid!=null)LV[String(x.lid)]=(LV[String(x.lid)]||0)+1});
-  sel.innerHTML=KL.idx.map(function(l){var n=LV[String(l.id)];return'<option value="'+l.id+'"'+(l.id==KL.cur?" selected":"")+'>'+(n?"● LIVE "+n+" · ":"")+esc(lgLabel(l.name,l.country)!==l.name?lgLabel(l.name,l.country)+(lgLabel(l.name,l.country).indexOf(l.name)>-1?"":" · "+l.name):(l.country?l.country+" · ":"")+l.name)+'</option>'}).join("");
+  sel.innerHTML=KL.idx.map(function(l){var n=LV[String(l.id)];return'<option value="'+l.id+'"'+(l.id==KL.cur?" selected":"")+'>'+(n?"● LIVE "+n+" · ":"")+esc(lgFull(l.name,l.country))+'</option>'}).join("");
   showKl(KL.cur)
 }
 function zoneCls(z){return!z?"":z.type==="qualification"?"zq":z.type==="relegation"?"zr":z.type==="promotion"?"zo":"zp"}
@@ -1868,7 +1897,7 @@ function evOf(g,what){if(!g||!g.n)return evInd();var sig=g.n>=100&&Math.abs(g.ga
   return sig?evGreen(t+" Selisih ini nyata: BSD belum memperhitungkannya."):evDone(t+" Selisihnya kecil: BSD sudah memperhitungkannya.")}
 function evFac(k,what){return evOf(MBL&&MBL.fac&&MBL.fac[k],what)}
 function evSig(k){var g=MBL&&MBL.fac&&MBL.fac[k];return!!(g&&g.n>=100&&Math.abs(g.gapBsd)>=2*g.se)}
-var ZNM={"Champions League":"Liga Champions","Europa League":"Liga Europa","Conference League":"Liga Konferensi","Conference League Qualification":"kualifikasi Liga Konferensi","Promotion":"promosi","Relegation":"degradasi"};
+var ZNM={"Champions League":"UEFA Champions League","Europa League":"UEFA Europa League","Conference League":"UEFA Conference League","Conference League Qualification":"kualifikasi UEFA Conference League","Promotion":"promosi","Relegation":"degradasi"};
 function zName(z){return z&&z.label?(ZNM[z.label]||z.label):""}
 function anSit(x,L){var S=L&&!L.grouped&&L.standings;if(!S||S.length<4||!realTbl(L.name,S.length))return null;
   var row=function(id){for(var i=0;i<S.length;i++)if(S[i].team_id===id)return S[i];return null},H=row(x.hid),A=row(x.aid);if(!H||!A)return null;

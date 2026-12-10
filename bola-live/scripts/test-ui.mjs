@@ -244,18 +244,23 @@ console.log("test-ui V24c ok");
  assert(r.includes("Rapor Favorit")&&r.includes("tidak kalah 1/2 (50%)")&&r.includes("<b>Feyenoord</b> <small>kandang vs Excelsior")&&r.includes("❌")&&r.includes("<b>Doma</b> <small>tandang vs Bendel")&&r.includes("✅"),r);
  assert.equal(F.favRaporHtml({days:[{d:"x",fv:null}]}),"");assert.equal(F.favPrev("2026-11-22"),"2026-11-21")}
 console.log("test-ui V25 ok");
-// V26: nama liga versi Indonesia, tanda putri / tim muda
-{const F=new Function(pre+";return {lgLabel,lgName,teamTag,card}")();
- assert.equal(F.lgLabel("Stoiximan Super League"),"Liga Yunani");assert.equal(F.lgLabel("Premier League","England"),"Liga Inggris");assert.equal(F.lgLabel("Liga 1 Indonesia"),"Liga 1 Indonesia","tidak dikenal: tetap");
- assert.equal(F.lgLabel("Super League","Switzerland"),"Liga Swiss");assert.equal(F.lgLabel("Conference League"),"Liga Konferensi Eropa");assert.equal(F.lgLabel("Liga F"),"Liga Spanyol Putri");
- assert.equal(F.lgName({league:"Trendyol 1. Lig",lc:"Turkey"}),'<span title="Trendyol 1. Lig">Liga 2 Turki</span> <span class="lc">Trendyol 1. Lig</span>');
- assert.equal(F.lgName({league:"Championship",lc:"England"}),'<span title="Championship">Divisi 2 Inggris (Championship)</span>',"nama resmi sudah di dalam label");
- assert.equal(F.lgName({league:"Liga 1 Indonesia",lc:""}),'<span title="Liga 1 Indonesia">Liga 1 Indonesia</span>');
- const T=(lg,n)=>F.teamTag({league:lg},{name:n});assert.equal(T("Liga F","Real Madrid"),"","nama liga sudah memuat Putri");assert(T("Serie C, Girone A","Juventus Next Gen U23").includes("Tim muda"));
+// V26 -> V67: nama liga persis sportsbook SBOBET; bila belum terlihat di SBOBET -> StatsHub "Negara | Liga"; tanda putri / tim muda
+{const F=new Function(pre+";return {lgLabel,lgName,lgFull,lgCountry,teamTag,card}")();
+ assert.equal(F.lgFull("Premier League","England"),"LIGA UTAMA INGGRIS");assert.equal(F.lgFull("League One","England"),"LIGA 1 INGGRIS");assert.equal(F.lgFull("Championship","England"),"CHAMPIONSHIP INGGRIS");
+ assert.equal(F.lgLabel("La Liga"),"LA LIGA SPANYOL");assert.equal(F.lgLabel("Segunda División"),"LA LIGA 2 SPANYOL");assert.equal(F.lgLabel("Saudi Pro League"),"Pro League Arab Saudi");
+ assert.equal(F.lgLabel("Stoiximan Super League"),"Liga Super Yunani");assert.equal(F.lgLabel("Super League","Switzerland"),"SWISS SUPER LEAGUE");assert.equal(F.lgLabel("Europa League"),"LIGA EUROPA UEFA");
+ assert.equal(F.lgFull("Liga 1 Indonesia",""),"Indonesia Super League");assert.equal(F.lgFull("Pro League","Belgium"),"DIVISI PERTAMA A BELGIA");assert.equal(F.lgFull("Trendyol 1. Lig","Turkey"),"Turkiye 1st Lig");
+ assert.equal(F.lgFull("Carabao Cup","England"),"ENGLISH FOOTBALL LEAGUE CUP");assert.equal(F.lgFull("Liga MX Apertura","Mexico"),"Mexico Primera Division");
+ assert.equal(F.lgFull("Champions League","Europe"),"International Clubs | UEFA Champions League","belum terlihat di SBOBET: nama StatsHub");
+ assert.equal(F.lgFull("Liga 2 Indonesia","Indonesia"),"Indonesia | Championship");assert.equal(F.lgFull("Serie C, Girone A","Italy"),"Italy | Serie C, Group A");
+ assert.equal(F.lgFull("Emperor Cup","Japan"),"Japan | Emperor Cup","belum terlihat di mana pun: nama BSD tetap");assert.equal(F.lgCountry("Unknown Cup","Czech Republic"),"Czechia");
+ assert.equal(F.lgName({league:"Premier League",lc:"England"}),'<span title="Premier League">LIGA UTAMA INGGRIS</span>');
+ assert.equal(F.lgName({league:"Liga 2 Indonesia",lc:"Indonesia"}),'<span title="Liga 2 Indonesia">Championship</span> <span class="lc">Indonesia</span>');
+ const T=(lg,n)=>F.teamTag({league:lg},{name:n});assert.equal(T("Liga F","Real Madrid"),"","nama liga sudah memuat Femenina");assert(T("NWSL","Portland").includes("Putri"));assert(T("Serie C, Girone A","Juventus Next Gen U23").includes("Tim muda"));
  assert(T("Segunda División","Real Sociedad B").includes("Tim muda"));assert.equal(T("Eredivisie","Willem II Tilburg"),"","Willem II = tim utama");assert.equal(T("Eerste Divisie","Jong Ajax").includes("Tim muda"),true);assert.equal(T("La Liga","Barcelona"),"")}
 {const F=new Function(pre+";return {favRaporHtml,set:function(b,e){BT=b;EV=e}}")();F.set({days:90,dc:{all:{n:1353,hit:89.1,avg:86.4}}},{dc:{all:{n:86,hit:81.4,avg:85.8}},dcF:{all:{n:60,hit:85,avg:86}}});
  const r=F.favRaporHtml({days:[{d:"2026-11-21",fv:{n:1,hit:1,m:[["L","A","B",1,0,0,90,0]]}}]});assert(r.includes("Catatan langsung: 85% (60 laga")&&!r.includes("81%"),"rapor memakai data lengkap")}
-{const F=new Function(pre+";return {lgLabel}")();assert.equal(F.lgLabel("Thai League 1"),"Liga Thailand");assert.equal(F.lgLabel("Malaysia Super League"),"Liga Malaysia");assert.equal(F.lgLabel("1st Division Denmark","Denmark"),"Liga 2 Denmark")}
+{const F=new Function(pre+";return {lgLabel,lgFull}")();assert.equal(F.lgLabel("Thai League 1"),"Thai League 1");assert.equal(F.lgFull("Malaysia Super League","Malaysia"),"Malaysia | Super League");assert.equal(F.lgFull("Ligue 1 Algeria","Algeria"),"Ligue 1 Profesional Algeria")}
 console.log("test-ui V26 ok");
 // V28: tampilan uji coba line-up tahap 2
 {const F=new Function(pre+";return {mblHtml}")();
@@ -303,7 +308,7 @@ console.log("test-ui V33 ok");
 console.log("test-ui V34 ok");
 {const F=new Function(pre+";return {rlId,h2d}")();
  assert.equal(F.rlId("Regular season · Matchday 15"),"Musim reguler · Pekan 15");assert.equal(F.rlId("League phase · Round 5"),"Fase liga · Babak 5");assert.equal(F.rlId("Quarter-finals"),"Perempat final");assert.equal(F.rlId("Round of 16"),"16 besar");assert.equal(F.rlId(null),"");
- assert(/19 Feb 2026/.test(F.h2d("2026-02-19")),F.h2d("2026-02-19"));assert(html.includes("menunggu persetujuan pemilik")&&html.includes("K.on&&K.use===true"),"V58: teks Evaluasi membedakan lolos uji vs disetujui");assert(html.includes("Uji maju (angka dicatat sebelum kickoff dan dikunci")&&html.includes("EV&&EV.fxf"),"V59: baris uji maju di Evaluasi");assert(html.includes("Status sakelar persetujuan")&&html.includes('actOn("drawRule")')&&html.includes('actOn("blend")')&&html.includes('actOn("rel")'),"V60: sakelar persetujuan di tampilan");assert(html.includes("lalu per liga (urut abjad), lalu jam main")&&html.includes("favLg(a).localeCompare(favLg(b)"),"V61: Favorit urut hari → liga → jam");assert(html.includes(">V66</span>")&&html.includes("Favorit belum main")&&!html.includes("Rata-rata keunggulan</span>"))}
+ assert(/19 Feb 2026/.test(F.h2d("2026-02-19")),F.h2d("2026-02-19"));assert(html.includes("menunggu persetujuan pemilik")&&html.includes("K.on&&K.use===true"),"V58: teks Evaluasi membedakan lolos uji vs disetujui");assert(html.includes("Uji maju (angka dicatat sebelum kickoff dan dikunci")&&html.includes("EV&&EV.fxf"),"V59: baris uji maju di Evaluasi");assert(html.includes("Status sakelar persetujuan")&&html.includes('actOn("drawRule")')&&html.includes('actOn("blend")')&&html.includes('actOn("rel")'),"V60: sakelar persetujuan di tampilan");assert(html.includes("lalu per liga (urut abjad), lalu jam main")&&html.includes("favLg(a).localeCompare(favLg(b)"),"V61: Favorit urut hari → liga → jam");assert(html.includes(">V67</span>")&&html.includes("Favorit belum main")&&!html.includes("Rata-rata keunggulan</span>"))}
 console.log("test-ui V34c ok");
 {const F=new Function(pre+";return {dataQ}")();const b={p:{h:30,d:30,a:40,xg:1},src:"BSD",odds:{},home:{name:"A"},away:{name:"B"}};
  assert.equal(F.dataQ({...b,bl:{src:"abs",lsrc:"pred",lu:[1,1,1,1]}}).L[3][1],false,"line-up perkiraan bukan resmi");assert.equal(F.dataQ({...b,bl:{src:"xi",lsrc:"xi"}}).L[3][1],true)}
@@ -376,7 +381,7 @@ console.log("test-ui V46 ok");
  assert(!/undefined|NaN|null/.test(t),"rapi: "+(t.match(/.{30}(undefined|NaN|null).{20}/)||[""])[0]);
  const e=F.tpHtml(999,null).replace(/<[^>]+>/g," ");assert(/Klasemen dan peringkat kekuatan tim ini belum tersedia/.test(e)&&!/undefined|NaN/.test(e),"tim tak dikenal tetap rapi");
  F.AN.lg[2]={name:"UCL",grouped:true,groups:{A:[{position:2,team_id:16,pts:6,played:3,won:2,drawn:0,lost:1}],B:[{position:1,team_id:50}]}};
- const g=F.tpHtml(16,2).replace(/<[^>]+>/g," ").replace(/\s+/g," ");assert(/Posisi #9 dari 20/.test(g)&&/UCL \(grup\) #2 dari 1 · 6 poin/.test(g)&&/klasemen Liga Inggris; kekuatan asli dan poin vs harapan xG juga dihitung di liga ini/.test(g),"liga utama + kompetisi lain: "+g.slice(0,400));
+ const g=F.tpHtml(16,2).replace(/<[^>]+>/g," ").replace(/\s+/g," ");assert(/Posisi #9 dari 20/.test(g)&&/UCL \(grup\) #2 dari 1 · 6 poin/.test(g)&&/klasemen LIGA UTAMA INGGRIS; kekuatan asli dan poin vs harapan xG juga dihitung di liga ini/.test(g),"liga utama + kompetisi lain: "+g.slice(0,400));
  F.KL.tm={};F.AN.lg[3]={name:"Cup",grouped:true,groups:{A:[{position:2,team_id:77,pts:6,played:3,won:2,drawn:0,lost:1}]}};const g3=F.tpHtml(77,3).replace(/<[^>]+>/g," ");assert(/Posisi #2 dari 1/.test(F.tpHtml(77,3).replace(/<[^>]+>/g," ").replace(/\s+/g," ")),"grup: "+g3.slice(0,300))}
 console.log("test-ui V47 ok");
 {// V48: riwayat 10 laga di profil + nama tim bisa diketuk di kartu + kotak laporan
@@ -385,12 +390,12 @@ console.log("test-ui V47 ok");
  F.setAll({matches:[m1],week:["2026-11-21","2026-11-30"],updated:"2026-11-24T13:05:00Z"});F.KL.tm={};F.AN.lg[1]=null;
  F.AN.pf={16:{n:0,p:[],hr:[[1763820000,1,"Fulham",1,2,0],[1763215200,1,null,0,1,1],[1762610400,9,"Ajax",0,0,3]]}};
  const t=F.tpHtml(16,1).replace(/<[^>]+>/g," ").replace(/\s+/g," ");
- assert(/3 laga terakhir · 1 menang, 1 seri, 1 kalah · gol 3-4/.test(t),"ringkasan riwayat: "+t.slice(0,400));assert(/tandang · Liga Inggris vs Fulham M 2-0/.test(t)&&/vs lawan S 1-1/.test(t)&&/vs Ajax K 0-3/.test(t),"baris riwayat");
+ assert(/3 laga terakhir · 1 menang, 1 seri, 1 kalah · gol 3-4/.test(t),"ringkasan riwayat: "+t.slice(0,400));assert(/tandang · LIGA UTAMA INGGRIS vs Fulham M 2-0/.test(t)&&/vs lawan S 1-1/.test(t)&&/vs Ajax K 0-3/.test(t),"baris riwayat");
  assert(!/Dalam performa/.test(t)&&!/undefined|NaN|null/.test(t));
  const c=F.rkCard(m1,0);assert(c.includes('data-tp="16"')&&c.includes('data-tp="20"')&&c.includes('data-mc="11"'),"nama tim di kartu Rangkuman bisa diketuk");
  F.setLP({n:4,wait:1,ok:2,imb:1,mel:1,from:"2026-11-23T22:00:00.000Z",strong:{n:2,ok:1},fav:{n:0,ok:0},open:{n:1,ok:1,seri:1},bsd:{n:4,hit:2},bl:{n:1,hit:1},sk:{n:0,hit:0},ou:{n:1,ok:0},bt:{n:0,ok:0},kej:[{lg:"Premier League",h:"P",a:"Q",r:[0,1],tim:"P",pv:65,k:"arah",seri:false}],best:[],worst:[{lg:"Serie A",n:4,ok:1}]});
  const L=F.lpBox().replace(/<[^>]+>/g," ").replace(/\s+/g," ");assert(/Laporan hari bola kemarin Selasa, 24 Nov · ✓ Tepat 2 dari 4 \(50%\)/.test(L),"kotak laporan: "+L.slice(0,200));
- assert(/P 0-1 Q \(Liga Inggris\) ?: P menang 65%/.test(L)&&/Paling sulit: Liga Italia 1\/4/.test(L)&&!/undefined|NaN/.test(L),L);F.setLP({n:0});assert.equal(F.lpBox(),"")}
+ assert(/P 0-1 Q \(LIGA UTAMA INGGRIS\) ?: P menang 65%/.test(L)&&/Paling sulit: LIGA SERIE A ITALIA 1\/4/.test(L)&&!/undefined|NaN/.test(L),L);F.setLP({n:0});assert.equal(F.lpBox(),"")}
 console.log("test-ui V48 ok");
 {const F=new Function(pre+`;return {trapHtml}`)();const q={n:300,win:40,bsd:55,gap:-15,se:2.8,draw:30};
  const h=F.trapHtml({tp:{n:5600,from:"2026-08-15T00:00Z",to:"2026-11-24T00:00Z",n30:3,maxN:31,trap:{teams:12,first:q,second:{n:120,win:52,bsd:56,gap:-4,se:4.5}},rel:{teams:9,first:q,second:{n:0}},worst:[{nm:"Santos",win:30,bsd:58,n:12}],best:[],verdict:"data per tim kurang"}}).replace(/<[^>]+>/g," ").replace(/\s+/g," ");
@@ -431,7 +436,7 @@ console.log("test-ui V50 ok");
  assert.deepEqual(F.hdAge(H,now).map(a=>a.st),["ok","warn","warn"]);
  const t=F.healthHtml(H,now).replace(/<[^>]+>/g," ").replace(/\s+/g," ");
  assert(/🟢 Kesehatan data Data lengkap dan terbaru · diperiksa 2 menit lalu/.test(t)&&/API BSD 10 panggilan mode ringan/.test(t)&&/Model BL \(dilatih\) 30 jam lalu 26 jam/.test(t)&&/Performa pemain tidak ada/.test(t),t.slice(0,700));
- assert(/situs V51 · model BSD dc-blend-v1 \(500 laga\) · Model BL dilatih/.test(t)&&/Liga Inggris 10 2 line-up 2/.test(t)&&/E vs F Masih LIVE 5 jam/.test(t)&&!/undefined|NaN|null/.test(t));
+ assert(/situs V51 · model BSD dc-blend-v1 \(500 laga\) · Model BL dilatih/.test(t)&&/LIGA UTAMA INGGRIS 10 2 line-up 2/.test(t)&&/E vs F Masih LIVE 5 jam/.test(t)&&!/undefined|NaN|null/.test(t));
  assert(/belum tersedia/.test(F.healthHtml(null)));
  // kelengkapan data per laga
  const x={eid:1,src:"BSD",lid:1,league:"Premier League",hid:1,aid:2,utc:iso(Date.now()+36e5),status:"NS",home:{name:"A"},away:{name:"B"},p:{h:50,d:25,a:25,xg:[1,1]},bl:{h:50,d:25,a:25,xg:[1,1],ms:[1,0],k:[0,0]}};
