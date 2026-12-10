@@ -6,7 +6,7 @@ permissions:
 jobs:
   uji:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -23,5 +23,9 @@ jobs:
           BSD_API_KEY: ${{ secrets.BSD_API_KEY }}
           ARSIP_DIR: arsip
       - run: node bola-live/scripts/arsip-uji.mjs
+        env:
+          ARSIP_DIR: arsip
+      # V68: uji liga rumah berbobot waktu (tim promosi/degradasi) — hanya laporan
+      - run: node bola-live/scripts/arsip-liga.mjs
         env:
           ARSIP_DIR: arsip

@@ -1080,6 +1080,17 @@ sc("V64 arsip: indikator hanya dari laga sebelumnya; form tertimbang lawan; bari
   const q=shift([.5,.25,.25],.1,1);assert(q[0]>.5&&q[2]<.25&&Math.abs(q[0]+q[1]+q[2]-1)<1e-12);
   assert.equal(rowOf({id:1,status:"postponed",event_date:"2025-01-01T00:00:00Z",home_team_id:1,away_team_id:2,home_score:null,away_score:null}),null);
   assert.deepEqual(rowOf({id:5,status:"finished",event_date:"2025-01-01T00:00:00Z",league_id:3,season_id:7,home_team_id:1,away_team_id:2,home_score:2,away_score:1}),[5,1735689600,3,1,2,2,1,0,7])});
+T.push(["V68 liga rumah berbobot waktu: mati = sama seperti dulu, nyala = tim promosi pindah ke liga musim ini",async()=>{
+  const {fitModel,DEF}=await import("./model.mjs");const {movers,paired}=await import("./arsip-liga.mjs");const D=864e5,t0=Date.parse("2025-01-01"),ms=[];let id=1;
+  // tim 1 main 30 laga di liga 10 (musim lalu), lalu 8 laga di liga 20 (musim ini); lawan tetap di ligannya
+  for(let i=0;i<30;i++)ms.push({id:id++,t:t0+i*7*D,l:10,h:1,a:100+(i%5),gh:1,ga:1,n:0});
+  for(let i=0;i<8;i++)ms.push({id:id++,t:t0+(250+i*7)*D,l:20,h:200+(i%4),a:1,gh:1,ga:0,n:0});
+  for(let i=0;i<20;i++)ms.push({id:id++,t:t0+(250+i*3)*D,l:20,h:200+(i%4),a:200+((i+1)%4),gh:1,ga:1,n:0});
+  const asOf=t0+320*D;assert.equal(DEF.homeHL,0,"bawaan mati");
+  assert.equal(fitModel(ms,asOf,{...DEF}).team.get(1).lg,10,"cara lama: liga paling sering");
+  assert.equal(fitModel(ms,asOf,{...DEF,homeHL:30}).team.get(1).lg,20,"cara baru: liga musim ini");
+  const mv=movers(ms);assert.equal(mv.get(31),true,"laga pertama di liga baru = pindah liga");assert.equal(mv.get(2),false);
+  const P=paired([{id:1,o:0,p:[50,25,25]},{id:2,o:0,p:[50,25,25]}],[{id:1,o:0,p:[60,20,20]},{id:2,o:0,p:[60,20,20]}]);assert(P.gain>0&&P.n===2)}]);
 let bad=0;
 for(const [n,f] of T){try{const m=await f();console.log("OK    "+n+(m?"  ["+m+"]":""))}catch(e){bad++;console.log("GAGAL "+n+"\n      "+String(e.message).split("\n").slice(0,4).join("\n      "))}}
 srv.close();console.log(bad?`\n${bad} GAGAL`:"\ntest-bsd ok");process.exit(bad?1:0);

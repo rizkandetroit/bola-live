@@ -13,7 +13,7 @@
 
 const DAY=864e5,MAXG=10;
 // xga: bobot xG dalam "gol" yang dipakai untuk melatih kekuatan tim (0 = hanya skor; 0,7 = 70% xG + 30% skor), bila xG laga tersedia.
-export const DEF={hl:180,tauT:4,tauL:1,tauH:6,rho:-0.06,rest:3,maxAge:400,sweeps:40,minGames:4,xga:0};
+export const DEF={hl:180,tauT:4,tauL:1,tauH:6,rho:-0.06,rest:3,maxAge:400,sweeps:40,minGames:4,xga:0,homeHL:0};
 
 // ms: [{t,l,h,a,gh,ga,n}] (t = waktu ms, l = id liga, n = netral). Mengembalikan model siap prediksi.
 export function fitModel(ms,asOf,o={}){
@@ -23,7 +23,10 @@ export function fitModel(ms,asOf,o={}){
   const last=new Map(),rest=new Map(),times=new Map();
   for(const m of ms.slice().sort((a,b)=>a.t-b.t)){for(const id of [m.h,m.a]){const p=last.get(id);rest.set(m.id+":"+id,p==null?99:(m.t-p)/DAY);last.set(id,m.t);(times.get(id)||times.set(id,[]).get(id)).push(m.t)}}
   // liga "rumah" tim = liga yang paling sering ia mainkan (bukan piala/kompetisi Eropa bila ada liga domestik)
-  const cnt=new Map();for(const m of L)for(const id of [m.h,m.a]){const c=cnt.get(id)||new Map();c.set(m.l,(c.get(m.l)||0)+1);cnt.set(id,c)}
+  // V68 (uji): homeHL > 0 = hitungan diberi bobot waktu (waktu paruh homeHL hari), agar tim promosi/degradasi cepat pindah ke liga musim ini.
+  //   0 (bawaan) = hitungan biasa seperti sebelumnya. Dinyalakan hanya bila lolos uji arsip (arsip-liga.mjs) dan disetujui.
+  const hw=m=>P.homeHL>0?Math.pow(.5,(asOf-m.t)/(P.homeHL*DAY)):1;
+  const cnt=new Map();for(const m of L)for(const id of [m.h,m.a]){const c=cnt.get(id)||new Map();c.set(m.l,(c.get(m.l)||0)+hw(m));cnt.set(id,c)}
   const home=new Map();for(const [id,c] of cnt){let b=null,bn=-1;for(const [l,n] of c)if(n>bn){b=l;bn=n}home.set(id,b)}
   const tix=new Map(),lix=new Map(),TL=[],LL=[];
   const ti=id=>{if(!tix.has(id)){tix.set(id,TL.length);TL.push({id,lg:home.get(id),a:0,d:0,n:0})}return tix.get(id)};
