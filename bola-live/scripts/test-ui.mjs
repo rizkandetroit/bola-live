@@ -263,6 +263,14 @@ console.log("test-ui V25 ok");
 {const F=new Function(pre+";return {favRaporHtml,set:function(b,e){BT=b;EV=e}}")();F.set({days:90,dc:{all:{n:1353,hit:89.1,avg:86.4}}},{dc:{all:{n:86,hit:81.4,avg:85.8}},dcF:{all:{n:60,hit:85,avg:86}}});
  const r=F.favRaporHtml({days:[{d:"2026-11-21",fv:{n:1,hit:1,m:[["L","A","B",1,0,0,90,0]]}}]});assert(r.includes("menang 1/1 🏆")&&r.includes("data lengkap"),"rapor memakai data lengkap")}
 {const F=new Function(pre+";return {lgLabel,lgFull}")();assert.equal(F.lgLabel("Thai League 1"),"Thai League 1");assert.equal(F.lgFull("Malaysia Super League","Malaysia"),"Malaysia | Super League");assert.equal(F.lgFull("Ligue 1 Algeria","Algeria"),"Ligue 1 Profesional Algeria")}
+{const F=new Function(pre+";return {verOf,verBox,set:function(e){EV=e}}")();F.set({ver:{lv:[{},{},{},{n:110,win:89}]}});
+ const X=(o)=>Object.assign({eid:9,status:"NS",utc:"2026-12-11T12:00:00Z",league:"Serie A",lc:"Italy",home:{name:"Inter"},away:{name:"Lecce"},p:{h:76,d:16,a:8,xg:[2,0.7]},bl:{h:70,d:20,a:10,k:[0,1],src:"abs"},pin:{o:[1.40,4.8,8],c:[1.35,5,9]}},o||{});
+ assert(F.verOf(X()),"lolos");assert.equal(F.verOf(X({p:{h:66,d:20,a:14,xg:[1,1]}})),null,"menang < 70");assert.equal(F.verOf(X({bl:{h:40,d:30,a:30}})),null,"BL tidak setuju");
+ assert.equal(F.verOf(X({pin:{o:[1.30,5,9],c:[1.6,4,5]}})),null,"pasar menjauh");assert.equal(F.verOf(X({league:"Coppa Italia"})),null,"piala");
+ assert.equal(F.verOf(X({bl:{h:70,d:20,a:10,k:[3,0],src:"xi"}})).warn[0],"3 pemain inti tak main (line-up resmi)");
+ const h=F.verBox([X(),X({eid:10,league:"Coppa Italia"})]);assert(h.includes("Favorit terverifikasi <small>1 laga")&&h.includes("<b>Inter</b>")&&h.includes("89 dari 110 menang (81%)")&&!/undefined|NaN/.test(h),h);
+ assert(F.verBox([]).includes("Belum ada laga yang lolos"))}
+console.log("test-ui V70 ok");
 console.log("test-ui V26 ok");
 // V28: tampilan uji coba line-up tahap 2
 {const F=new Function(pre+";return {mblHtml}")();
@@ -310,7 +318,7 @@ console.log("test-ui V33 ok");
 console.log("test-ui V34 ok");
 {const F=new Function(pre+";return {rlId,h2d}")();
  assert.equal(F.rlId("Regular season · Matchday 15"),"Musim reguler · Pekan 15");assert.equal(F.rlId("League phase · Round 5"),"Fase liga · Babak 5");assert.equal(F.rlId("Quarter-finals"),"Perempat final");assert.equal(F.rlId("Round of 16"),"16 besar");assert.equal(F.rlId(null),"");
- assert(/19 Feb 2026/.test(F.h2d("2026-02-19")),F.h2d("2026-02-19"));assert(html.includes("menunggu persetujuan pemilik")&&html.includes("K.on&&K.use===true"),"V58: teks Evaluasi membedakan lolos uji vs disetujui");assert(html.includes("Uji maju (angka dicatat sebelum kickoff dan dikunci")&&html.includes("EV&&EV.fxf"),"V59: baris uji maju di Evaluasi");assert(html.includes("Status sakelar persetujuan")&&html.includes('actOn("drawRule")')&&html.includes('actOn("blend")')&&html.includes('actOn("rel")'),"V60: sakelar persetujuan di tampilan");assert(html.includes("lalu per liga (urut abjad), lalu jam main")&&html.includes("favLg(a).localeCompare(favLg(b)"),"V61: Favorit urut hari → liga → jam");assert(html.includes(">V69</span>")&&html.includes("Favorit belum main")&&!html.includes("Rata-rata keunggulan</span>"))}
+ assert(/19 Feb 2026/.test(F.h2d("2026-02-19")),F.h2d("2026-02-19"));assert(html.includes("menunggu persetujuan pemilik")&&html.includes("K.on&&K.use===true"),"V58: teks Evaluasi membedakan lolos uji vs disetujui");assert(html.includes("Uji maju (angka dicatat sebelum kickoff dan dikunci")&&html.includes("EV&&EV.fxf"),"V59: baris uji maju di Evaluasi");assert(html.includes("Status sakelar persetujuan")&&html.includes('actOn("drawRule")')&&html.includes('actOn("blend")')&&html.includes('actOn("rel")'),"V60: sakelar persetujuan di tampilan");assert(html.includes("lalu per liga (urut abjad), lalu jam main")&&html.includes("favLg(a).localeCompare(favLg(b)"),"V61: Favorit urut hari → liga → jam");assert(html.includes(">V70</span>")&&html.includes("Favorit belum main")&&!html.includes("Rata-rata keunggulan</span>"))}
 console.log("test-ui V34c ok");
 {const F=new Function(pre+";return {dataQ}")();const b={p:{h:30,d:30,a:40,xg:1},src:"BSD",odds:{},home:{name:"A"},away:{name:"B"}};
  assert.equal(F.dataQ({...b,bl:{src:"abs",lsrc:"pred",lu:[1,1,1,1]}}).L[3][1],false,"line-up perkiraan bukan resmi");assert.equal(F.dataQ({...b,bl:{src:"xi",lsrc:"xi"}}).L[3][1],true)}

@@ -192,6 +192,7 @@ select#kl-sel,select#lgs,select#sl-lig{max-width:100%;text-overflow:ellipsis}
 .rt{display:inline-block;font-size:11.5px;line-height:1.5;white-space:nowrap;margin-left:6px;padding:0 7px;border-radius:9px;font-weight:600;vertical-align:1px}.rt.ok{color:#16a34a;background:#16a34a1f}.rt.no{color:#dc2626;background:#dc26261f}.rt.dr{color:#b45309;background:#d977061f}
 .kq.up{color:var(--good,#16a34a);font-weight:600}.kq.dn{color:var(--bad,#dc2626);font-weight:600}   /* V26c: nama liga panjang tidak melebarkan halaman di HP */
 .tag.tw{font-size:10px;padding:1px 6px;margin:0 4px;vertical-align:middle;color:var(--A);border-color:var(--A)}
+.verb{border:1px solid var(--okB)}.verb .ki{color:var(--warn,#b26b00)}
 .acl.fav{margin-top:6px;padding:6px 9px;border-radius:9px;background:var(--ok-soft);border:1px solid var(--okB);color:var(--ink)}.acl.fav .fv{color:var(--ok)}.acl.fav .mut{color:var(--mut)}
 .favh{padding:10px 12px;margin-bottom:10px}.favh .fht{font-weight:700;font-size:15px}.favh .fht small{font-weight:400;color:var(--mut);margin-left:6px}.favh .cap{margin-top:5px}.lnk{background:none;border:0;padding:0;color:var(--H);font:inherit;text-decoration:underline;cursor:pointer}
 .cdt{margin-top:6px;font-size:11.5px}.cdt summary{cursor:pointer;color:var(--mut);list-style:none;padding:3px 0;font-weight:600}.cdt summary::-webkit-details-marker{display:none}.cdt summary:after{content:" ▾"}.cdt[open] summary:after{content:" ▴"}.cdt summary span{font-weight:400}.cdt>.acl:first-of-type{margin-top:2px}
@@ -567,7 +568,7 @@ table.kl td b{font-family:var(--mono)}
 <div class="hdr">
   <div class="logo">
     <div class="logo-icon">⚽</div>
-    Bola Live <span style="color:var(--mut);font-weight:400;margin-left:2px">V69</span>
+    Bola Live <span style="color:var(--mut);font-weight:400;margin-left:2px">V70</span>
     <button id="hd-dot" class="hdot" data-hd="1" title="Kesehatan data" aria-label="Kesehatan data" hidden></button>
   </div>
   <div class="nvb">
@@ -999,6 +1000,23 @@ function stOk(x){if(S.st!=="FAV")return x.status===S.st;return x.status==="NS"&&
 function favLine(x){var f=favOf(x);if(!f||x.status!=="NS")return"";
   return'<div class="acl fav">🛡️ <b title="'+esc(f.t.name)+'">'+esc(shortNm(f.t.name))+'</b> tidak kalah <b class="fv">'+Math.round(f.v)+'%</b> <span class="mut">· menang '+Math.round(f.w)+'%</span>'+'</div>'}
 function favDayTxt(d){var w=new Intl.DateTimeFormat("id-ID",{timeZone:"UTC",day:"numeric",month:"short"});return w.format(new Date(d+"T12:00:00Z")).replace(".","")}
+/* V70: Favorit terverifikasi — dicek otomatis dari data web (tanpa pemeriksaan manual):
+   peluang MENANG >= 70%, Model BL setuju, pasar setuju dan tidak menjauh (> -2 poin dari harga buka), bukan laga piala.
+   Pemain inti absen >= 2 di tim favorit tidak mencoret, tetapi diberi tanda ⚠️ (data absen BSD kadang kosong). */
+var VER_CUP=/cup|coupe|copa|taça|taca|pokal|puchar|piala|beker|kupa|coppa|trophy/i;
+function verOf(x){var f=favOf(x);if(!f)return null;var s=f.s,i=s===0?0:2,why=[];
+  if(f.w<70)return null;var b=x.bl&&[x.bl.h,x.bl.d,x.bl.a];if(!b||b[i]<55||b[i]!==Math.max.apply(null,b))return null;
+  var mk=mkP(x),mo=x.pin&&dvg(x.pin.o);if(!mk||mk[i]!==Math.max.apply(null,mk))return null;var mv=mo?mk[i]-mo[i]:0;if(mv<=-2)return null;
+  if(VER_CUP.test(x.league||""))return null;var k=x.bl.k,ka=k?k[s===0?0:1]:null,xi=x.bl.src==="xi";
+  if(ka!=null&&ka>=2)why.push(ka+" pemain inti "+(xi?"tak main (line-up resmi)":"absen"));
+  return{f:f,w:f.w,bl:b[i],mk:mk[i],mv:mv,xi:xi,warn:why}}
+function verBox(L){var V=(L||[]).filter(function(x){return x.status==="NS"}).map(function(x){return[x,verOf(x)]}).filter(function(q){return q[1]}).sort(function(a,b){return a[0].utc.localeCompare(b[0].utc)});
+  var E=EV&&EV.ver&&EV.ver.lv&&EV.ver.lv[3],h='<div class="c verb"><div class="fht">✅ Favorit terverifikasi <small>'+V.length+' laga</small></div>';
+  h+='<p class="cap">Dicek otomatis: peluang <b>menang</b> ≥70%, Model BL setuju, pasar setuju dan tidak menjauh, bukan laga piala. Line-up resmi ikut dicek ±1 jam sebelum main.'+(E&&E.n?' Uji 21 Nov–10 Des: <b>'+E.win+' dari '+E.n+' menang ('+Math.round(E.win/E.n*100)+'%)</b>.':'')+' Bukan kepastian.</p>';
+  if(!V.length)return h+'<p class="cap">Belum ada laga yang lolos semua syarat'+(S.dt?' pada tanggal ini':'')+'.</p></div>';
+  h+='<div class="ov"><table class="ev"><tr><th style="text-align:left">Tim</th><th>Menang</th><th>BL</th><th>Pasar</th><th>Jam</th></tr>'+V.map(function(q){var x=q[0],v=q[1],t=v.f.t,o=v.f.s===0?x.away:x.home;
+    return'<tr'+(x.eid?' data-mc="'+x.eid+'" role="button" tabindex="0"':'')+'><td style="text-align:left"><b>'+esc(shortNm(t.name))+'</b> <small>'+(v.f.s===0?'kandang vs ':'tandang vs ')+esc(shortNm(o.name))+'</small><br><span class="cap">'+esc(lgLabel(x.league,x.lc))+'</span>'+(v.warn.length?'<br><span class="ki">⚠️ '+esc(v.warn.join("; "))+'</span>':'')+'</td><td><b>'+Math.round(v.w)+'%</b></td><td>'+Math.round(v.bl)+'%</td><td>'+Math.round(v.mk)+'%</td><td>'+esc(prDay(x.utc))+'</td></tr>'}).join("")+'</table></div></div>';
+  return h}
 function favHead(L,td){var b=BT&&BT.dc&&BT.dc.all,r=EV&&EV.rk&&EV.rk.days,last=null;
   if(r)for(var i=0;i<r.length;i++)if(r[i].d<td&&r[i].fv){last=r[i];break}
   return'<div class="c favh"><div class="fht">🛡️ Favorit <small>'+L.length+' laga belum main</small></div>'
@@ -1528,9 +1546,10 @@ function draw(){
   /* V61: Favorit diurutkan per hari (WITA) → nama liga (abjad) → jam main; dulu: peluang tertinggi */
   var favLg=function(x){return lgLabel(x.league,x.lc)};
   L.sort(S.st==="FAV"?function(a,b){return dkf2.format(new Date(a.utc)).localeCompare(dkf2.format(new Date(b.utc)))||favLg(a).localeCompare(favLg(b),"id",{sensitivity:"base"})||String(a.league).localeCompare(String(b.league))||a.utc.localeCompare(b.utc)}:S.so==="jam"?(S.st==="FT"?function(a,b){return b.utc.localeCompare(a.utc)}:function(a,b){return a.utc.localeCompare(b.utc)}):function(a,b){return(b.edge||0)-(a.edge||0)});
+  var LF=L.slice();   /* V70: daftar lengkap sebelum dipotong, untuk Favorit terverifikasi */
   if(L.length>S.lim)L=L.slice(0,S.lim);
   var groups={},order=[];L.forEach(function(x){var k=dkf2.format(new Date(x.utc));if(!groups[k]){groups[k]=[];order.push(k)}groups[k].push(x)});
-  var h=(S.st==="FAV"?favHead(L,td)+cmpBar()+cmpView():catHtml(q))+(D.extra&&S.st!=="FAV"?'<p class="cap">Belum ada laga yang akan tayang pada sisa bulan ini.</p>':"");
+  var h=(S.st==="FAV"?favHead(L,td)+verBox(LF)+cmpBar()+cmpView():catHtml(q))+(D.extra&&S.st!=="FAV"?'<p class="cap">Belum ada laga yang akan tayang pada sisa bulan ini.</p>':"");
   order.sort();if(S.st==="FT")order.reverse();   /* V38d: Selesai = terbaru dulu */
   order.forEach(function(k){
     h+='<div class="day">'+dnf.format(new Date(groups[k][0].utc))+(k===td?" (hari ini)":"")+'</div>';
