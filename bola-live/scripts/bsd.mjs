@@ -439,12 +439,16 @@ export function evalHistory(hist){
   const all=z(),lg={},bk=[[0,40],[40,50],[50,60],[60,70],[70,101]].map(([lo,hi])=>({lo,hi,n:0,hit:0,sum:0}));
   for(const e of R){add(all,e);(lg[e.lg]=lg[e.lg]||z(),add(lg[e.lg],e));const mx=Math.max(...e.p),o=e.r[0]>e.r[1]?0:e.r[0]===e.r[1]?1:2,b=bk.find(b=>mx>=b.lo&&mx<b.hi);if(b){b.n++;b.sum+=mx;if(e.p.indexOf(mx)===o)b.hit++}}
   const byLeague={};for(const k in lg)if(lg[k].n>=5)byLeague[k]=fin(lg[k]);
+  // V74b: kategori label kartu menurut peluang menang tim unggulan (max kandang/tandang, tanpa seri): >=60 jelas, 45-59 cukup, <45 terbuka.
+  // Hasil dari sisi tim unggulan: menang / seri / kalah.
+  const cat3={jelas:{n:0,w:0,d:0,l:0},cukup:{n:0,w:0,d:0,l:0},terbuka:{n:0,w:0,d:0,l:0}};
+  for(const e of R){const fs=e.p[0]>=e.p[2]?0:2,m=e.p[fs],k=m>=60?"jelas":m>=45?"cukup":"terbuka",q=cat3[k],o=e.r[0]>e.r[1]?0:e.r[0]===e.r[1]?1:2;q.n++;if(o===1)q.d++;else if(o===fs)q.w++;else q.l++}
   // V29b: ketajaman per kelompok liga (liga top Eropa, kompetisi antarklub Eropa/benua, piala, liga putri/tim muda, lainnya)
   const SEG=[["top5",/^(Premier League|La Liga|Serie A|Bundesliga|Ligue 1)$/],["eropa",EU_RE],["piala",/cup|coupe|copa|taça|taca|pokal|puchar|piala|beker|kupa|fa trophy/i],["putri",/liga f|nwsl|women|femin|frauen|wsl/i]];
   const seg={};for(const e of R){const n=String(e.lg||"");const k=(SEG.find(([,re])=>re.test(n))||["lain"])[0];add(seg[k]=seg[k]||z(),e)}
   const segOut={};for(const k in seg){const f=fin(seg[k]);segOut[k]={n:f.n,acc:f.acc,ll:f.ll,rps:f.rps,brier:f.brier}}
   const us=R.map(e=>e.u).filter(Boolean).sort();   // V24c: rentang laga yang benar-benar dinilai (bukan klaim 30 hari)
-  return{...fin(all),span:us.length?{from:us[0],to:us[us.length-1]}:null,seg:segOut,dc:dcCalib(R),dcF:dcCalib(R.filter(e=>!!e.bl&&!!(e.o&&e.o.every(x=>x>1))&&e.xq!==0)),byLeague,calib:bk.map(b=>({lo:b.lo,hi:b.hi,n:b.n,avg:b.n?b.sum/b.n:null,hit:b.n?b.hit/b.n*100:null})),pending:(hist||[]).filter(e=>!e.r).length};
+  return{...fin(all),span:us.length?{from:us[0],to:us[us.length-1]}:null,seg:segOut,dc:dcCalib(R),dcF:dcCalib(R.filter(e=>!!e.bl&&!!(e.o&&e.o.every(x=>x>1))&&e.xq!==0)),byLeague,cat3,calib:bk.map(b=>({lo:b.lo,hi:b.hi,n:b.n,avg:b.n?b.sum/b.n:null,hit:b.n?b.hit/b.n*100:null})),pending:(hist||[]).filter(e=>!e.r).length};
 }
 
 // V13.3: uji mundur dari riwayat BSD (prediksi + hasil laga yang sudah selesai). Dicek 20 Nov 2026: angka prediksi BSD

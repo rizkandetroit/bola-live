@@ -117,10 +117,10 @@ console.log("OK F. Evaluasi: baris ringkas, subset xG, peringatan sampel kecil")
  assert(F.valTag(x).includes("Value")&&F.valBox(x).includes("Value"));F.setN(1);assert.equal(F.valTag(x),"");assert.equal(F.valBox(x),"")}
 // V21: angka utama dari peluang koreksi bila aktif, label keyakinan, alasan
 {const F=new Function(pre+";return {dp,pkD,cfTag,whyLine,pb}")();const x={status:"NS",level:"Kuat",edge:20,pick:"h",home:{name:"A"},away:{name:"B"},p:{h:50,d:25,a:25},sk:{h:30,d:28,a:42,u:1},cf:{k:"terbuka",hit:41.5,n:400},why:["Klasemen menipu: <A>"]};
- assert.equal(F.dp(x),x.sk);assert.equal(F.pkD(x).name,"B");assert(F.pb(x).includes("Gabungan")&&F.pb(x).includes("42%"));assert(F.cfTag(x).includes("Terbuka · 42% menang"));assert.equal(F.cfTag({...x,cf:{...x.cf,k:"jelas"}}).includes("Unggul jelas · 42% menang"),true,"bukan Favorit jelas lagi");
+ assert.equal(F.dp(x),x.sk);assert.equal(F.pkD(x).name,"B");assert(F.pb(x).includes("Gabungan")&&F.pb(x).includes("42%"));assert(F.cfTag(x).includes("Terbuka · 42% menang"));assert.equal(F.cfTag({...x,cf:{...x.cf,k:"jelas"}}).includes("Terbuka · 42% menang"),true,"V74b: kategori ikut peluang laga, bukan label BSD");assert(F.cfTag({...x,sk:{h:65,d:20,a:15,u:1}}).includes("Unggul jelas · 65% menang"),"bukan Favorit jelas lagi");assert(F.cfTag({...x,sk:{h:50,d:25,a:25,u:1}}).includes("Cukup · 50% menang"));
  assert(F.whyLine(x).includes("&lt;A&gt;"),"alasan di-escape");const y={...x,sk:{...x.sk,u:0}};assert.equal(F.dp(y),x.p);assert(!F.pb(y).includes("Gabungan"));
  assert(F.cfTag({...x,cf:null}).includes(">Terbuka · 42% menang<")&&!F.cfTag({...x,cf:null}).includes("Kuat 20"),"tanpa label: dari peluang laga ini (V74 C5), tanpa angka mentah");
- assert(F.cfTag(x).includes("Rata-rata kelompok")&&F.cfTag(x).includes("42%"),"V74 C5: angka kartu = peluang laga ini, rata-rata kelompok di keterangan")}
+ assert(F.cfTag(x).includes("berlaku sejak")&&F.cfTag(x).includes("42%"),"V74b: keterangan menyebut aturan & tanggal")}
 // V22c: seri peluang tertinggi -> kartu menulis "Berimbang: seri paling mungkin", bukan "Condong ke <tim>"
 {const F=new Function(pre+";return {drawTop}")(),mk=(p,sk)=>({status:"NS",level:"Tipis",edge:9,pick:"h",home:{name:"Alpha"},away:{name:"Beta"},p,sk,league:"L",utc:"2026-11-22T12:00:00Z",eid:5,id:5});
  const a=mk({h:34.8,d:40.3,a:25}),b=mk({h:45,d:30,a:25}),c=mk({h:45,d:30,a:25},{h:30,d:41,a:29,u:1}),e=mk({h:40,d:40,a:20});
@@ -133,7 +133,7 @@ console.log("OK F. Evaluasi: baris ringkas, subset xG, peringatan sampel kecil")
   const L=n=>({name:"Liga",standings:[...Array(20)].map((_,i)=>({team_id:i+1,position:i+1,pts:40-2*i,played:12,form:"WDWLW",gd:10-i,xgd:+(5-i*.6).toFixed(1),zone:i>=17?{type:"relegation",label:"Degradasi"}:null}))});
   const T1=L(),T2=L(),T3=L();Object.assign(T2.standings[7],{form:"WWLLL",xgd:8.1});Object.assign(T3.standings[11],{form:"LLWLD",xgd:-4.6});
   const benf={eid:1,status:"NS",utc:U,league:"Liga Portugal",hid:2,aid:11,home:{name:"Benfica"},away:{name:"Famalicão"},p:{h:80,d:13,a:7,xg:[2,.6]},bl:{h:78,d:14,a:8,k:[0,0]},pin:{o:od([82,11,7]),c:od([84,10,6])},cf:{k:"jelas"},ab:{h:[["Barreiro","i"]],a:[]}};
-  const brag={eid:2,status:"NS",utc:U,league:"Liga Portugal",hid:16,aid:8,home:{name:"Casa Pia"},away:{name:"Braga"},p:{h:15,d:22,a:63,xg:[.8,1.7]},bl:{h:16,d:21,a:63,k:[0,1]},pin:{o:od([16,21,63]),c:od([15,21,64])},cf:{k:"cukup"},ab:{h:[],a:[["V. Carvalho","i"]]}};
+  const brag={eid:2,status:"NS",utc:U,league:"Liga Portugal",hid:16,aid:8,home:{name:"Casa Pia"},away:{name:"Braga"},p:{h:18,d:24,a:58,xg:[.8,1.7]},bl:{h:16,d:21,a:63,k:[0,1]},pin:{o:od([16,21,63]),c:od([15,21,64])},cf:{k:"cukup"},ab:{h:[],a:[["V. Carvalho","i"]]}};
   const ovie={eid:3,status:"NS",utc:U,league:"La Liga 2",hid:12,aid:19,home:{name:"Real Oviedo"},away:{name:"Celta Fortuna"},p:{h:62,d:22,a:16,xg:[1.5,.9]},bl:{h:55,d:26,a:19,k:[3,1]},pin:{o:od([66,20,14]),c:od([62,22,16])},cf:{k:"cukup"},ab:{h:[["C. Ramos","i"],["D. Calvo","i"],["D. Jiménez","s"]],a:[]}};
   const H2={h2h:{total_matches:17,home_wins:11,draws:3,away_wins:3}};
   const a=F.sumOf(benf,H2,T1),b=F.sumOf(brag,null,T2),c=F.sumOf(ovie,null,T3);
@@ -350,7 +350,7 @@ console.log("test-ui V33 ok");
 console.log("test-ui V34 ok");
 {const F=new Function(pre+";return {rlId,h2d}")();
  assert.equal(F.rlId("Regular season · Matchday 15"),"Musim reguler · Pekan 15");assert.equal(F.rlId("League phase · Round 5"),"Fase liga · Babak 5");assert.equal(F.rlId("Quarter-finals"),"Perempat final");assert.equal(F.rlId("Round of 16"),"16 besar");assert.equal(F.rlId(null),"");
- assert(/19 Feb 2026/.test(F.h2d("2026-02-19")),F.h2d("2026-02-19"));assert(html.includes("menunggu persetujuan pemilik")&&html.includes("K.on&&K.use===true"),"V58: teks Evaluasi membedakan lolos uji vs disetujui");assert(html.includes("Uji maju (angka dicatat sebelum kickoff dan dikunci")&&html.includes("EV&&EV.fxf"),"V59: baris uji maju di Evaluasi");assert(html.includes("Status sakelar persetujuan")&&html.includes('actOn("drawRule")')&&html.includes('actOn("blend")')&&html.includes('actOn("rel")'),"V60: sakelar persetujuan di tampilan");assert(html.includes("lalu per liga (urut abjad), lalu jam main")&&html.includes("favLg(a).localeCompare(favLg(b)"),"V61: Favorit urut hari → liga → jam");assert(html.includes(">V73</span>")&&html.includes("Favorit belum main")&&!html.includes("Rata-rata keunggulan</span>"))}
+ assert(/19 Feb 2026/.test(F.h2d("2026-02-19")),F.h2d("2026-02-19"));assert(html.includes("menunggu persetujuan pemilik")&&html.includes("K.on&&K.use===true"),"V58: teks Evaluasi membedakan lolos uji vs disetujui");assert(html.includes("Uji maju (angka dicatat sebelum kickoff dan dikunci")&&html.includes("EV&&EV.fxf"),"V59: baris uji maju di Evaluasi");assert(html.includes("Status sakelar persetujuan")&&html.includes('actOn("drawRule")')&&html.includes('actOn("blend")')&&html.includes('actOn("rel")'),"V60: sakelar persetujuan di tampilan");assert(html.includes("lalu per liga (urut abjad), lalu jam main")&&html.includes("favLg(a).localeCompare(favLg(b)"),"V61: Favorit urut hari → liga → jam");assert(html.includes(">V74</span>")&&html.includes("Favorit belum main")&&!html.includes("Rata-rata keunggulan</span>"))}
 console.log("test-ui V34c ok");
 {const F=new Function(pre+";return {dataQ}")();const b={p:{h:30,d:30,a:40,xg:1},src:"BSD",odds:{},home:{name:"A"},away:{name:"B"}};
  assert.equal(F.dataQ({...b,bl:{src:"abs",lsrc:"pred",lu:[1,1,1,1]}}).L[3][1],false,"line-up perkiraan bukan resmi");assert.equal(F.dataQ({...b,bl:{src:"xi",lsrc:"xi"}}).L[3][1],true)}
@@ -600,7 +600,7 @@ console.log("test-ui V38e ok");
  const F=new Function(pre+`;return {cfTag,isOpen,openTxt,resTag,riskOf,setG:function(b,e){BT=b;EV=e}}`)();
  F.setG({calib:[{lo:0,hi:40,n:500,hit:37},{lo:40,hi:50,n:900,hit:46},{lo:50,hi:60,n:700,hit:55},{lo:60,hi:70,n:400,hit:69},{lo:70,hi:101,n:300,hit:81}]},{byLeague:{"J1 League":{n:10,acc:20}}});
  const b={status:"FT",pick:"h",home:{name:"Brentford"},away:{name:"Everton"},p:{h:41,d:27,a:32},score:[1,1]};
- assert(/Terbuka · 41% menang/.test(F.cfTag(b))&&/benar 46%/.test(F.cfTag(b)),F.cfTag(b));assert(/Unggul jelas · 64% menang/.test(F.cfTag({...b,p:{h:64,d:22,a:14}})));assert(/Cukup · 52% menang/.test(F.cfTag({...b,p:{h:52,d:26,a:22}})));   // V74 C5: angka = peluang laga ini, kalibrasi di keterangan
+ assert(/Terbuka · 41% menang/.test(F.cfTag(b)),F.cfTag(b));assert(/Unggul jelas · 64% menang/.test(F.cfTag({...b,p:{h:64,d:22,a:14}})));assert(/Cukup · 52% menang/.test(F.cfTag({...b,p:{h:52,d:26,a:22}})));   // V74 C5: angka = peluang laga ini, kalibrasi di keterangan
  assert(F.isOpen(b)&&!F.isOpen({...b,p:{h:52,d:26,a:22}}));assert(/<b>Brentford<\/b> tidak kalah 68%/.test(F.openTxt(b)));
  assert(/✓ Tepat/.test(F.resTag(b)),"terbuka + imbang = tidak kalah tepat");assert(/Tepat · seri/.test(F.resTag(b)),"V44b: seri ditandai jelas");assert(/Tepat · menang/.test(F.resTag({...b,score:[2,0]}))||/Tepat · menang/.test(F.resTag({...b,score:[0,2]})),"V44b: menang ditandai");assert(/✕ Meleset/.test(F.resTag({...b,score:[0,1]})));assert(/✓ Tepat/.test(F.resTag({...b,score:[2,0]})));
  assert(/~ Imbang/.test(F.resTag({...b,p:{h:55,d:25,a:20},score:[1,1]})),"bukan terbuka: imbang tetap ~");
@@ -667,11 +667,11 @@ console.log("test-ui V38e ok");
  const mk=(id,h,d,a,st,o={})=>({id:"b"+id,eid:id,lid:4,hid:10+id,aid:50+id,src:"BSD",status:st,utc:iso(mid+id*36e5),league:"Serie A",home:{name:"Home"+id},away:{name:"Away"+id},score:st==="NS"?[null,null]:[2,1],p:{h,d,a,ou:55,bt:52},level:"Sedang",edge:Math.abs(h-a),pick:h>=a?"h":"a",...o});
  const M=[mk(1,70,18,12,"NS",{cf:{k:"jelas",hit:69.1,n:531},bl:{h:66,d:20,a:14,xg:[2,.8],ms:[2,0],src:"xi",mi:[["P. Inti"],[]],k:[1,0]},ab:{h:[["P. Inti","i"]],a:[],nh:1,na:0},why:["Klasemen menipu: Away1 #3"]}),
    mk(2,40,30,30,"NS",{cf:{k:"terbuka",hit:41,n:900}}),mk(3,52,25,23,"NS",{cf:{k:"cukup",hit:52,n:700},bl:{h:30,d:30,a:40,xg:[1,1.2],ms:[1,1],src:"abs",k:[0,0]}}),mk(4,60,22,18,"FT",{pm:{p:[60,22,18]},utc:iso(mid-36e5)})];
- F.setD({matches:M,allInfo:{updated:iso(mid)}});F.setBT({acc:52.8,n:5968,calib:[]});
+ F.setD({matches:M,allInfo:{updated:iso(mid)}});F.setBT({acc:52.8,n:5968,calib:[],cat3:{jelas:{n:531,w:367,d:100,l:64},cukup:{n:400,w:200,d:110,l:90},terbuka:{n:300,w:110,d:90,l:100}}});
  const R=F.rkList(mid),DX={1:{form:{home:{overall:{form:"WWDLW"}},away:{overall:{form:"LLDWL"}}},h2h:{total_matches:5,home_wins:3,draws:1,away_wins:1},lineups:{lineup_status:"confirmed"}}};
  const LG={4:{name:"Serie A",standings:Array.from({length:20},(_,i)=>({position:i+1,team_id:[11,51][i]||100+i,pts:40-i}))}};
  const h=F.prHtml(R,DX,LG,mid),tx=h.replace(/<[^>]*>/g,"").replace(/&nbsp;/g," ").replace(/\s+/g," ");
- for(const w of ["Cara membaca","Jadwal ringkas","Unggul jelas (1 laga)","Cukup (1 laga)","Terbuka (1 laga)","Sudah selesai (1 laga","dari 531 laga lama","Form 5 laga: Home1 MMSKM (10 poin)","terbaru di kiri (M = menang","klasemen #1 dari 20","H2H 5 laga","Line-up: resmi","Absen","P. Inti","Model BL sepakat","Model BL berbeda","Lebih dari 2,5 gol: 55%","Klasemen menipu","1/3 line-up resmi","Unggul jelas (1 laga)","Waspada","5.968 laga","Selasa"])assert(tx.includes(w),"cetak harus memuat: "+w);
+ for(const w of ["Cara membaca","Jadwal ringkas","Unggul jelas (1 laga)","Cukup (1 laga)","Terbuka (1 laga)","Sudah selesai (1 laga","dari 531 laga uji mundur kategori ini","Form 5 laga: Home1 MMSKM (10 poin)","terbaru di kiri (M = menang","klasemen #1 dari 20","H2H 5 laga","Line-up: resmi","Absen","P. Inti","Model BL sepakat","Model BL berbeda","Lebih dari 2,5 gol: 55%","Klasemen menipu","1/3 line-up resmi","Unggul jelas (1 laga)","Waspada","5.968 laga","Selasa"])assert(tx.includes(w),"cetak harus memuat: "+w);
  assert(!/\bundefined\b|\bNaN\b|\bnull\b|Infinity/.test(tx),"cetak bersih: "+(tx.match(/.{0,40}(undefined|NaN|null|Infinity).{0,20}/)||[""])[0]);
  assert((h.match(/<tr>/g)||[]).length>=5,"tabel jadwal");assert.equal(F.prForm({overall:{form:"WD"}}).replace(/<[^>]*>/g,""),"MS");assert(F.prForm({overall:{form:"WWDLW"}}).includes('<span class="p-L">K</span>'));assert.equal(F.prForm(null),null);
  assert.equal(F.prPos({name:"Club Friendlies",standings:[{team_id:1,position:1970}]},1),null);
@@ -746,3 +746,8 @@ console.log("test-ui V39 ok");
  globalThis.__gb=[];const mkB=(id,w)=>({dataset:{gb:String(id),gw:String(w),gn:"T"+id,gt:"2099-01-01T00:00:00Z"}});
  if(typeof document!=="undefined"&&document.body){F.gbToggle(mkB(1,80));F.gbToggle(mkB(2,70));const el=document.getElementById("gbx");assert(el&&/56%/.test(el.textContent)&&/tidak saling memengaruhi/.test(el.textContent),el&&el.textContent);F.gbToggle(mkB(1,80));F.gbToggle(mkB(2,70));assert(!document.getElementById("gbx"))}
  console.log("test-ui V74 perbandingan & gabungan ok")}
+{// V74b: tabel kategori label (aturan baru) di Evaluasi
+ const F=new Function(pre+`;return {lab3Html}`)();const q=(n,w,d,l)=>({n,w,d,l});
+ const h=F.lab3Html({cat3:{jelas:q(100,70,18,12),cukup:q(50,25,15,10),terbuka:q(20,8,6,6)},from:"2026-08-28T00:00:00Z",to:"2026-12-09T00:00:00Z"},{cat3:{jelas:q(10,7,2,1),cukup:q(0,0,0,0),terbuka:q(4,1,1,2)},span:{from:"2026-11-20T00:00:00Z",to:"2026-12-10T00:00:00Z"}}),t=h.replace(/<[^>]*>/g," ");
+ assert(/berlaku sejak/.test(t)&&/Unggul jelas \(≥60%\)\s+100\s+70%\s+18%\s+12%\s+10\s+70%\s+20%\s+10%/.test(t),t);assert(/Cukup \(45–59%\)\s+50\s+50%\s+30%\s+20%\s+0\s+-/.test(t),t);
+ console.log("test-ui V74b label ok")}

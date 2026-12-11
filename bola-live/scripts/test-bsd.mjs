@@ -106,6 +106,9 @@ console.log("event hantu ok: dibuang",g.ghost,"+ basi",g2.ghost);
  assert.equal(bs.ou.n,40);assert(bs.calib.reduce((t,b)=>t+b.n,0)===40);
  console.log("uji mundur ok:",bs.n,"laga, akurasi",bs.acc.toFixed(1)+"%")}
 
+// V74b: kategori label menurut peluang menang tim unggulan; hasil dari sisi tim unggulan
+{const E=(p,r)=>({id:Math.random(),u:"2026-12-01T00:00:00Z",lg:"L",p,r});const c=evalHistory([E([70,20,10],[2,0]),E([20,15,65],[1,1]),E([10,25,65],[2,1]),E([50,30,20],[0,1]),E([30,40,30],[1,0])]).cat3;
+ assert.deepEqual(c,{jelas:{n:3,w:1,d:1,l:1},cukup:{n:1,w:0,d:0,l:1},terbuka:{n:1,w:1,d:0,l:0}});console.log("V74b kategori label ok")}
 // V74 (B): odds Sbo — baris in-play dan baris yang diperbarui pada/sesudah kick-off dibuang; harga buka boleh tidak ada
 {const K=new Map([[1,Date.parse("2026-12-12T20:00:00Z")],[2,Date.parse("2026-12-12T20:00:00Z")]]),R=(id,o,c,up,live)=>({event_id:id,outcome:o,decimal_odds:c,updated_at:up,is_live:!!live});
  const S=bookOf([R(1,"HOME",1.9,"2026-12-12T18:00:00Z"),R(1,"DRAW",3.2,"2026-12-12T18:00:00Z"),R(1,"AWAY",3.5,"2026-12-12T18:00:00Z"),R(1,"HOME",9.6,"2026-12-12T21:50:00Z"),R(1,"HOME",8,"2026-12-12T19:00:00Z",true),

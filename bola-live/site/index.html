@@ -570,7 +570,7 @@ table.kl td b{font-family:var(--mono)}
 <div class="hdr">
   <div class="logo">
     <div class="logo-icon">⚽</div>
-    Bola Live <span style="color:var(--mut);font-weight:400;margin-left:2px">V73</span>
+    Bola Live <span style="color:var(--mut);font-weight:400;margin-left:2px">V74</span>
     <button id="hd-dot" class="hdot" data-hd="1" title="Kesehatan data" aria-label="Kesehatan data" hidden></button>
   </div>
   <div class="nvb">
@@ -684,12 +684,17 @@ var CFN={jelas:["Unggul jelas",4],cukup:["Cukup",2],terbuka:["Terbuka",1]};
 function preP(x){var v=x.status==="FT"&&x.pm&&x.pm.p?{h:x.pm.p[0],d:x.pm.p[1],a:x.pm.p[2]}:dp(x);return v&&v.h!=null?v:null}
 function calHit(m){var C=BT&&BT.calib;if(!C)return null;for(var i=0;i<C.length;i++)if(m>=C[i].lo&&m<C[i].hi&&C[i].n>=30)return C[i].hit;return null}
 function probKey(m){return m>=60?"jelas":m>=45?"cukup":"terbuka"}
-function isOpen(x){if(x.status==="NS"&&x.cf&&x.cf.k)return x.cf.k==="terbuka";var q=preP(x);return!!q&&Math.max(q.h,q.a)<45}
-function cfTag(x){var c=x.cf;if(!c||!CFN[c.k]||x.status!=="NS"){var q=preP(x);if(!q)return"";var m=Math.max(q.h,q.a),k=probKey(m),h=calHit(m);
-    return'<span class="tag l'+CFN[k][1]+'" title="Peluang tim unggulan '+Math.round(m)+'% sebelum laga.'+(h!=null?' Pada uji mundur, tebakan dengan peluang seperti ini benar '+String(Math.round(h)).replace(".",",")+'%.':'')+'">'+CFN[k][0]+' · '+Math.round(m)+'% menang</span>'}
-  /* V74 (C5): angka di kartu = peluang menang tim unggulan di laga INI; rata-rata kelompok uji mundur pindah ke keterangan */
-  var q2=preP(x),m2=q2?Math.max(q2.h,q2.a):null;
-  return'<span class="tag l'+CFN[c.k][1]+'" title="'+(m2!=null?'Peluang tim unggulan menang di laga ini: '+Math.round(m2)+'%. ':'')+(c.hit!=null?'Rata-rata kelompok: pada uji mundur '+c.n+' laga berlabel ini, tim unggulan benar-benar menang '+String(Math.round(c.hit)).replace(".",",")+'%. ':'')+'Keunggulan BSD: '+x.level+' '+x.edge.toFixed(0)+'">'+CFN[c.k][0]+(m2!=null?' · '+Math.round(m2)+'% menang':'')+'</span>'}
+function isOpen(x){return cfK(x)==="terbuka"}
+/* V74b: kategori label kartu mengikuti peluang menang tim unggulan di laga ini (>=60% Unggul jelas, 45–59% Cukup, <45% Terbuka).
+   Berlaku sejak LAB2_FROM. Aturan lama (sampai 10 Des 2026): kategori dari tingkat keunggulan BSD (x.cf.k). Filter Favorit terverifikasi tidak memakai label ini. */
+var LAB2_FROM="2026-12-11";
+function cfK(x){var q=preP(x);return q?probKey(Math.max(q.h,q.a)):null}
+function cfTag(x){var q=preP(x);if(!q)return"";var m=Math.max(q.h,q.a),k=probKey(m),C=BT&&BT.cat3&&BT.cat3[k];
+  /* V74b: kategori dan angka dari peluang laga ini; rata-rata kategori (arsip uji mundur) di keterangan */
+  var t='Peluang tim unggulan menang di laga ini: '+Math.round(m)+'%'+(x.status==="NS"?'':' (sebelum laga)')+'. Kategori: ≥60% Unggul jelas, 45–59% Cukup, <45% Terbuka (berlaku sejak '+dLabel(LAB2_FROM)+').';
+  if(C&&C.n>=30)t+=' Uji mundur '+C.n.toLocaleString("id-ID")+' laga kategori ini: menang '+Math.round(C.w/C.n*100)+'%, seri '+Math.round(C.d/C.n*100)+'%, kalah '+Math.round(C.l/C.n*100)+'%.';
+  if(x.cf&&x.level&&x.edge!=null)t+=' Keunggulan BSD: '+x.level+' '+x.edge.toFixed(0)+'.';
+  return'<span class="tag l'+CFN[k][1]+'" title="'+esc(t)+'">'+CFN[k][0]+' · '+Math.round(m)+'% menang</span>'}
 function whyLine(x){if(!x.why||!x.why.length||x.status!=="NS")return"";return'<div class="acl why2">Alasan: '+x.why.map(esc).join(" · ")+'</div>'}
 function pb(x){
   if(x.np)return"";var q=dp(x),g=q!==x.p,ln=g&&x.sk&&x.sk.src==="lean";   /* V32: koreksi terarah = BSD terkoreksi, bukan gabungan */
@@ -1186,7 +1191,7 @@ function mblHtml(M,live){
   var K=M.stk;if(K&&K.test&&K.test.stack){var T=K.test,lb=K.lab||{},lr=function(k,t){var q=lb[k];return q&&q.n?'<tr><td style="text-align:left">'+t+'</td><td>'+q.n+'</td><td>'+pc(q.hit)+'</td></tr>':""};
     h+='<h3 style="margin-top:14px">Lapisan koreksi BSD</h3><p class="'+(K.on&&K.use===true?"good":"cap")+'">BSD dipakai sebagai dasar, lalu dikoreksi di bagian yang terbukti keliru (ikut Model BL, klasemen menipu, pelatih baru, jadwal padat setelah laga Eropa, kecenderungan seri, dan tingkat kepercayaan per liga). Diuji pada '+T.stack.n.toLocaleString("id-ID")+' laga terakhir yang tidak dipakai belajar: log loss koreksi '+f3(T.stack.ll)+' (tepat '+pc(T.stack.acc)+') vs BSD '+f3(T.bsd.ll)+' ('+pc(T.bsd.acc)+') vs gabungan lama '+f3(T.blend.ll)+'. '+(K.on&&K.use===true?'Lolos uji dan disetujui, jadi angka utama di kartu adalah peluang gabungan ini.':K.on?'Lolos uji, tetapi belum dipakai karena menunggu persetujuan pemilik. Angka utama di kartu tetap BSD (koreksi dicatat diam-diam untuk dinilai).':'Belum lebih baik dari BSD, jadi angka utama di kartu tetap BSD (koreksi dicatat diam-diam untuk dinilai).')+'</p>';
     var th=K.m&&K.m.th;if(th)h+='<p class="cap">Yang dipelajari: bias klasemen BSD '+(th[0]<0?'(BSD terlalu percaya klasemen)':th[0]>0?'(BSD kurang memperhitungkan klasemen)':'(tidak ada)')+' '+th[0].toFixed(2).replace(".",",")+', pelatih baru '+th[1].toFixed(2).replace(".",",")+', habis laga Eropa '+th[2].toFixed(2).replace(".",",")+', ikut Model BL '+Math.round(Math.max(0,K.m.w0)*100)+'%.</p>';
-    h+='<div class="ov"><table class="ev"><tr><th style="text-align:left">Label di kartu</th><th>Laga uji</th><th>Tim unggulan menang</th></tr>'+lr("jelas","Unggul jelas")+lr("cukup","Cukup")+lr("terbuka","Terbuka")+'</table></div>';
+    h+='<div class="ov"><table class="ev"><tr><th style="text-align:left">Label lama (sampai 10 Des 2026)</th><th>Laga uji</th><th>Tim unggulan menang</th></tr>'+lr("jelas","Unggul jelas")+lr("cukup","Cukup")+lr("terbuka","Terbuka")+'</table></div>';
     var mk=K.mk;h+='<p class="cap">Odds pasar (dipakai di dalam hitungan, tidak ditampilkan): '+(mk&&mk.on?'aktif, bobot '+Math.round(mk.beta*100)+'%, dari '+mk.n+' laga.':'belum aktif ('+((mk&&mk.n)||0)+' dari 300 laga yang dibutuhkan sudah tercatat, atau belum terbukti menambah ketepatan).')+'</p>';
     if(live&&live.sk&&live.sk.n)h+='<p>Penilaian langsung koreksi: '+live.sk.n+' laga, tepat '+pc(live.sk.stack.acc)+' (log loss '+f3(live.sk.stack.ll)+') vs BSD '+pc(live.sk.bsd.acc)+' ('+f3(live.sk.bsd.ll)+').</p>'}
   return h+'<p class="cap">Diperbarui '+tf.format(new Date(M.updated))+' WITA, dilatih ulang sekali sehari.</p></div>'}
@@ -1380,8 +1385,8 @@ function xcHtml(B){var X=B&&B.xc;if(!X||!X.thr)return"";var f=function(x){return
 /* V43: versi CETAK Rangkuman (A4) — dirakit saat tombol ditekan; data detail (form, H2H, line-up) diambil dulu dari m/<eid>.json */
 var HR=["Min","Sen","Sel","Rab","Kam","Jum","Sab"];
 function prDay(u){var t=new Date(Date.parse(u)+8*36e5);return HR[t.getUTCDay()]+" "+String(t.getUTCHours()).padStart(2,"0")+"."+String(t.getUTCMinutes()).padStart(2,"0")}
-function prKey(x){if(x.status==="NS"&&x.cf&&CFN[x.cf.k])return x.cf.k;var q=preP(x);return probKey(Math.max(q.h,q.a))}
-function prLab(){var o={};(D&&D.matches||[]).forEach(function(x){if(x.cf&&x.cf.k&&x.cf.hit!=null&&!o[x.cf.k])o[x.cf.k]=x.cf});return o}
+function prKey(x){return cfK(x)||"terbuka"}
+function prLab(){var o={},C=BT&&BT.cat3;if(C)["jelas","cukup","terbuka"].forEach(function(k){var q=C[k];if(q&&q.n>=30)o[k]={n:q.n,hit:q.w/q.n*100}});return o}   /* V74b: rata-rata kategori baru (arsip uji mundur) */
 function prCalib(lo,hi){var C=BT&&BT.calib;if(!C)return null;var n=0,h=0;C.forEach(function(c){if(c.lo>=lo&&c.hi<=hi&&c.n){n+=c.n;h+=c.n*c.hit/100}});return n?{n:n,hit:h/n*100}:null}
 function prPos(L,id){if(!L||!realTbl(L.name))return null;var G=[];if(!L.grouped&&L.standings)G.push(L.standings);else if(L.groups)Object.keys(L.groups).forEach(function(k){var g=L.groups[k],r=Array.isArray(g)?g:g&&g.standings;if(r)G.push(r)});   /* V43e: liga bergrup -> posisi di grupnya */
   for(var j=0;j<G.length;j++){var S=G[j];if(S.length>200)continue;for(var i=0;i<S.length;i++)if(S[i].team_id===id)return{p:S[i].position,n:S.length,pts:S[i].pts,g:L.grouped?1:0}}return null}
@@ -1409,7 +1414,7 @@ function prHtml(R,DX,LG,now){var dt=new Date(R.td+"T12:00:00Z"),d2=new Date(dt.g
    +'<div class="p-kpi"><div><b>'+all.length+'</b> laga hari bola ini</div><div class="k-jelas"><b>'+cnt("jelas")+'</b> Unggul jelas</div><div class="k-cukup"><b>'+cnt("cukup")+'</b> Cukup</div><div class="k-terbuka"><b>'+cnt("terbuka")+'</b> Terbuka</div><div><b>'+nRes+'/'+nNS+'</b> line-up resmi</div></div>';
   h+='<div class="p-key"><div class="p-kt">📖 Cara membaca</div>'
    +'<div><b>Peluang M / S / K</b> = perkiraan BSD bahwa tim tuan rumah menang / seri / kalah, dibuat sebelum laga. Batang: gelap = tuan rumah, abu terang = seri, abu = tamu.</div>'
-   +['jelas','cukup','terbuka'].map(function(k){var L=lab[k];return'<div><b>'+CFN[k][0]+'</b> ('+(k==="jelas"?"unggulan ≥ 60%":k==="cukup"?"unggulan 45–59%":"unggulan < 45%")+')'+(L?': dari '+L.n.toLocaleString("id-ID")+' laga lama berlabel sama, unggulannya menang <b>'+Math.round(L.hit)+'%</b>.':'.')+(k==="terbuka"?' Karena tidak ada yang jelas unggul, yang ditulis peluang <b>tidak kalah</b> (menang atau seri).':'')+'</div>'}).join("")
+   +['jelas','cukup','terbuka'].map(function(k){var L=lab[k];return'<div><b>'+CFN[k][0]+'</b> ('+(k==="jelas"?"unggulan ≥ 60%":k==="cukup"?"unggulan 45–59%":"unggulan < 45%")+')'+(L?': dari '+L.n.toLocaleString("id-ID")+' laga uji mundur kategori ini, unggulannya menang <b>'+Math.round(L.hit)+'%</b>.':'.')+(k==="terbuka"?' Karena tidak ada yang jelas unggul, yang ditulis peluang <b>tidak kalah</b> (menang atau seri).':'')+'</div>'}).join("")
    +'<div><b>Skor paling mungkin</b> = 3 skor teratas dari perkiraan gol (Model BL); tiap skor biasanya hanya 8–15%, jadi skor tepat memang sulit.</div>'
    +'<div><b>Form 5 laga</b> = hasil 5 laga terakhir, terbaru di kiri (M = menang, S = seri, K = kalah) beserta poinnya. Klasemen "(grup)" = posisi di grup tim itu.</div>'+'<div><b>Model BL</b> = model kedua milik Bola Live (kekuatan tim + line-up), pembanding BSD. "Sepakat" berarti tebakan keduanya sama.</div>'
    +'<div><b>Catatan</b>: "Kekuatan asli #n" = peringkat kekuatan dari hasil & xG musim ini; "Klasemen menipu" = posisi klasemen jauh berbeda dari kekuatan asli. <b>Waspada</b> = hal yang membuat tebakan lebih rawan.</div>'
@@ -1525,12 +1530,19 @@ function segHtml(S,src){if(!S)return"";var K=["top5","eropa","piala","putri","la
     +'</table></div><p class="cap">RPS (ranked probability score) menilai seluruh peluang, bukan hanya tebakan teratas: tebak menang lalu hasilnya seri dihukum lebih ringan daripada hasilnya kalah. Makin kecil makin tajam.</p>'}
 function mktHtml(m){if(!m||!m.n||m.rps==null||m.bsdRps==null)return"";
   return'<p class="cap">Dibanding pasar paling tajam (Pinnacle, '+m.n+' laga yang sama): BSD tepat '+pc(m.bsdAcc)+' vs pasar '+pc(m.acc)+'; RPS BSD '+f3(m.bsdRps)+' vs pasar '+f3(m.rps)+' ('+(m.bsdRps<=m.rps?'BSD setara atau lebih tajam':'pasar sedikit lebih tajam')+'). Odds hanya dipakai sebagai pembanding, tidak ditampilkan.</p>'}
+/* V74b: akurasi per kategori label kartu (aturan baru: peluang laga ini) — arsip uji mundur & catatan langsung (dicatat sebelum kick-off) */
+function lab3Html(b,ev){var A=b&&b.cat3,V=ev&&ev.cat3;if(!A&&!V)return"";var pct=function(q,f){return q&&q.n?Math.round(q[f]/q.n*100)+"%":"-"},nn=function(q){return q&&q.n?q.n.toLocaleString("id-ID"):"0"};
+  var row=function(k,t){var a=A&&A[k],v=V&&V[k];return'<tr><td style="text-align:left">'+t+'</td><td>'+nn(a)+'</td><td><b>'+pct(a,"w")+'</b></td><td>'+pct(a,"d")+'</td><td>'+pct(a,"l")+'</td><td>'+nn(v)+'</td><td><b>'+pct(v,"w")+'</b></td><td>'+pct(v,"d")+'</td><td>'+pct(v,"l")+'</td></tr>'};
+  return'<h2>Label di kartu <small>aturan baru, berlaku sejak '+dLabel(LAB2_FROM)+'</small></h2><div class="ov"><table class="ev"><tr><th rowspan="2" style="text-align:left">Kategori</th><th colspan="4">Arsip uji mundur</th><th colspan="4">Catatan langsung</th></tr><tr><th>Laga</th><th>Menang</th><th>Seri</th><th>Kalah</th><th>Laga</th><th>Menang</th><th>Seri</th><th>Kalah</th></tr>'
+    +row("jelas","Unggul jelas (≥60%)")+row("cukup","Cukup (45–59%)")+row("terbuka","Terbuka (<45%)")+'</table></div>'
+    +'<p class="cap">Label baru berlaku sejak <b>'+dLabel(LAB2_FROM)+'</b>: kategori mengikuti peluang menang tim unggulan di laga itu. Aturan lama (sampai 10 Des 2026) memakai tingkat keunggulan BSD, angkanya masih ada di tabel "Lapisan koreksi BSD" untuk perbandingan. Menang/seri/kalah dihitung dari sisi tim unggulan, memakai peluang BSD yang tercatat sebelum kick-off. Arsip: '+(b&&b.from?df.format(new Date(b.from))+' – '+df.format(new Date(b.to)):'-')+'. Catatan langsung: laga yang kita catat sendiri sebelum kick-off'+(ev&&ev.span?' ('+df.format(new Date(ev.span.from))+' – '+df.format(new Date(ev.span.to))+')':'')+'. Filter Favorit terverifikasi tidak memakai label ini.</p>'}
 function btHtml(b){
   if(!b||!b.n)return"";var se=1.96*Math.sqrt(.25/b.n)*100,d=b.acc-b.homeAcc,C=b.countries||{};
   var h='<div class="evs"><h2>Uji mundur '+(b.days||90)+' hari <small>'+b.n.toLocaleString("id-ID")+' laga · riwayat prediksi BSD vs hasil asli</small></h2>';
   h+='<div class="kpi"><div class="k"><b>'+pc(b.acc)+'</b><span>Hasil paling mungkin tepat (termasuk seri)</span></div><div class="k"><b>'+pc(b.homeAcc)+'</b><span>Patokan: selalu tuan rumah</span></div><div class="k"><b>'+(b.ou?pc(b.ou.acc):"-")+'</b><span>Over/under 2,5 tepat</span></div><div class="k"><b>'+(b.bt?pc(b.bt.acc):"-")+'</b><span>Kedua tim cetak gol tepat</span></div></div>';
   h+='<p class="'+(d>se?"good":"warn")+'">Dari '+b.n.toLocaleString("id-ID")+' laga ('+(b.from?df.format(new Date(b.from)):"")+' sampai '+(b.to?df.format(new Date(b.to)):"")+'), BSD tepat '+pc(b.acc)+', '+(Math.abs(d)<.05?'sama dengan':d>0?'lebih baik '+d.toFixed(1).replace(".",",")+' poin dari':'lebih buruk '+(-d).toFixed(1).replace(".",",")+' poin dari')+' patokan "selalu tuan rumah"'+(d>0&&d<=se?' (selisihnya masih bisa kebetulan)':'')+'. Brier '+f3(b.brier)+(b.rps!=null?', RPS '+f3(b.rps):'')+' (makin kecil makin baik). Angka prediksi BSD sudah dicek tidak berubah setelah kickoff.</p>'+segHtml(b.seg,"uji mundur");
   if(b.calib&&b.calib.length)h+='<h2>Kalibrasi <small>apakah keyakinan model sesuai kenyataan</small></h2><div class="ov"><table class="ev"><tr><th>Keyakinan model</th><th>Laga</th><th>Rata-rata model</th><th>Kenyataan tepat</th></tr>'+b.calib.filter(function(c){return c.n}).map(function(c){var g=c.hit!=null&&c.avg!=null?c.hit-c.avg:0;return'<tr><td>'+c.lo+'–'+(c.hi>100?100:c.hi)+'%</td><td>'+c.n+'</td><td>'+pc(c.avg)+'</td><td class="'+(Math.abs(g)<=5?"good":"warn")+'">'+pc(c.hit)+'</td></tr>'}).join("")+'</table></div><p class="cap">Model yang jujur: saat ia bilang 60%, tebakannya tepat sekitar 6 dari 10 kali. Selisih lebih dari 5 poin ditandai.</p>';
+  h+=lab3Html(b,EV);
   var L=Object.keys(b.byLeague||{}).map(function(k){var q=b.byLeague[k];return{k:k,q:q}}).filter(function(o){return o.q.n>=20}).sort(function(a,c){return c.q.n-a.q.n});
   if(L.length)h+='<h2>Per liga <small>minimal 20 laga · '+L.length+' liga</small></h2><div class="ov"><table class="ev"><tr><th style="text-align:left">Liga</th><th>Laga</th><th>1X2 tepat</th><th>Tuan rumah</th><th>O/U 2,5</th><th>BTTS</th><th>Brier</th></tr>'+L.map(function(o){var q=o.q,c=btCls(q);return'<tr><td style="text-align:left">'+esc(lgLabel(o.k,C[o.k]))+(C[o.k]&&lgLabel(o.k,C[o.k])===o.k?' <small>'+esc(C[o.k])+'</small>':"")+'</td><td>'+q.n+'</td><td class="'+c+'">'+pc(q.acc)+'</td><td>'+pc(q.homeAcc)+'</td><td>'+(q.ou?pc(q.ou.acc):"-")+'</td><td>'+(q.bt?pc(q.bt.acc):"-")+'</td><td>'+f3(q.brier)+'</td></tr>'}).join("")+'</table></div><p class="cap">Hijau: tepat 55% ke atas. Merah: di bawah 45%. Liga dengan laga sedikit lebih untung-untungan.</p>';
   return h+'<p class="cap">Diperbarui '+tf.format(new Date(b.updated))+' WITA, dihitung ulang sekali sehari.</p></div>'
@@ -2103,7 +2115,7 @@ function stRow(L,id){var S=L&&!L.grouped&&L.standings;if(!S)return null;for(var 
 function sumOf(x,d,L){var q=preP(x);if(!q||x.np)return null;var s=q.h>=q.a?0:1,o=1-s,nm=[shortNm(x.home.name),shortNm(x.away.name)],ids=[x.hid,x.aid],pc=function(v){return Math.round(v)+"%"};
   var bp=x.p?[x.p.h,x.p.d,x.p.a]:null,bl=x.bl?[x.bl.h,x.bl.d,x.bl.a]:null,mk=mkProb(x.pin&&(x.pin.c||x.pin.o)),mo=mkProb(x.pin&&x.pin.o),mc=mkProb(x.pin&&x.pin.c),si=s?2:0;
   var side=function(v){return v[0]>=v[2]?0:1},src=[bp,bl,mk].filter(Boolean),agree=src.length>=2&&src.every(function(v){return side(v)===s}),split=src.some(function(v){return side(v)!==s});
-  var mv=mo&&mc?mc[si]-mo[si]:0,k=x.bl&&x.bl.k||[0,0],core=k[s]||0,cf=x.cf&&x.cf.k,dr=drawTop(x),fv=favOf(x),cav=[],pts=[];
+  var mv=mo&&mc?mc[si]-mo[si]:0,k=x.bl&&x.bl.k||[0,0],core=k[s]||0,cf=cfK(x),dr=drawTop(x),fv=favOf(x),cav=[],pts=[];
   // 1. peluang
   var pl=[];if(bp)pl.push("BSD "+pc(bp[si]));if(bl)pl.push("Model BL "+pc(bl[si]));if(mk)pl.push("pasar "+pc(mk[si]));
   pts.push("<b>Peluang menang "+esc(nm[s])+":</b> "+(pl.join(" · ")||pc(s?q.a:q.h))+(fv&&fv.s===si?" · tidak kalah "+pc(fv.v):"")
@@ -2358,16 +2370,16 @@ function anHtml_0(x,d){
   if(x.p.ou!=null||x.p.bt!=null)gi.push(li((x.p.ou!=null?"Lebih dari 2,5 gol: "+Math.round(x.p.ou)+"%":"")+(x.p.ou!=null&&x.p.bt!=null?" · ":"")+(x.p.bt!=null?"kedua tim mencetak gol: "+Math.round(x.p.bt)+"%":"")+" <small>(BSD)</small>"));
   box("Pola gol",gi);
   // 8. rekam jejak
-  var ri=[],bl2=BT&&BT.byLeague&&BT.byLeague[x.league],ml=MBL&&MBL.blLg&&MBL.blLg[x.lid],lab=x.cf&&MBL&&MBL.stk&&MBL.stk.lab&&MBL.stk.lab[x.cf.k];
+  var ri=[],bl2=BT&&BT.byLeague&&BT.byLeague[x.league],ml=MBL&&MBL.blLg&&MBL.blLg[x.lid],ck2=cfK(x),lab=ck2&&BT&&BT.cat3&&BT.cat3[ck2];
   if(bl2&&bl2.n>=20)ri.push(li("Di liga ini BSD benar "+n1(bl2.acc)+"% ("+bl2.n+" laga)"+(ml&&ml[0]>=20?", Model BL "+n1(ml[2])+"% ("+ml[0]+" laga)":"")+(bl2.acc<45?" — <b>liga yang sulit ditebak</b>":bl2.acc>=55?" — liga yang cukup bisa ditebak":"")+evInfo("Catatan uji mundur 90 hari")));
-  if(lab&&lab.n>=50&&CFN[x.cf.k])ri.push(li("Label <b>"+CFN[x.cf.k][0]+"</b>: dari "+lab.n.toLocaleString("id-ID")+" laga berlabel sama, tim unggulan benar-benar menang "+n1(lab.hit)+"%."+evInfo("Catatan uji mundur")));
+  if(lab&&lab.n>=50)ri.push(li("Label <b>"+CFN[ck2][0]+"</b>: dari "+lab.n.toLocaleString("id-ID")+" laga uji mundur kategori ini, tim unggulan menang "+n1(lab.w/lab.n*100)+"%, seri "+n1(lab.d/lab.n*100)+"%, kalah "+n1(lab.l/lab.n*100)+"%."+evInfo("Catatan uji mundur")));
   box("Rekam jejak",ri);
   // 9. yang bisa membalik keadaan
   var rk=riskOf(x).map(function(r){return li(esc(r.replace(/<[^>]+>/g,"")))});if(!conf)rk.push(li("Line-up resmi belum keluar — cek lagi ±1 jam sebelum kickoff."));
   box("Yang bisa membalik keadaan",rk);
   // kesimpulan
-  var lv=x.cf&&CFN[x.cf.k]?CFN[x.cf.k][0].toLowerCase():"",   /* V52: tanpa label uji mundur (mis. Highlightly) tidak memakai kata tingkat lama "kuat/sedang/tipis" */
-      open=x.level==="Tipis"||(agree.length>=2&&!same)||(x.cf&&x.cf.k==="terbuka");
+  var lv=cfK(x)?CFN[cfK(x)][0].toLowerCase():"",   /* V52: tanpa label uji mundur (mis. Highlightly) tidak memakai kata tingkat lama "kuat/sedang/tipis" */
+      open=x.level==="Tipis"||(agree.length>=2&&!same)||cfK(x)==="terbuka";
   var keyG=[];if(evSig("pelatihBaru")&&(x.why||[]).some(function(w){return/baru ganti pelatih/.test(w)}))keyG.push("efek pelatih baru");
   var cs=open?"<b>Laga terbuka.</b> Condong tipis ke "+esc(favN)+(agree.length>=2&&!same?", tetapi sumber tidak sepakat":"")+"; "+esc(oth)+" dan hasil seri sama-sama masuk akal."
     :"<b>Condong ke "+esc(favN)+"</b> ("+esc(lv||"unggul")+", "+Math.round(Math.max(q.h,q.a))+"% menang menurut "+(dp(x)!==x.p?"gabungan":"BSD")+")"+(same&&agree.length>=2?", didukung semua sumber.":".");
