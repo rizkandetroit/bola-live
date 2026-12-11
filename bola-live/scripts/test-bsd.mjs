@@ -6,7 +6,7 @@ import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {fileURLToPath} from "node:url";
 import assert from "node:assert";
-import {stOf,pickOf,h2hOf,toRecord,buildAll,isDup,backtestEntries,backtestSummary,pinOf,devig,evalMove,updateHistory,absOf,mixP,riskFlags,evalRisk} from "./bsd.mjs";
+import {bookOf,favSnap,stOf,pickOf,h2hOf,toRecord,buildAll,isDup,backtestEntries,backtestSummary,pinOf,devig,evalMove,updateHistory,absOf,mixP,riskFlags,evalRisk} from "./bsd.mjs";
 import {missFacts,missWhy,evalMiss,fillMissFacts,evalHistory,dcCalib,favOf,recapOf} from "./bsd.mjs";
 import {kickModels,toRec as hlRec,hotOf,witaDate,HL_LEAGUES,pickLeague} from "./highlightly.mjs";
 import {lineupFeatures,lineupExp,drawExp,drawShift,luckOf,lastPlayed} from "./model.mjs";
@@ -106,6 +106,20 @@ console.log("event hantu ok: dibuang",g.ghost,"+ basi",g2.ghost);
  assert.equal(bs.ou.n,40);assert(bs.calib.reduce((t,b)=>t+b.n,0)===40);
  console.log("uji mundur ok:",bs.n,"laga, akurasi",bs.acc.toFixed(1)+"%")}
 
+// V74 (B): odds Sbo — baris in-play dan baris yang diperbarui pada/sesudah kick-off dibuang; harga buka boleh tidak ada
+{const K=new Map([[1,Date.parse("2026-12-12T20:00:00Z")],[2,Date.parse("2026-12-12T20:00:00Z")]]),R=(id,o,c,up,live)=>({event_id:id,outcome:o,decimal_odds:c,updated_at:up,is_live:!!live});
+ const S=bookOf([R(1,"HOME",1.9,"2026-12-12T18:00:00Z"),R(1,"DRAW",3.2,"2026-12-12T18:00:00Z"),R(1,"AWAY",3.5,"2026-12-12T18:00:00Z"),R(1,"HOME",9.6,"2026-12-12T21:50:00Z"),R(1,"HOME",8,"2026-12-12T19:00:00Z",true),
+   R(2,"HOME",1.5,"2026-12-12T20:00:00Z"),R(2,"DRAW",4,"2026-12-12T20:10:00Z"),R(2,"AWAY",6,"2026-12-12T20:30:00Z")],K);
+ assert.deepEqual(S.get(1),{o:null,c:[1.9,3.2,3.5]},"odds sesudah kick-off / in-play tidak dipakai");assert(!S.has(2),"semua baris sesudah kick-off -> laga dibuang");
+ const m={eid:9,p:{h:72,d:18,a:10,xg:[1.8,.7]},bl:{h:70,d:19,a:11},odds:{h:{o:1.45},d:{o:4.4},a:{o:7}},pin:{o:[1.5,4.2,6.5],c:[1.42,4.5,7.2]}};
+ assert.deepEqual(favSnap(m,{c:[1.38,4.3,6.8]},"T"),{t:"T",s:0,w:72,v:90,o:1.45,pc:1.42,sc:1.38});
+ assert.equal(favSnap({...m,p:{...m.p,xg:null}},null,"T"),null,"data tidak lengkap -> bukan Favorit");assert.equal(favSnap({...m,p:{h:40,d:30,a:30,xg:[1,1]}},null,"T"),null,"di bawah 80% -> bukan Favorit");
+ const H=updateHistory([],[{eid:9,league:"L",utc:"2026-12-12T20:00:00Z",status:"NS",home:{name:"A"},away:{name:"B"},...m}],Date.parse("2026-12-12T10:00:00Z"),{sbo:()=>({o:null,c:[1.38,4.3,6.8]})});
+ assert.deepEqual(H[0].sc,[1.38,4.3,6.8]);assert.deepEqual(H[0].so,[1.38,4.3,6.8]);assert.equal(H[0].fv.sc,1.38);
+ const H2=updateHistory(H,[{eid:9,league:"L",utc:"2026-12-12T20:00:00Z",status:"NS",home:{name:"A"},away:{name:"B"},...m,odds:{h:{o:1.3},d:{o:5},a:{o:9}}}],Date.parse("2026-12-12T15:00:00Z"),{sbo:()=>({o:null,c:[1.3,5,9]})});
+ assert.deepEqual(H2[0].so,[1.38,4.3,6.8],"so = pertama terlihat");assert.deepEqual(H2[0].sc,[1.3,5,9],"sc = terbaru pra-laga");assert.equal(H2[0].fv.o,1.45,"fv tidak ditimpa");
+ const H3=updateHistory(H2,[{eid:9,league:"L",utc:"2026-12-12T20:00:00Z",status:"LIVE",home:{name:"A"},away:{name:"B"},...m}],Date.parse("2026-12-12T21:00:00Z"),{sbo:()=>({o:null,c:[9,9,9]})});
+ assert.deepEqual(H3[0].sc,[1.3,5,9],"sesudah kick-off tidak berubah");console.log("V74 odds Sbo & Favorit ok")}
 // V13.4: harga buka/tutup Pinnacle
 {const R=(id,o,op,c,live)=>({event_id:id,outcome:o,bookmaker_slug:"pinnacle",opening_decimal_odds:op,decimal_odds:c,is_live:live||false});
  const P=pinOf([R(1,"HOME",2.0,1.8),R(1,"DRAW",3.4,3.6),R(1,"AWAY",3.8,4.4),
@@ -499,6 +513,8 @@ const srv=http.createServer((q,s)=>{
     const off=Number(u.searchParams.get("offset")||0),a=S.events.slice(0,6),bb=S.events.slice(6);
     return off===0?send(200,{count:S.events.length,next:base+"/api/v2/events/?date_from="+u.searchParams.get("date_from")+"&date_to="+u.searchParams.get("date_to")+"&limit=200&offset=200",results:a}):send(200,{count:S.events.length,next:null,results:bb});
   }
+  if(u.pathname==="/api/v2/odds/"&&u.searchParams.get("bookmaker_slug")==="sbo"){const e=S.events.find(x=>x.status==="notstarted");cfg.sboQs=u.search;   // V74 (B)
+    return send(200,{count:4,next:null,results:[["HOME",1.9],["DRAW",3.2],["AWAY",3.5]].map(([o,c])=>({event_id:e.id,outcome:o,bookmaker_slug:"sbo",decimal_odds:c,is_live:false})).concat([{event_id:e.id,outcome:"HOME",bookmaker_slug:"sbo",decimal_odds:9.9,is_live:true}])})}
   if(u.pathname==="/api/v2/odds/"){const e=S.events.find(x=>x.status==="notstarted");cfg.pinQs=u.search;
     return send(200,{count:3,next:null,results:[["HOME",2.1,1.95],["DRAW",3.3,3.4],["AWAY",3.6,4.0]].map(([o,op,c])=>({event_id:e.id,outcome:o,bookmaker_slug:"pinnacle",opening_decimal_odds:op,decimal_odds:c,is_live:false}))})}
   if(u.pathname==="/api/v2/predictions/")return send(200,{count:S.predictions.length,next:null,results:S.predictions});

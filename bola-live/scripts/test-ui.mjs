@@ -119,7 +119,8 @@ console.log("OK F. Evaluasi: baris ringkas, subset xG, peringatan sampel kecil")
 {const F=new Function(pre+";return {dp,pkD,cfTag,whyLine,pb}")();const x={status:"NS",level:"Kuat",edge:20,pick:"h",home:{name:"A"},away:{name:"B"},p:{h:50,d:25,a:25},sk:{h:30,d:28,a:42,u:1},cf:{k:"terbuka",hit:41.5,n:400},why:["Klasemen menipu: <A>"]};
  assert.equal(F.dp(x),x.sk);assert.equal(F.pkD(x).name,"B");assert(F.pb(x).includes("Gabungan")&&F.pb(x).includes("42%"));assert(F.cfTag(x).includes("Terbuka · 42% menang"));assert.equal(F.cfTag({...x,cf:{...x.cf,k:"jelas"}}).includes("Unggul jelas · 42% menang"),true,"bukan Favorit jelas lagi");
  assert(F.whyLine(x).includes("&lt;A&gt;"),"alasan di-escape");const y={...x,sk:{...x.sk,u:0}};assert.equal(F.dp(y),x.p);assert(!F.pb(y).includes("Gabungan"));
- assert(F.cfTag({...x,cf:null}).includes(">Terbuka<")&&!F.cfTag({...x,cf:null}).includes("Kuat 20"),"tanpa label: dari peluang, tanpa angka mentah")}
+ assert(F.cfTag({...x,cf:null}).includes(">Terbuka · 42% menang<")&&!F.cfTag({...x,cf:null}).includes("Kuat 20"),"tanpa label: dari peluang laga ini (V74 C5), tanpa angka mentah");
+ assert(F.cfTag(x).includes("Rata-rata kelompok")&&F.cfTag(x).includes("42%"),"V74 C5: angka kartu = peluang laga ini, rata-rata kelompok di keterangan")}
 // V22c: seri peluang tertinggi -> kartu menulis "Berimbang: seri paling mungkin", bukan "Condong ke <tim>"
 {const F=new Function(pre+";return {drawTop}")(),mk=(p,sk)=>({status:"NS",level:"Tipis",edge:9,pick:"h",home:{name:"Alpha"},away:{name:"Beta"},p,sk,league:"L",utc:"2026-11-22T12:00:00Z",eid:5,id:5});
  const a=mk({h:34.8,d:40.3,a:25}),b=mk({h:45,d:30,a:25}),c=mk({h:45,d:30,a:25},{h:30,d:41,a:29,u:1}),e=mk({h:40,d:40,a:20});
@@ -258,8 +259,8 @@ console.log("test-ui V25 ok");
  assert.equal(F.lgFull("Emperor Cup","Japan"),"Japan | Emperor Cup","belum terlihat di mana pun: nama BSD tetap");assert.equal(F.lgCountry("Unknown Cup","Czech Republic"),"Czechia");
  assert.equal(F.lgName({league:"Premier League",lc:"England"}),'<span title="Premier League">LIGA UTAMA INGGRIS</span>');
  assert.equal(F.lgName({league:"Liga 2 Indonesia",lc:"Indonesia"}),'<span title="Liga 2 Indonesia">Championship</span> <span class="lc">Indonesia</span>');
- const T=(lg,n)=>F.teamTag({league:lg},{name:n});assert.equal(T("Liga F","Real Madrid"),"","nama liga sudah memuat Femenina");assert(T("NWSL","Portland").includes("Putri"));assert(T("Serie C, Girone A","Juventus Next Gen U23").includes("Tim muda"));
- assert(T("Segunda División","Real Sociedad B").includes("Tim muda"));assert.equal(T("Eredivisie","Willem II Tilburg"),"","Willem II = tim utama");assert.equal(T("Eerste Divisie","Jong Ajax").includes("Tim muda"),true);assert.equal(T("La Liga","Barcelona"),"")}
+ const T=(lg,n)=>F.teamTag({league:lg},{name:n});assert.equal(T("Liga F","Real Madrid"),"","nama liga sudah memuat Femenina");assert(T("NWSL","Portland").includes("Putri"));assert.equal(T("Serie C, Girone A","Juventus Next Gen U23"),"","V74 C4: nama sudah menyebut tim muda -> tanpa tanda");
+ assert(T("Segunda División","Real Sociedad B").includes("Tim B"));assert.equal(T("Eredivisie","Willem II Tilburg"),"","Willem II = tim utama");assert.equal(T("Eerste Divisie","Jong Ajax"),"","V74 C4: Jong Ajax sudah jelas dari namanya");assert.equal(T("La Liga","Barcelona"),"")}
 {const F=new Function(pre+";return {favRaporHtml,set:function(b,e){BT=b;EV=e}}")();F.set({days:90,dc:{all:{n:1353,hit:89.1,avg:86.4}}},{dc:{all:{n:86,hit:81.4,avg:85.8}},dcF:{all:{n:60,hit:85,avg:86}}});
  const r=F.favRaporHtml({days:[{d:"2026-11-21",fv:{n:1,hit:1,m:[["L","A","B",1,0,0,90,0]]}}]});assert(r.includes("menang 1/1 🏆")&&r.includes("data lengkap"),"rapor memakai data lengkap")}
 {const F=new Function(pre+";return {lgLabel,lgFull}")();assert.equal(F.lgLabel("Thai League 1"),"Thai League 1");assert.equal(F.lgFull("Malaysia Super League","Malaysia"),"Malaysia | Super League");assert.equal(F.lgFull("Ligue 1 Algeria","Algeria"),"Ligue 1 Profesional Algeria")}
@@ -586,7 +587,7 @@ console.log("test-ui V37 ok");
  assert(/Imbang, padahal\s+San Luis lebih banyak peluang/.test(t)&&/Salah baca/.test(t)&&!/seimbang; hasil ini wajar/.test(t),t)}
 console.log("test-ui V38c ok");
 {const F=new Function(pre+`;return {teamTag}`)();const w=Object.keys(new Function(pre+";return WOMEN")());const lgP=w.find(l=>/Putri/.test(new Function(pre+";return lgLabel")()(l)));
- if(lgP)assert.equal(F.teamTag({league:lgP},{name:"X"}),"","liga sudah bertanda Putri -> tidak ada tanda dobel");assert(/Tim muda/.test(F.teamTag({league:"Eerste Divisie"},{name:"Jong Ajax"})));
+ if(lgP)assert.equal(F.teamTag({league:lgP},{name:"X"}),"","liga sudah bertanda Putri -> tidak ada tanda dobel");assert(/Tim B/.test(F.teamTag({league:"Eerste Divisie"},{name:"Jong Ajax"}))===false&&/Tim B/.test(F.teamTag({league:"Segunda División"},{name:"Real Sociedad B"})));
  assert(/order\.sort\(\);if\(S\.st==="FT"\)order\.reverse\(\)/.test(html),"Selesai terbaru dulu")}
 console.log("test-ui V38d ok");
 
@@ -599,7 +600,7 @@ console.log("test-ui V38e ok");
  const F=new Function(pre+`;return {cfTag,isOpen,openTxt,resTag,riskOf,setG:function(b,e){BT=b;EV=e}}`)();
  F.setG({calib:[{lo:0,hi:40,n:500,hit:37},{lo:40,hi:50,n:900,hit:46},{lo:50,hi:60,n:700,hit:55},{lo:60,hi:70,n:400,hit:69},{lo:70,hi:101,n:300,hit:81}]},{byLeague:{"J1 League":{n:10,acc:20}}});
  const b={status:"FT",pick:"h",home:{name:"Brentford"},away:{name:"Everton"},p:{h:41,d:27,a:32},score:[1,1]};
- assert(/Terbuka · 46% menang/.test(F.cfTag(b)),F.cfTag(b));assert(/Unggul jelas · 69% menang/.test(F.cfTag({...b,p:{h:64,d:22,a:14}})));assert(/Cukup · 55% menang/.test(F.cfTag({...b,p:{h:52,d:26,a:22}})));
+ assert(/Terbuka · 41% menang/.test(F.cfTag(b))&&/benar 46%/.test(F.cfTag(b)),F.cfTag(b));assert(/Unggul jelas · 64% menang/.test(F.cfTag({...b,p:{h:64,d:22,a:14}})));assert(/Cukup · 52% menang/.test(F.cfTag({...b,p:{h:52,d:26,a:22}})));   // V74 C5: angka = peluang laga ini, kalibrasi di keterangan
  assert(F.isOpen(b)&&!F.isOpen({...b,p:{h:52,d:26,a:22}}));assert(/<b>Brentford<\/b> tidak kalah 68%/.test(F.openTxt(b)));
  assert(/✓ Tepat/.test(F.resTag(b)),"terbuka + imbang = tidak kalah tepat");assert(/Tepat · seri/.test(F.resTag(b)),"V44b: seri ditandai jelas");assert(/Tepat · menang/.test(F.resTag({...b,score:[2,0]}))||/Tepat · menang/.test(F.resTag({...b,score:[0,2]})),"V44b: menang ditandai");assert(/✕ Meleset/.test(F.resTag({...b,score:[0,1]})));assert(/✓ Tepat/.test(F.resTag({...b,score:[2,0]})));
  assert(/~ Imbang/.test(F.resTag({...b,p:{h:55,d:25,a:20},score:[1,1]})),"bukan terbuka: imbang tetap ~");
@@ -730,3 +731,18 @@ console.log("test-ui V39 ok");
  const t3=F.mblHtml({...M,stk:{fx:{...M.stk.fx,pass:true}}}).replace(/<[^>]*>/g," ");assert(/lolos validasi, tetapi test akhir tidak lebih baik dari BSD/.test(t3)&&!/masih perlu uji maju/.test(t3),"tidak mengklaim berhasil bila test akhir tidak lebih baik");
  assert(!/undefined|NaN/.test(F.mblHtml({...M,stk:{fx:{on:false,n:10,why:"data kurang"}}})),"data kurang: tidak tampil rusak");
  console.log("test-ui V57 uji coba faktor ok")}
+{// V74: C1 perbandingan (5 laga + H2H), C2 catatan absen, C6 gabungan pilihan
+ const F=new Function(pre+`;return {cmpHtml,favMini,h2Last,h2Rec,verOf,abEmpty,gbDraw,gbToggle,set:function(m,lg){MBL=m;AN.lg=lg},GB:function(){return GB}}`)();
+ const ts=Date.parse("2026-12-01T12:00:00Z")/1000,g=[[ts,20,"Everton",0,1,1,1.5,13],[ts+86400*4,7,"Sunderland",1,2,1,1.9,16],[ts+86400*8,123,"Club Brugge KV",0,3,0,1.8,2]];
+ F.set({pred:{5:{ck:{fa:[{g:g},null]}}}},{1:{name:"Premier League",standings:[{team_id:20,position:13},{team_id:7,position:16},{team_id:1,position:5},{team_id:19,position:15}]}});
+ const x={eid:5,hid:1,aid:19,lid:1,status:"NS",utc:"2099-01-01T00:00:00Z",home:{name:"Liverpool FC"},away:{name:"Leeds United"},h2h:{n:2,last:[{t:"2026-08-02",l:"Liverpool FC vs Leeds United",s:[2,4]},{t:"2025-12-01",l:"Leeds United vs Liverpool FC",s:[0,3]}]}};
+ const h=F.cmpHtml(x,null,["Liverpool","Leeds"],[1,19]),t=h.replace(/<[^>]*>/g," ");
+ assert(/Club Brugge KV\s+\(kekuatan #2\*\)/.test(t)&&/Everton\s+\(posisi 13\)/.test(t)&&/3-0/.test(t)&&/Liverpool\s+\(posisi 5\)/.test(t),t);
+ assert(t.indexOf("Club Brugge")<t.indexOf("Everton"),"terbaru di atas");assert(/2 menang, 1 seri, 0 kalah/.test(t));
+ assert(/H2H 2 pertemuan terakhir/.test(t)&&/Liverpool menang 1, seri 0, Leeds menang 1/.test(t),t);assert(/Belum ada 5 laga terakhir/.test(t),"tim tanpa data diberi keterangan");
+ const fm=F.favMini(x,0).replace(/<[^>]*>/g," ");assert(/5 laga terakhir\s+\(terbaru di kiri\)\s*:\s+M M S/.test(fm)&&/H2H 2: 1 menang, 0 seri, 1 kalah/.test(fm),fm);
+ assert(F.abEmpty({ab:{h:[],a:["X"]}},0)&&!F.abEmpty({ab:{h:[],a:["X"]}},1)&&F.abEmpty({},0));
+ // C6: gabungan dihitung di browser
+ globalThis.__gb=[];const mkB=(id,w)=>({dataset:{gb:String(id),gw:String(w),gn:"T"+id,gt:"2099-01-01T00:00:00Z"}});
+ if(typeof document!=="undefined"&&document.body){F.gbToggle(mkB(1,80));F.gbToggle(mkB(2,70));const el=document.getElementById("gbx");assert(el&&/56%/.test(el.textContent)&&/tidak saling memengaruhi/.test(el.textContent),el&&el.textContent);F.gbToggle(mkB(1,80));F.gbToggle(mkB(2,70));assert(!document.getElementById("gbx"))}
+ console.log("test-ui V74 perbandingan & gabungan ok")}

@@ -210,6 +210,9 @@ export function updateHistory(hist,matches,now,o={}){
       H.set(m.eid,{id:m.eid,lg:m.league,u:m.utc,h:m.home.name,a:m.away.name,p:P,t0:e?(e.t0??null):nowI,p0:e?(e.p0??null):P,ts:nowI,tc:e&&e.p&&e.p.join()===P.join()?(e.tc??null):nowI,pu:m.p.pu??null,mv:m.p.mv??null,ou:m.p.ou??null,bt:m.p.bt??null,
         o:m.odds?[m.odds.h&&m.odds.h.o,m.odds.d&&m.odds.d.o,m.odds.a&&m.odds.a.o]:(e&&e.o)||null,v:v,r:e&&e.r||null,
         po:(e&&e.po)||(m.pin&&m.pin.o)||null,pc:(m.pin&&m.pin.c)||(e&&e.pc)||null,ab:m.ab?[m.ab.nh,m.ab.na]:(e&&e.ab)||null,bl:m.bl?[m.bl.h,m.bl.d,m.bl.a]:(e&&e.bl)||null,sk:m.sk?[m.sk.h,m.sk.d,m.sk.a]:(e&&e.sk)||null,fx:m.fx||(e&&e.fx)||null,lu:m.bl&&m.bl.lu?m.bl.lu:(e&&e.lu)||null,l5:m.l5&&(m.l5[0]!=null||m.l5[1]!=null)?m.l5:m.bl&&m.bl.l5?m.bl.l5:(e&&e.l5)||null,fm:m.fm||(e&&e.fm)||null,xq:m.p.xg!=null?1:0,xg:m.p.xg||(e&&e.xg)||null});   // V25c: xq = BSD punya xG (syarat data lengkap tab Favorit)
+      {const R=H.get(m.eid),sb=o.sbo?o.sbo(m.eid):null;   // V74 (B): odds Sbo 1X2 pra-laga (internal, tidak tayang): so = pertama terlihat, sc = terakhir sebelum kick-off
+        R.so=(e&&e.so)||(sb&&(sb.o||sb.c))||null;R.sc=(sb&&sb.c)||(e&&e.sc)||null;
+        R.fv=(e&&e.fv)||favSnap(m,sb,nowI)||null}   // V74 (B): odds saat laga PERTAMA KALI masuk tab Favorit (dicatat sekali, tidak ditimpa)
       lineupSnap(H.get(m.eid),e,m,o.lu?o.lu(m.eid):null,nowI);
     }
     // V22c: skor akhir BSD = skor 90 menit (gol perpanjangan waktu terpisah di m.et). Saat laga baru selesai BSD kadang sempat
@@ -223,6 +226,24 @@ export function updateHistory(hist,matches,now,o={}){
   return [...H.values()].sort((a,b)=>a.u.localeCompare(b.u)).slice(-6000);
 }
 function bestVal(m){if(!m.odds||!m.p)return null;let b=null;[[0,m.p.h,m.odds.h],[1,m.p.d,m.odds.d],[2,m.p.a,m.odds.a]].forEach(([k,p,o])=>{if(p==null||!o||!o.o||p<20||o.o>5)return;const v=p/100*o.o-1;if(v<.02)return;if(!b||v>b[1])b=[k,Math.round(v*1000)/1000,o.o]});return b}
+// V74 (B): syarat tab Favorit versi server (sama dengan favOf di halaman: data lengkap + peluang tidak kalah >= 80%).
+// Dipanggil hanya di blok pra-laga updateHistory (status NS, jam kick-off di masa depan) -> tidak mungkin memakai odds setelah kick-off.
+export const FAV_MIN=80;
+export function favSnap(m,sb,nowI){const q=m&&m.p;if(!q||m.np||q.h==null||q.d==null||q.a==null||q.xg==null||!m.bl||!(m.odds||m.pin))return null;
+  const vh=q.h+q.d,va=q.a+q.d,home=vh>=va,v=home?vh:va;if(v<FAV_MIN)return null;const i=home?0:2,k=home?"h":"a";
+  const bo=m.odds&&m.odds[k]&&m.odds[k].o||null,pc=m.pin&&m.pin.c&&m.pin.c[i]||null,sc=sb&&sb.c&&sb.c[i]||null;
+  return{t:nowI,s:i,w:home?q.h:q.a,v:Math.round(v*10)/10,o:bo,pc,sc}}
+// V74 (B): harga 1X2 satu bandar dari /odds/ (dipakai untuk Sbo). Baris in-play (is_live) DAN baris yang diperbarui pada/sesudah kick-off dibuang.
+// kick: Map(event_id -> ms kick-off). Hasil: Map(event_id -> {o:[h,d,a]|null (harga buka bila ada), c:[h,d,a]}).
+export function bookOf(rows,kick){
+  const M=new Map(),K={HOME:0,DRAW:1,AWAY:2},n3=()=>[null,null,null];
+  for(const r of rows||[]){const id=r.event_id??(r.event&&typeof r.event==="object"?r.event.id:r.event);const k=K[String(r.outcome||"").toUpperCase()];
+    if(id==null||k==null||r.is_live===true)continue;
+    const T=kick&&kick.get(id),up=Date.parse(r.updated_at||r.last_updated||"");if(T&&!Number.isNaN(up)&&up>=T)continue;
+    const o=num(r.opening_decimal_odds),c=num(r.decimal_odds);const x=M.get(id)||{o:n3(),c:n3()};if(o>1)x.o[k]=o;if(c>1)x.c[k]=c;M.set(id,x)}
+  for(const [id,x] of M){if(!x.c.every(v=>v>1)){M.delete(id);continue}if(!x.o.every(v=>v>1))x.o=null}
+  return M;
+}
 // V13.4: harga 1X2 Pinnacle (bandar paling tajam) dari /odds/: harga buka (opening_decimal_odds, dicatat BSD sejak pertama terlihat)
 // dan harga pra-laga terakhir. Baris in-play (is_live) diabaikan. Hasil: Map(event_id -> {o:[h,d,a], c:[h,d,a]}).
 export function pinOf(rows){
@@ -454,7 +475,7 @@ async function main(){
   if(!KEY){console.log("BSD_API_KEY kosong: langkah BSD dilewati.");return}
   const BASE=(process.env.BSD_API||"https://sports.bzzoiro.com/api/v2").replace(/\/+$/,"");
   const GAP=Number(process.env.GAP_MS??500),RETRY=Number(process.env.RETRY_MS??20000);
-  const DEEP=process.env.BSD_DEEP!=="0",LIGHT=process.env.BSD_MODE==="light";
+  const DEEP=process.env.BSD_DEEP!=="0",LIGHT=process.env.BSD_MODE==="light";let SBO={};   // V74 (B)
   const NEUTRAL=process.env.BL_NEUTRAL==="1";   // V19: tampilan netral (tanpa tabel perbandingan bookmaker), diatur lewat variabel repo
   const MAXD=Number(process.env.BSD_MAX_DETAIL??400),CONC=Number(process.env.BSD_CONCURRENCY??6);
   const WITA=8*3600e3,DAY=864e5,now=Date.parse(process.env.BSD_NOW||"")||Date.now(),wday=t=>new Date(t+WITA).toISOString().slice(0,10);
@@ -530,6 +551,13 @@ async function main(){
         const prevPin=await readState("pin.json");if(prevPin&&prevPin.ev)for(const id in prevPin.ev)if(!pin[id]&&want.has(+id))pin[id]=prevPin.ev[id];   // laga yang tidak terbaca kali ini: pakai catatan lama
       }else{const prevPin=await readState("pin.json");if(prevPin&&prevPin.ev){pin={};for(const id in prevPin.ev)if(want.has(+id))pin[id]=prevPin.ev[id]}}
       if(pin){writeState("pin.json",{updated:new Date(now).toISOString(),ev:pin},{dir});for(const m of every)if(pin[m.eid])m.pin=pin[m.eid]}}
+    // V74 (B): odds Sbo 1X2 pra-laga — data internal saja (sbo.json di STATE_DIR, tidak ditempel ke laga yang tayang, tidak tampil di web)
+    {const want=new Map(every.filter(m=>m.status==="NS"&&Date.parse(m.utc)>now).map(m=>[m.eid,Date.parse(m.utc)]));let sb={};
+      const prev=stateDir()?await readState("sbo.json"):null;if(prev&&prev.ev)for(const id in prev.ev)if(want.has(+id))sb[id]=prev.ev[id];
+      if(!LIGHT&&process.env.BSD_SBO!=="0"){
+        const rows=await safe("odds sbo",()=>pages(`/odds/?market=1x2&bookmaker_slug=sbo&updated_after=${new Date(now-3*36e5).toISOString().slice(0,19)}Z&limit=200`,Number(process.env.BSD_SBO_PAGES||40),{soft:true}));
+        const S=bookOf(rows,want);for(const [id,x] of S)if(want.has(id))sb[id]={o:(sb[id]&&sb[id].o)||x.o,c:x.c};deep.sbo=S.size}
+      SBO=sb;if(stateDir())writeState("sbo.json",{updated:new Date(now).toISOString(),ev:sb})}
 
     lap("liga");
     // 2) liga: klasemen + papan skor pemain (heavy); light = bawa dari situs tayang
@@ -864,7 +892,7 @@ async function main(){
     for(const s of["home","away"]){const L=side(s);for(const p of[...(L&&L.players||[]),...(L&&L.substitutes||[])])if(p&&p.id!=null)nm[p.id]=p.short_name||p.name||null}
     LUX.set(m.eid,{st:lu.lineup_status,ids:[ids("home"),ids("away")],nm})}
   const VD=new Map();for(const e of events||[]){if(stOf(e.status))continue;const v=voidOf(e.status);if(v)VD.set(e.id,v)}   // V56
-  if(!fatal&&events.length){hist=updateHistory(hist,every,now,{lu:id=>LUX.get(id),vd:VD});deep.void=VD.size;
+  if(!fatal&&events.length){hist=updateHistory(hist,every,now,{lu:id=>LUX.get(id),vd:VD,sbo:id=>SBO[id]||null});deep.void=VD.size;
     // V37 (Analisa Tahap 3): tebakan yang dicatat sebelum kickoff ikut ditempel ke laga selesai, untuk bedah sesudah laga
     {const HM=new Map(hist.map(e=>[e.id,e]));for(const m of matches){if(m.status!=="FT"||!m.eid)continue;const e=HM.get(m.eid);if(e&&e.p)m.pm={p:e.p,bl:e.bl||null}}}
     // V52: potret sebelum/sesudah line-up resmi ikut tayang di laga (tanpa daftar line-up perkiraan)
