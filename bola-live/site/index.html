@@ -405,6 +405,9 @@ table.kl td.t{text-align:left;white-space:nowrap}table.kl img{width:18px;height:
  --hdr:color-mix(in srgb,var(--bg) 94%,transparent);--glow:color-mix(in srgb,var(--sekunder) 8%,var(--pn))}
 body{font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
 .themebtn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--ln);background:var(--pn);color:var(--mut2);font:600 13px var(--bd)}
+/* V75a: tombol tanpa gaya (mis. "Berikutnya ›" di Evaluasi) tidak lagi abu-abu bawaan browser; di HP label tema disembunyikan (ikon saja) supaya header tidak turun baris */
+button:not([class]):not([style]){font:inherit;color:var(--teks);background:var(--pn3);border:1px solid var(--ln2);border-radius:8px;padding:4px 10px;min-height:32px;cursor:pointer}
+@media (max-width:520px){#themelbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.themebtn{min-width:44px;min-height:44px;justify-content:center;padding:0 10px}}
 /* ── V13 "Floodlight" ── */
 body{background:radial-gradient(1200px 500px at 70% -200px,var(--glow) 0%,transparent 70%),var(--bg);background-attachment:fixed}
 .hdr{background:var(--hdr);backdrop-filter:blur(10px);border-bottom:1px solid var(--ln);position:sticky;top:0;z-index:50}
@@ -570,7 +573,7 @@ table.kl td b{font-family:var(--mono)}
 <div class="hdr">
   <div class="logo">
     <div class="logo-icon">⚽</div>
-    Bola Live <span style="color:var(--mut);font-weight:400;margin-left:2px">V75</span>
+    Bola Live <span style="color:var(--mut);font-weight:400;margin-left:2px">V75a</span>
     <button id="hd-dot" class="hdot" data-hd="1" title="Kesehatan data" aria-label="Kesehatan data" hidden></button>
   </div>
   <div class="nvb">
