@@ -6,7 +6,7 @@ import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {fileURLToPath} from "node:url";
 import assert from "node:assert";
-import {bookOf,favSnap,stOf,pickOf,h2hOf,toRecord,buildAll,isDup,backtestEntries,backtestSummary,pinOf,devig,evalMove,updateHistory,absOf,mixP,riskFlags,evalRisk} from "./bsd.mjs";
+import {h2Rec3,evalH2J,bookOf,favSnap,stOf,pickOf,h2hOf,toRecord,buildAll,isDup,backtestEntries,backtestSummary,pinOf,devig,evalMove,updateHistory,absOf,mixP,riskFlags,evalRisk} from "./bsd.mjs";
 import {missFacts,missWhy,evalMiss,fillMissFacts,evalHistory,dcCalib,favOf,recapOf} from "./bsd.mjs";
 import {kickModels,toRec as hlRec,hotOf,witaDate,HL_LEAGUES,pickLeague} from "./highlightly.mjs";
 import {lineupFeatures,lineupExp,drawExp,drawShift,luckOf,lastPlayed} from "./model.mjs";
@@ -106,6 +106,13 @@ console.log("event hantu ok: dibuang",g.ghost,"+ basi",g2.ghost);
  assert.equal(bs.ou.n,40);assert(bs.calib.reduce((t,b)=>t+b.n,0)===40);
  console.log("uji mundur ok:",bs.n,"laga, akurasi",bs.acc.toFixed(1)+"%")}
 
+// V76: rekor H2H dicatat di arsip (sisi tuan rumah), dan laga LAYAK dibagi menurut "H2H kurang bagus" — filter tidak berubah
+{const m={home:{name:"Inter"},away:{name:"Lecce"},h2h:{last:[{t:"2026-01-01",l:"Inter vs Lecce",s:[0,1]},{t:"2025-06-01",l:"Lecce vs Inter",s:[1,1]},{t:"2025-01-01",l:"Lecce vs Inter",s:[0,2]}]}};
+ assert.deepEqual(h2Rec3(m),[1,1,1]);assert.equal(h2Rec3({home:{name:"A"},h2h:{last:[]}}),null);
+ const E=(id,h2,r,l5)=>({id,u:"2026-12-13T12:00:00Z",lg:"Serie A",p:[76,16,8],bl:[70,20,10],o:[1.35,5,9],pc:[1.35,5,9],po:[1.4,4.8,8],r,h2,l5});
+ const R=evalH2J([E(1,[0,2,1],[1,1],[0,1]),E(2,[3,1,1],[2,0],[0,1]),E(3,[4,0,0],[0,1],[3,0]),E(4,[1,0,0],[1,0],[0,0]),{...E(5,[0,0,3],[0,2]),u:"2026-12-10T12:00:00Z"}],Date.parse("2026-12-20T00:00:00Z"));
+ assert.deepEqual(R.kurang,{n:1,win:0,draw:1});assert.deepEqual(R.baik,{n:1,win:1,draw:0});assert.deepEqual(R.tanpa,{n:1,win:1,draw:0});assert.equal(R.from,"2026-12-12");
+ console.log("V76 H2H arsip ok")}
 // V74b: kategori label menurut peluang menang tim unggulan; hasil dari sisi tim unggulan
 {const E=(p,r)=>({id:Math.random(),u:"2026-12-01T00:00:00Z",lg:"L",p,r});const c=evalHistory([E([70,20,10],[2,0]),E([20,15,65],[1,1]),E([10,25,65],[2,1]),E([50,30,20],[0,1]),E([30,40,30],[1,0])]).cat3;
  assert.deepEqual(c,{jelas:{n:3,w:1,d:1,l:1},cukup:{n:1,w:0,d:0,l:1},terbuka:{n:1,w:1,d:0,l:0}});console.log("V74b kategori label ok")}

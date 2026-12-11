@@ -212,7 +212,8 @@ export function updateHistory(hist,matches,now,o={}){
         po:(e&&e.po)||(m.pin&&m.pin.o)||null,pc:(m.pin&&m.pin.c)||(e&&e.pc)||null,ab:m.ab?[m.ab.nh,m.ab.na]:(e&&e.ab)||null,bl:m.bl?[m.bl.h,m.bl.d,m.bl.a]:(e&&e.bl)||null,sk:m.sk?[m.sk.h,m.sk.d,m.sk.a]:(e&&e.sk)||null,fx:m.fx||(e&&e.fx)||null,lu:m.bl&&m.bl.lu?m.bl.lu:(e&&e.lu)||null,l5:m.l5&&(m.l5[0]!=null||m.l5[1]!=null)?m.l5:m.bl&&m.bl.l5?m.bl.l5:(e&&e.l5)||null,fm:m.fm||(e&&e.fm)||null,xq:m.p.xg!=null?1:0,xg:m.p.xg||(e&&e.xg)||null});   // V25c: xq = BSD punya xG (syarat data lengkap tab Favorit)
       {const R=H.get(m.eid),sb=o.sbo?o.sbo(m.eid):null;   // V74 (B): odds Sbo 1X2 pra-laga (internal, tidak tayang): so = pertama terlihat, sc = terakhir sebelum kick-off
         R.so=(e&&e.so)||(sb&&(sb.o||sb.c))||null;R.sc=(sb&&sb.c)||(e&&e.sc)||null;
-        R.fv=(e&&e.fv)||favSnap(m,sb,nowI)||null}   // V74 (B): odds saat laga PERTAMA KALI masuk tab Favorit (dicatat sekali, tidak ditimpa)
+        R.fv=(e&&e.fv)||favSnap(m,sb,nowI)||null;
+        R.h2=h2Rec3(m)||(e&&e.h2)||null}   // V76: rekor H2H (maks. 5 pertemuan terakhir) dari sisi tuan rumah [menang,seri,kalah], dikunci sebelum kick-off   // V74 (B): odds saat laga PERTAMA KALI masuk tab Favorit (dicatat sekali, tidak ditimpa)
       lineupSnap(H.get(m.eid),e,m,o.lu?o.lu(m.eid):null,nowI);
     }
     // V22c: skor akhir BSD = skor 90 menit (gol perpanjangan waktu terpisah di m.et). Saat laga baru selesai BSD kadang sempat
@@ -226,6 +227,18 @@ export function updateHistory(hist,matches,now,o={}){
   return [...H.values()].sort((a,b)=>a.u.localeCompare(b.u)).slice(-6000);
 }
 function bestVal(m){if(!m.odds||!m.p)return null;let b=null;[[0,m.p.h,m.odds.h],[1,m.p.d,m.odds.d],[2,m.p.a,m.odds.a]].forEach(([k,p,o])=>{if(p==null||!o||!o.o||p<20||o.o>5)return;const v=p/100*o.o-1;if(v<.02)return;if(!b||v>b[1])b=[k,Math.round(v*1000)/1000,o.o]});return b}
+// V76: rekor H2H dari sisi tuan rumah laga ini, dari m.h2h.last (nama "Tuan vs Tamu", skor [tuan,tamu] pertemuan itu)
+export function h2Rec3(m){const L=m&&m.h2h&&m.h2h.last;if(!L||!L.length)return null;const hn=String(m.home&&m.home.name||"");let w=0,d=0,l=0;
+  for(const q of L.slice(0,5)){const nm=String(q.l||"").split(" vs ");const isH=nm[0]===hn,g1=isH?q.s[0]:q.s[1],g2=isH?q.s[1]:q.s[0];if(g1==null||g2==null)continue;if(g1>g2)w++;else if(g1===g2)d++;else l++}
+  return w+d+l?[w,d,l]:null}
+// V76: laga LAYAK (lolos verOf L5 + tidak kalah >=3 dari 5) dibagi menurut H2H: "kurang bagus" = tidak menang di >=3 pertemuan (minimal 3 data).
+// Filter TIDAK diubah; ini hanya pencatatan untuk dievaluasi nanti. Data H2H di arsip mulai H2J_FROM.
+export const H2J_FROM="2026-12-12";
+export function evalH2J(hist,now){const R=(hist||[]).filter(e=>e.r&&e.p&&e.u&&Date.parse(e.u)<=now&&e.h2&&e.u.slice(0,10)>=H2J_FROM),G={kurang:{n:0,win:0,draw:0},baik:{n:0,win:0,draw:0},tanpa:{n:0,win:0,draw:0}};
+  for(const e of R){const v=verOf(e);if(!v.ok)continue;const s=v.s,i=s===0?0:1;if(e.l5&&e.l5[i]!=null&&e.l5[i]>=3)continue;
+    const h=e.h2,n=h[0]+h[1]+h[2],w=s===0?h[0]:h[2],k=n<3?"tanpa":(n-w>=3?"kurang":"baik"),g=G[k];
+    g.n++;if(s===0?e.r[0]>e.r[1]:e.r[1]>e.r[0])g.win++;if(e.r[0]===e.r[1])g.draw++}
+  return{from:H2J_FROM,...G}}
 // V74 (B): syarat tab Favorit versi server (sama dengan favOf di halaman: data lengkap + peluang tidak kalah >= 80%).
 // Dipanggil hanya di blok pra-laga updateHistory (status NS, jam kick-off di masa depan) -> tidak mungkin memakai odds setelah kick-off.
 export const FAV_MIN=80;
@@ -412,7 +425,7 @@ export function evalT3(hist,now){const R=(hist||[]).filter(e=>e.r&&e.p&&e.u&&Dat
     const won=s===0?e.r[0]>e.r[1]:e.r[1]>e.r[0],draw=e.r[0]===e.r[1],w=e.p[s],d=e.p[1];
     for(const grp of w>=70?["A","B"]:["A"])for(const [nm,fl] of T3L){add(grp+":"+nm+":"+(fl(F,O,e,s)?"ya":"tidak"),won,draw,w,d)}}
   const out={};for(const k in G){const g=G[k],r=x=>Math.round(x*10)/10;out[k]={n:g.n,win:r(g.win/g.n*100),draw:r(g.draw/g.n*100),pw:r(g.pw/g.n),pd:r(g.pd/g.n)}}return out}
-export function evalDoc(hist,now){return{updated:new Date(now).toISOString(),...evalHistory(hist),move:evalMove(hist),risk:evalRisk(hist),bl:evalBL(hist),fxf:evalFx(hist),rk:recapOf(hist,now),miss:evalMiss(hist,now),ver:evalVer(hist,now),l5:evalL5(hist,now),t3:evalT3(hist,now)}}
+export function evalDoc(hist,now){return{updated:new Date(now).toISOString(),...evalHistory(hist),move:evalMove(hist),risk:evalRisk(hist),bl:evalBL(hist),fxf:evalFx(hist),rk:recapOf(hist,now),h2j:evalH2J(hist,now),miss:evalMiss(hist,now),ver:evalVer(hist,now),l5:evalL5(hist,now),t3:evalT3(hist,now)}}
 export function evalFx(hist){const R=(hist||[]).filter(e=>e&&e.r&&e.p&&e.fx&&e.fx.length===3);if(!R.length)return{n:0};
   const L=(p,o)=>-Math.log(Math.max(p[o]/100,1e-6)),am=p=>p.indexOf(Math.max(...p));let lb=0,lf=0,ab=0,af=0;const d=[];
   for(const e of R){const o=e.r[0]>e.r[1]?0:e.r[0]===e.r[1]?1:2,x=L(e.p,o),y=L(e.fx,o);lb+=x;lf+=y;d.push(y-x);if(am(e.p)===o)ab++;if(am(e.fx)===o)af++}
