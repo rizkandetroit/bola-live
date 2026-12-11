@@ -482,7 +482,7 @@ select,input[type=search]{background:var(--pn)!important;color:var(--ink)!import
 
 /* ── V13 tata letak pro: daftar ringkas + panel Match Center tetap ── */
 .jpanel{flex:1 1 400px;max-width:520px;position:sticky;top:76px;max-height:calc(100vh - 96px);overflow:auto;background:var(--pn);border:1px solid var(--ln2);border-radius:18px;padding:16px}
-@media(max-width:1199px){.jpanel{display:none}}
+@media(max-width:1359px){.jpanel{display:none}}   /* V77a: panel samping hanya kalau muat di samping daftar (>=1360px); di bawahnya Match Center = laci kanan 560px */
 @media(min-width:1200px){.w{max-width:1880px!important;width:100%;box-sizing:border-box;margin:0 auto!important}}
 .plg{display:flex;align-items:center;gap:8px;font:600 12px var(--bd);letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin:16px 2px 8px}
 .plg span{margin-left:auto;font-family:var(--mono)}
@@ -589,7 +589,7 @@ table.kl td b{font-family:var(--mono)}
 <div class="hdr">
   <div class="logo">
     <div class="logo-icon">⚽</div>
-    Bola Live <span style="color:var(--mut);font-weight:400;margin-left:2px">V77</span>
+    Bola Live <span style="color:var(--mut);font-weight:400;margin-left:2px">V77a</span>
     <button id="hd-dot" class="hdot" data-hd="1" title="Kesehatan data" aria-label="Kesehatan data" hidden></button>
   </div>
   <div class="nvb">
@@ -1851,7 +1851,9 @@ function showKl(id){
 
 /* ---------- MATCH CENTER ---------- */
 function findM(id){return D&&D.matches.find(function(x){return String(x.eid)===String(id)})}
-function wide(){return window.innerWidth>=1200&&VIEW==="j"&&$("#mcp")}
+function wide(){return window.innerWidth>=WIDE_MIN&&VIEW==="j"&&$("#mcp")}
+var WIDE_MIN=1360;   /* V77a: di 1200–1359px panel tidak muat dan dulu turun ke bawah daftar laga (tak terlihat) */
+try{window.addEventListener("resize",function(){if(MC.id&&MC.panel&&!wide()){MC.id=null;MC.panel=false}})}catch(e){}   /* layar mengecil saat panel terbuka: lepas panel agar ketukan berikutnya membuka laci */
 function openMC(id,refresh){
   if(refresh&&!wide()&&$("#mc").hidden)return;   // V13.2: penyegaran otomatis tidak boleh memunculkan Match Center di tab lain
   MC.id=id;if(!refresh){var x0=findM(id);MC.tab=x0&&((x0.status==="NS"&&x0.p&&!x0.np)||x0.status==="LIVE"||x0.status==="FT")?"an":"sum";MC.d=null}   /* V35: laga belum main dibuka di tab Analisa */

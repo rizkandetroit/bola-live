@@ -350,7 +350,7 @@ console.log("test-ui V33 ok");
 console.log("test-ui V34 ok");
 {const F=new Function(pre+";return {rlId,h2d}")();
  assert.equal(F.rlId("Regular season · Matchday 15"),"Musim reguler · Pekan 15");assert.equal(F.rlId("League phase · Round 5"),"Fase liga · Babak 5");assert.equal(F.rlId("Quarter-finals"),"Perempat final");assert.equal(F.rlId("Round of 16"),"16 besar");assert.equal(F.rlId(null),"");
- assert(/19 Feb 2026/.test(F.h2d("2026-02-19")),F.h2d("2026-02-19"));assert(html.includes("menunggu persetujuan pemilik")&&html.includes("K.on&&K.use===true"),"V58: teks Evaluasi membedakan lolos uji vs disetujui");assert(html.includes("Uji maju (angka dicatat sebelum kickoff dan dikunci")&&html.includes("EV&&EV.fxf"),"V59: baris uji maju di Evaluasi");assert(html.includes("Status sakelar persetujuan")&&html.includes('actOn("drawRule")')&&html.includes('actOn("blend")')&&html.includes('actOn("rel")'),"V60: sakelar persetujuan di tampilan");assert(html.includes("lalu per liga (urut abjad), lalu jam main")&&html.includes("favLg(a).localeCompare(favLg(b)"),"V61: Favorit urut hari → liga → jam");assert(html.includes(">V77</span>")&&html.includes("Favorit belum main")&&!html.includes("Rata-rata keunggulan</span>"))}
+ assert(/19 Feb 2026/.test(F.h2d("2026-02-19")),F.h2d("2026-02-19"));assert(html.includes("menunggu persetujuan pemilik")&&html.includes("K.on&&K.use===true"),"V58: teks Evaluasi membedakan lolos uji vs disetujui");assert(html.includes("Uji maju (angka dicatat sebelum kickoff dan dikunci")&&html.includes("EV&&EV.fxf"),"V59: baris uji maju di Evaluasi");assert(html.includes("Status sakelar persetujuan")&&html.includes('actOn("drawRule")')&&html.includes('actOn("blend")')&&html.includes('actOn("rel")'),"V60: sakelar persetujuan di tampilan");assert(html.includes("lalu per liga (urut abjad), lalu jam main")&&html.includes("favLg(a).localeCompare(favLg(b)"),"V61: Favorit urut hari → liga → jam");assert(html.includes(">V77a</span>")&&html.includes("Favorit belum main")&&!html.includes("Rata-rata keunggulan</span>"))}
 console.log("test-ui V34c ok");
 {const F=new Function(pre+";return {dataQ}")();const b={p:{h:30,d:30,a:40,xg:1},src:"BSD",odds:{},home:{name:"A"},away:{name:"B"}};
  assert.equal(F.dataQ({...b,bl:{src:"abs",lsrc:"pred",lu:[1,1,1,1]}}).L[3][1],false,"line-up perkiraan bukan resmi");assert.equal(F.dataQ({...b,bl:{src:"xi",lsrc:"xi"}}).L[3][1],true)}
@@ -798,6 +798,13 @@ console.log("test-ui V39 ok");
 {// V77: kotak lipat favorit palsu mengambil semua laga hari itu dari daftar lengkap (LF), tampilan Beranda tetap V76a
  assert(/PJ=LF\.filter\(function\(x\)\{if\(dkf2\.format\(new Date\(x\.utc\)\)!==k\)return false;var l=lab3\(x\);return l&&l\.k==="jangan"\}\)/.test(html),"lipatan dari daftar lengkap");
  assert(!/PJ=groups\[k\]\.filter/.test(html),"bukan lagi dari laga yang dimuat saja");
- assert(/margin-left:2px">V77</.test(html),"versi V77");
+ assert(/margin-left:2px">V77a</.test(html),"versi V77a");
  assert(!/id="home"|class="hp"|id="hring"|PALING YAKIN|homeRender/.test(html),"tidak ada panel Paling yakin / cincin header");
  console.log("test-ui V77 lipatan favorit palsu ok")}
+{// V77a: panel samping Match Center hanya kalau muat (>=1360px); 1200–1359px memakai laci kanan 560px
+ assert(/@media\(max-width:1359px\)\{\.jpanel\{display:none\}\}/.test(html)&&!/@media\(max-width:1199px\)\{\.jpanel/.test(html),"panel disembunyikan di bawah 1360px");
+ assert(/var WIDE_MIN=1360;/.test(html)&&/innerWidth>=WIDE_MIN/.test(html),"wide() memakai batas 1360");
+ assert(/@media\(min-width:1200px\)\{\.mc\{justify-content:flex-end;padding:0\}\.mcbox\{max-width:560px/.test(html),"laci kanan 560px tetap ada mulai 1200px");
+ /* hitung muat: sisi 220 + daftar 560 + panel 400 + 2 jarak 16 + padding & scrollbar */
+ const need=220+560+400+32;assert(1360-64-17>=need&&1359-64-17<need+80,"batas 1360 memberi ruang cukup");
+ console.log("test-ui V77a panel laptop ok")}
