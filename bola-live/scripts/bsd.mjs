@@ -634,7 +634,7 @@ async function main(){
   const needModel=process.env.BL!=="0"&&(!prevM||!prevM.updated||now-Date.parse(prevM.updated)>20*36e5||prevM.partial||!(prevM.srCur>=6));   // V43b/d, V46, audit 26 Nov (tanpa nilai skuad historis): versi model naik -> latih ulang sekali (lp, uji V45, peringkat grup)
   let btEnt=null,btE=[],BTS=null;
   {const BTD=Number(process.env.BSD_BACKTEST_DAYS??105);/* V49: riwayat prediksi BSD mulai pertengahan Agustus 2026 -> ambil semuanya */let prev=await pullS("bsd-backtest.json");
-    const fresh=prev&&prev.n&&prev.dc&&prev.xc&&prev.tp&&prev.rl&&prev.rl.lg&&now-Date.parse(prev.updated)<20*36e5;   // V25: ringkasan lama tanpa dc -> hitung ulang sekali
+    const fresh=prev&&prev.n&&prev.cat3&&prev.dc&&prev.xc&&prev.tp&&prev.rl&&prev.rl.lg&&now-Date.parse(prev.updated)<20*36e5;   // V25: ringkasan lama tanpa dc -> hitung ulang sekali
     if(process.env.BSD_BACKTEST!=="0"&&DEEP&&!LIGHT&&!fatal&&(!fresh||needModel)&&!overDeadline()){
       const P2=[],E2=[];
       for(let k=BTD;k>0&&!fatal&&!overDeadline();k-=7){
