@@ -589,7 +589,7 @@ table.kl td b{font-family:var(--mono)}
 <div class="hdr">
   <div class="logo">
     <div class="logo-icon">⚽</div>
-    Bola Live <span style="color:var(--mut);font-weight:400;margin-left:2px">V76a</span>
+    Bola Live <span style="color:var(--mut);font-weight:400;margin-left:2px">V77</span>
     <button id="hd-dot" class="hdot" data-hd="1" title="Kesehatan data" aria-label="Kesehatan data" hidden></button>
   </div>
   <div class="nvb">
@@ -1681,7 +1681,7 @@ function draw(){
   order.forEach(function(k){
     h+='<div class="day">'+dnf.format(new Date(groups[k][0].utc))+(k===td?" (hari ini)":"")+'</div>';
     /* V76: favorit palsu (label JANGAN) dilipat jadi satu kotak per hari di Akan Tayang & Favorit (tampilan kartu). Hitungan & rekap tetap memakai semua laga. */
-    var PJ=[];if((S.st==="NS"||S.st==="FAV")&&S.v==="card"){PJ=groups[k].filter(function(x){var l=lab3(x);return l&&l.k==="jangan"});if(PJ.length)groups[k]=groups[k].filter(function(x){return PJ.indexOf(x)<0})}
+    var PJ=[];if((S.st==="NS"||S.st==="FAV")&&S.v==="card"){PJ=LF.filter(function(x){if(dkf2.format(new Date(x.utc))!==k)return false;var l=lab3(x);return l&&l.k==="jangan"});if(PJ.length)groups[k]=groups[k].filter(function(x){return PJ.indexOf(x)<0})}   /* V77: kotak lipat mengambil SEMUA favorit palsu hari itu dari daftar lengkap (bukan hanya laga yang sudah dimuat) */
     var pjBox=PJ.length?'<details class="plsx"><summary>'+lbHtml("jangan")+' '+PJ.length+' favorit palsu disembunyikan <small>'+esc(PJ.slice(0,4).map(function(x){var l=lab3(x);return shortNm(l.f.t.name)}).join(", "))+(PJ.length>4?", …":"")+' · ketuk untuk lihat</small></summary><div class="g">'+PJ.map(function(x){return card(x)}).join("")+'</div></details>':"";
     if(!groups[k].length){h+=pjBox;return}
     if(S.v==="list"){var bl={},ol=[];groups[k].forEach(function(x){if(!bl[x.league]){bl[x.league]=[];ol.push(x.league)}bl[x.league].push(x)});h+=ol.map(function(l){return'<div class="plg">'+cr(bl[l][0].lgc,"lgc")+lgName(bl[l][0])+'<span>'+bl[l].length+'</span></div>'+bl[l].map(prow).join("")}).join("");return}

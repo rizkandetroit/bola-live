@@ -6,7 +6,7 @@ import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {fileURLToPath} from "node:url";
 import assert from "node:assert";
-import {h2Rec3,evalH2J,bookOf,favSnap,stOf,pickOf,h2hOf,toRecord,buildAll,isDup,backtestEntries,backtestSummary,pinOf,devig,evalMove,updateHistory,absOf,mixP,riskFlags,evalRisk} from "./bsd.mjs";
+import {evalLayak,h2Rec3,evalH2J,bookOf,favSnap,stOf,pickOf,h2hOf,toRecord,buildAll,isDup,backtestEntries,backtestSummary,pinOf,devig,evalMove,updateHistory,absOf,mixP,riskFlags,evalRisk} from "./bsd.mjs";
 import {missFacts,missWhy,evalMiss,fillMissFacts,evalHistory,dcCalib,favOf,recapOf} from "./bsd.mjs";
 import {kickModels,toRec as hlRec,hotOf,witaDate,HL_LEAGUES,pickLeague} from "./highlightly.mjs";
 import {lineupFeatures,lineupExp,drawExp,drawShift,luckOf,lastPlayed} from "./model.mjs";
@@ -106,6 +106,10 @@ console.log("event hantu ok: dibuang",g.ghost,"+ basi",g2.ghost);
  assert.equal(bs.ou.n,40);assert(bs.calib.reduce((t,b)=>t+b.n,0)===40);
  console.log("uji mundur ok:",bs.n,"laga, akurasi",bs.acc.toFixed(1)+"%")}
 
+// V77: rekam jejak LAYAK (catatan langsung sejak 11 Des) — definisi sama dengan label kartu, seri = tidak menang
+{const E=(id,o)=>({id,u:"2026-12-13T12:00:00Z",lg:"Serie A",p:[76,16,8],bl:[70,20,10],o:[1.35,5,9],pc:[1.35,5,9],po:[1.4,4.8,8],r:[2,0],l5:[0,1],...o});
+ const R=evalLayak([E(1),E(2,{r:[1,1]}),E(3,{r:[0,1]}),E(4,{l5:[3,0]}),E(5,{l5:null}),E(6,{lg:"Coppa Italia"}),E(7,{p:[66,22,12]}),E(8,{u:"2026-12-10T12:00:00Z"}),E(9,{sx:{k:[3,0]}})],Date.parse("2026-12-20T00:00:00Z"));
+ assert.deepEqual(R,{from:"2026-12-11",n:4,win:2,draw:1},JSON.stringify(R));console.log("V77 rekam jejak LAYAK ok")}
 // V76: rekor H2H dicatat di arsip (sisi tuan rumah), dan laga LAYAK dibagi menurut "H2H kurang bagus" — filter tidak berubah
 {const m={home:{name:"Inter"},away:{name:"Lecce"},h2h:{last:[{t:"2026-01-01",l:"Inter vs Lecce",s:[0,1]},{t:"2025-06-01",l:"Lecce vs Inter",s:[1,1]},{t:"2025-01-01",l:"Lecce vs Inter",s:[0,2]}]}};
  assert.deepEqual(h2Rec3(m),[1,1,1]);assert.equal(h2Rec3({home:{name:"A"},h2h:{last:[]}}),null);

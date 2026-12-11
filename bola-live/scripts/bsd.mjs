@@ -239,6 +239,13 @@ export function evalH2J(hist,now){const R=(hist||[]).filter(e=>e.r&&e.p&&e.u&&Da
     const h=e.h2,n=h[0]+h[1]+h[2],w=s===0?h[0]:h[2],k=n<3?"tanpa":(n-w>=3?"kurang":"baik"),g=G[k];
     g.n++;if(s===0?e.r[0]>e.r[1]:e.r[1]>e.r[0])g.win++;if(e.r[0]===e.r[1])g.draw++}
   return{from:H2J_FROM,...G}}
+// V77 (Tahap 3): rekam jejak LAYAK dari CATATAN LANGSUNG (dicatat sebelum kick-off) sejak filter form berlaku (VER2_FROM).
+// LAYAK = definisi yang sama dengan label kartu: peluang menang >=70%, Model BL setuju, pasar setuju & tidak menjauh (verOf lv>=3),
+// bukan laga piala, form 5 laga sisi favorit diketahui dan kalah < 3. Seri dihitung TIDAK menang.
+export function evalLayak(hist,now){const R=(hist||[]).filter(e=>e.r&&e.p&&e.u&&Date.parse(e.u)<=now&&e.u.slice(0,10)>=VER2_FROM);let n=0,win=0,draw=0;
+  for(const e of R){const v=verOf(e);if(v.lv<3||CUP_RE.test(e.lg||""))continue;const i=v.s===0?0:1,l=e.l5&&e.l5[i];if(l==null||l>=3)continue;
+    n++;if(v.s===0?e.r[0]>e.r[1]:e.r[1]>e.r[0])win++;if(e.r[0]===e.r[1])draw++}
+  return{from:VER2_FROM,n,win,draw}}
 // V74 (B): syarat tab Favorit versi server (sama dengan favOf di halaman: data lengkap + peluang tidak kalah >= 80%).
 // Dipanggil hanya di blok pra-laga updateHistory (status NS, jam kick-off di masa depan) -> tidak mungkin memakai odds setelah kick-off.
 export const FAV_MIN=80;
@@ -425,7 +432,7 @@ export function evalT3(hist,now){const R=(hist||[]).filter(e=>e.r&&e.p&&e.u&&Dat
     const won=s===0?e.r[0]>e.r[1]:e.r[1]>e.r[0],draw=e.r[0]===e.r[1],w=e.p[s],d=e.p[1];
     for(const grp of w>=70?["A","B"]:["A"])for(const [nm,fl] of T3L){add(grp+":"+nm+":"+(fl(F,O,e,s)?"ya":"tidak"),won,draw,w,d)}}
   const out={};for(const k in G){const g=G[k],r=x=>Math.round(x*10)/10;out[k]={n:g.n,win:r(g.win/g.n*100),draw:r(g.draw/g.n*100),pw:r(g.pw/g.n),pd:r(g.pd/g.n)}}return out}
-export function evalDoc(hist,now){return{updated:new Date(now).toISOString(),...evalHistory(hist),move:evalMove(hist),risk:evalRisk(hist),bl:evalBL(hist),fxf:evalFx(hist),rk:recapOf(hist,now),h2j:evalH2J(hist,now),miss:evalMiss(hist,now),ver:evalVer(hist,now),l5:evalL5(hist,now),t3:evalT3(hist,now)}}
+export function evalDoc(hist,now){return{updated:new Date(now).toISOString(),...evalHistory(hist),move:evalMove(hist),risk:evalRisk(hist),bl:evalBL(hist),fxf:evalFx(hist),rk:recapOf(hist,now),h2j:evalH2J(hist,now),layak:evalLayak(hist,now),miss:evalMiss(hist,now),ver:evalVer(hist,now),l5:evalL5(hist,now),t3:evalT3(hist,now)}}
 export function evalFx(hist){const R=(hist||[]).filter(e=>e&&e.r&&e.p&&e.fx&&e.fx.length===3);if(!R.length)return{n:0};
   const L=(p,o)=>-Math.log(Math.max(p[o]/100,1e-6)),am=p=>p.indexOf(Math.max(...p));let lb=0,lf=0,ab=0,af=0;const d=[];
   for(const e of R){const o=e.r[0]>e.r[1]?0:e.r[0]===e.r[1]?1:2,x=L(e.p,o),y=L(e.fx,o);lb+=x;lf+=y;d.push(y-x);if(am(e.p)===o)ab++;if(am(e.fx)===o)af++}

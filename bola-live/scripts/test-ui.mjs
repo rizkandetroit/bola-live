@@ -350,7 +350,7 @@ console.log("test-ui V33 ok");
 console.log("test-ui V34 ok");
 {const F=new Function(pre+";return {rlId,h2d}")();
  assert.equal(F.rlId("Regular season · Matchday 15"),"Musim reguler · Pekan 15");assert.equal(F.rlId("League phase · Round 5"),"Fase liga · Babak 5");assert.equal(F.rlId("Quarter-finals"),"Perempat final");assert.equal(F.rlId("Round of 16"),"16 besar");assert.equal(F.rlId(null),"");
- assert(/19 Feb 2026/.test(F.h2d("2026-02-19")),F.h2d("2026-02-19"));assert(html.includes("menunggu persetujuan pemilik")&&html.includes("K.on&&K.use===true"),"V58: teks Evaluasi membedakan lolos uji vs disetujui");assert(html.includes("Uji maju (angka dicatat sebelum kickoff dan dikunci")&&html.includes("EV&&EV.fxf"),"V59: baris uji maju di Evaluasi");assert(html.includes("Status sakelar persetujuan")&&html.includes('actOn("drawRule")')&&html.includes('actOn("blend")')&&html.includes('actOn("rel")'),"V60: sakelar persetujuan di tampilan");assert(html.includes("lalu per liga (urut abjad), lalu jam main")&&html.includes("favLg(a).localeCompare(favLg(b)"),"V61: Favorit urut hari → liga → jam");assert(html.includes(">V76a</span>")&&html.includes("Favorit belum main")&&!html.includes("Rata-rata keunggulan</span>"))}
+ assert(/19 Feb 2026/.test(F.h2d("2026-02-19")),F.h2d("2026-02-19"));assert(html.includes("menunggu persetujuan pemilik")&&html.includes("K.on&&K.use===true"),"V58: teks Evaluasi membedakan lolos uji vs disetujui");assert(html.includes("Uji maju (angka dicatat sebelum kickoff dan dikunci")&&html.includes("EV&&EV.fxf"),"V59: baris uji maju di Evaluasi");assert(html.includes("Status sakelar persetujuan")&&html.includes('actOn("drawRule")')&&html.includes('actOn("blend")')&&html.includes('actOn("rel")'),"V60: sakelar persetujuan di tampilan");assert(html.includes("lalu per liga (urut abjad), lalu jam main")&&html.includes("favLg(a).localeCompare(favLg(b)"),"V61: Favorit urut hari → liga → jam");assert(html.includes(">V77</span>")&&html.includes("Favorit belum main")&&!html.includes("Rata-rata keunggulan</span>"))}
 console.log("test-ui V34c ok");
 {const F=new Function(pre+";return {dataQ}")();const b={p:{h:30,d:30,a:40,xg:1},src:"BSD",odds:{},home:{name:"A"},away:{name:"B"}};
  assert.equal(F.dataQ({...b,bl:{src:"abs",lsrc:"pred",lu:[1,1,1,1]}}).L[3][1],false,"line-up perkiraan bukan resmi");assert.equal(F.dataQ({...b,bl:{src:"xi",lsrc:"xi"}}).L[3][1],true)}
@@ -795,3 +795,9 @@ console.log("test-ui V39 ok");
  F.setS({st:"NS"});const cd=F.card(x);assert(!BAD.test(vis(cd)),"kartu: "+(vis(cd).match(BAD)||[])[0]);
  const sn=F.snapHtml(null,x);assert(!BAD.test(vis(sn))&&!/vbox/.test(sn),"Match Center tab Prediksi: "+(vis(sn).match(BAD)||[])[0]);
  console.log("test-ui V76a mode netral tanpa istilah taruhan ok")}
+{// V77: kotak lipat favorit palsu mengambil semua laga hari itu dari daftar lengkap (LF), tampilan Beranda tetap V76a
+ assert(/PJ=LF\.filter\(function\(x\)\{if\(dkf2\.format\(new Date\(x\.utc\)\)!==k\)return false;var l=lab3\(x\);return l&&l\.k==="jangan"\}\)/.test(html),"lipatan dari daftar lengkap");
+ assert(!/PJ=groups\[k\]\.filter/.test(html),"bukan lagi dari laga yang dimuat saja");
+ assert(/margin-left:2px">V77</.test(html),"versi V77");
+ assert(!/id="home"|class="hp"|id="hring"|PALING YAKIN|homeRender/.test(html),"tidak ada panel Paling yakin / cincin header");
+ console.log("test-ui V77 lipatan favorit palsu ok")}
