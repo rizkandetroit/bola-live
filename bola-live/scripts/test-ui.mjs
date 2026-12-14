@@ -349,7 +349,7 @@ console.log("test-ui V33 ok");
 console.log("test-ui V34 ok");
 {const F=new Function(pre+";return {rlId,h2d}")();
  assert.equal(F.rlId("Regular season · Matchday 15"),"Musim reguler · Pekan 15");assert.equal(F.rlId("League phase · Round 5"),"Fase liga · Babak 5");assert.equal(F.rlId("Quarter-finals"),"Perempat final");assert.equal(F.rlId("Round of 16"),"16 besar");assert.equal(F.rlId(null),"");
- assert(/19 Feb 2026/.test(F.h2d("2026-02-19")),F.h2d("2026-02-19"));assert(html.includes("menunggu persetujuan pemilik")&&html.includes("K.on&&K.use===true"),"V58: teks Evaluasi membedakan lolos uji vs disetujui");assert(html.includes("Uji maju (angka dicatat sebelum kickoff dan dikunci")&&html.includes("EV&&EV.fxf"),"V59: baris uji maju di Evaluasi");assert(html.includes("Status sakelar persetujuan")&&html.includes('actOn("drawRule")')&&html.includes('actOn("blend")')&&html.includes('actOn("rel")'),"V60: sakelar persetujuan di tampilan");assert(html.includes("lalu per liga (urut abjad), lalu jam main")&&html.includes("favLg(a).localeCompare(favLg(b)"),"V61: Favorit urut hari → liga → jam");assert(html.includes(">V80</span>")&&html.includes("Favorit belum main")&&!html.includes("Rata-rata keunggulan</span>"))}
+ assert(/19 Feb 2026/.test(F.h2d("2026-02-19")),F.h2d("2026-02-19"));assert(html.includes("menunggu persetujuan pemilik")&&html.includes("K.on&&K.use===true"),"V58: teks Evaluasi membedakan lolos uji vs disetujui");assert(html.includes("Uji maju (angka dicatat sebelum kickoff dan dikunci")&&html.includes("EV&&EV.fxf"),"V59: baris uji maju di Evaluasi");assert(html.includes("Status sakelar persetujuan")&&html.includes('actOn("drawRule")')&&html.includes('actOn("blend")')&&html.includes('actOn("rel")'),"V60: sakelar persetujuan di tampilan");assert(html.includes("lalu per liga (urut abjad), lalu jam main")&&html.includes("favLg(a).localeCompare(favLg(b)"),"V61: Favorit urut hari → liga → jam");assert(html.includes(">V80a</span>")&&html.includes("Favorit belum main")&&!html.includes("Rata-rata keunggulan</span>"))}
 console.log("test-ui V34c ok");
 {const F=new Function(pre+";return {dataQ}")();const b={p:{h:30,d:30,a:40,xg:1},src:"BSD",odds:{},home:{name:"A"},away:{name:"B"}};
  assert.equal(F.dataQ({...b,bl:{src:"abs",lsrc:"pred",lu:[1,1,1,1]}}).L[3][1],false,"line-up perkiraan bukan resmi");assert.equal(F.dataQ({...b,bl:{src:"xi",lsrc:"xi"}}).L[3][1],true)}
@@ -797,7 +797,7 @@ console.log("test-ui V39 ok");
 {// V77: kotak lipat favorit palsu mengambil semua laga hari itu dari daftar lengkap (LF), tampilan Beranda tetap V76a
  assert(/PJ=LF\.filter\(function\(x\)\{if\(dkf2\.format\(new Date\(x\.utc\)\)!==k\)return false;var l=lab3\(x\);return l&&l\.k==="jangan"\}\)/.test(html),"lipatan dari daftar lengkap");
  assert(!/PJ=groups\[k\]\.filter/.test(html),"bukan lagi dari laga yang dimuat saja");
- assert(/margin-left:2px">V80</.test(html),"versi V80");
+ assert(/margin-left:2px">V80a</.test(html),"versi V80a");
  assert(!/id="home"|class="hp"|id="hring"|PALING YAKIN|homeRender/.test(html),"tidak ada panel Paling yakin / cincin header");
  console.log("test-ui V77 lipatan favorit palsu ok")}
 {// V77a: panel samping Match Center hanya kalau muat (>=1360px); 1200–1359px memakai laci kanan 560px
@@ -864,7 +864,7 @@ console.log("test-ui V39 ok");
  assert(F.hdIcon("ok").includes(">OK<")&&F.hdIcon("warn").includes("PERLU CEK")&&F.hdIcon("bad").includes("MASALAH")&&!/[\u{1F300}-\u{1FAFF}ℹ]/u.test(["ok","warn","bad","info"].map(F.hdIcon).join("")),"kesehatan: tanda teks");
  assert(F.mbar(57).includes('width:57%')&&F.mbar(57).includes('class="mb"'),"bar mini");
  assert(/\.mb\{display:inline-block;width:80px/.test(html)&&/mbar\(q\.acc\)/.test(html)&&/mbar\(r\[2\]\/r\[1\]\*100,1\)/.test(html),"bar mini 80px di per liga & Rapor Favorit");
- assert(/#v-e,#v-k\{max-width:880px\}/.test(html)&&/#v-e table\.ev,#v-k table\.kl\{width:auto;max-width:100%\}/.test(html),"laptop: kolom di tengah maks 880px, tabel selebar isinya");
+ assert(/body #v-e,body #v-k\{max-width:880px\}/.test(html)&&/#v-e table\.ev,#v-k table\.kl\{width:auto;max-width:100%\}/.test(html),"laptop: kolom di tengah maks 880px, tabel selebar isinya");
  assert(/@media\(max-width:600px\)\{\s*table\.ev\.stk/.test(html)&&/\.klw:not\(\.all\) table\.kl \.kx\{display:none\}/.test(html),"HP: tabel ditumpuk, Klasemen kolom ringkas");
  /* Rangkuman tanpa emoji (cetak tetap hitam-putih) */
  const pr=js.slice(js.indexOf("function prMk("),js.indexOf("function prMk(")+6000);assert(!/[\u{1F300}-\u{1FAFF}⚠]/u.test(pr),"Rangkuman: tanpa emoji");
@@ -877,8 +877,8 @@ console.log("test-ui V39 ok");
  assert(/data-n="r">Rangkuman harian/.test(sh)&&/id="thg"/.test(sh)&&/data-hd="1">Kesehatan data/.test(sh)&&/data-about="1"/.test(sh),"menu Lainnya: Rangkuman, Tema, Kesehatan data, Tentang data");
  assert(/\.bnav \.bnv\{[^}]*min-height:56px;min-width:44px/.test(html)&&/\.shi\{[^}]*min-height:52px/.test(html)&&/\.thg \.thb\{[^}]*min-height:44px/.test(html)&&/\.shx\{[^}]*width:44px;height:44px/.test(html),"tombol HP ≥44px");
  assert(/@media\(max-width:759px\)\{[\s\S]*?\.w\{padding-bottom:calc\(84px \+ env\(safe-area-inset-bottom\)\)!important\}/.test(html),"kartu terakhir tidak tertutup menu bawah");
- assert(/\.hdr\{height:48px;min-height:48px/.test(html)&&/\.hdr\.hdr-h\{transform:translateY\(-100%\)\}/.test(html)&&/\.hdr \.nvb,\.hdr \.themebtn,\.hdr \.live-pill\{display:none!important\}/.test(html),"header HP 48px, hilang saat digulir");
- assert(/@media\(min-width:760px\)\{\.themebtn\{min-width:36px;min-height:36px;width:36px;height:36px/.test(html),"laptop: tombol tema ikon 36px");
+ assert(/body \.hdr\{height:48px;min-height:48px/.test(html)&&/\.hdr\.hdr-h\{transform:translateY\(-100%\)\}/.test(html)&&/\.hdr \.nvb,\.hdr \.themebtn,\.hdr \.live-pill\{display:none!important\}/.test(html),"header HP 48px, hilang saat digulir");
+ assert(/@media\(min-width:760px\)\{body \.themebtn\{min-width:36px;min-height:36px;width:36px;height:36px/.test(html),"laptop: tombol tema ikon 36px");
  assert(/@media\(prefers-reduced-motion:reduce\)\{\.sk\{animation:none\}\}/.test(html)&&/animation:skm 1\.8s ease-in-out infinite/.test(html),"kerangka: kilau pelan, mati bila kurangi gerakan");
  assert((html.match(/class="c skc"/g)||[]).length>=5&&/id="kpi" aria-busy="true"><div class="k" aria-hidden="true"><span class="sk"/.test(html)&&/<div id="kl-body"><div class="skt"/.test(html),"kerangka awal di Jadwal, Live, Klasemen");
  assert(/var bl=\$\("#bn-live"\);if\(bl\)\{bl\.hidden=!\(live>0\)/.test(js),"angka live hanya saat ada laga live");

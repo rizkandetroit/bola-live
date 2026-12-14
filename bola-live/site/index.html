@@ -209,10 +209,10 @@ select#kl-sel,select#lgs,select#sl-lig{max-width:100%;text-overflow:ellipsis}
 @media(prefers-reduced-motion:reduce){.sk{animation:none}}
 .skc{padding:14px;margin-bottom:12px}.skr{display:flex;align-items:center;gap:12px;margin:12px 0}.skr .sk.o{width:44px;height:44px;border-radius:50%;flex:none}
 .skt{padding:4px 0}.skt .sk{height:14px;margin:12px 0}
-@media(min-width:760px){.themebtn{min-width:36px;min-height:36px;width:36px;height:36px;padding:0;justify-content:center;box-sizing:border-box}#themelbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
+@media(min-width:760px){body .themebtn{min-width:36px;min-height:36px;width:36px;height:36px;padding:0;justify-content:center;box-sizing:border-box}#themelbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
 @media(max-width:759px){
   .bnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:90;background:var(--pn);border-top:1px solid var(--ln2);padding:0 4px env(safe-area-inset-bottom)}
-  .hdr{height:48px;min-height:48px;padding:0 12px;flex-wrap:nowrap;row-gap:0;transition:transform .2s ease}
+  body .hdr{height:48px;min-height:48px;padding:0 12px;flex-wrap:nowrap;row-gap:0;transition:transform .2s ease}   /* V80a: body = menang atas aturan .hdr lama di bawah */
   .hdr.hdr-h{transform:translateY(-100%)}
   .hdr .nvb,.hdr .themebtn,.hdr .live-pill{display:none!important}
   .w{padding-bottom:calc(84px + env(safe-area-inset-bottom))!important}
@@ -227,12 +227,12 @@ select#kl-sel,select#lgs,select#sl-lig{max-width:100%;text-overflow:ellipsis}
   .mcx{min-width:44px;min-height:44px}
   .wst{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;margin:-14px -12px -14px -6px}
   .cdt>summary{min-height:44px;display:flex;align-items:center;gap:4px}
-  .hdot{box-sizing:content-box;width:11px;height:11px;padding:16.5px;margin:0 -8px 0 -6px;background-clip:content-box!important}
+  body .hdot{box-sizing:content-box;width:11px;height:11px;padding:16.5px;margin:0 -8px 0 -6px;background-clip:content-box!important}
 }
 @media(prefers-reduced-motion:reduce){.hdr{transition:none}}
 /* V79 (Tahap 5 Gaya C): tabel & grafik — Evaluasi/Klasemen di tengah (maks 880px), tabel selebar isinya, tabel >4 kolom ditumpuk di HP,
    Evaluasi dilipat (4 bagian terbuka), bar mini 80px di kolom persen penting, tanda teks tanpa emoji */
-#v-e,#v-k{max-width:880px}
+body #v-e,body #v-k{max-width:880px}   /* V80a: body = menang atas aturan lama #v-k,#v-e{max-width:1180px} di bawah */
 #v-e table.ev,#v-k table.kl{width:auto;max-width:100%}
 #v-e .evs .ev{margin:8px 0}
 .evtop>.evs{margin-bottom:18px}
@@ -698,7 +698,7 @@ table.kl td b{font-family:var(--mono)}
 <div class="hdr">
   <div class="logo">
     <div class="logo-icon">⚽</div>
-    Bola Live <span style="color:var(--mut);font-weight:400;margin-left:2px">V80</span>
+    Bola Live <span style="color:var(--mut);font-weight:400;margin-left:2px">V80a</span>
     <button id="hd-dot" class="hdot" data-hd="1" title="Kesehatan data" aria-label="Kesehatan data" hidden></button>
   </div>
   <div class="nvb">
