@@ -658,7 +658,7 @@ table.kl td b{font-family:var(--mono)}
 .rkf{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end;margin:8px 0}.rkf label{display:flex;flex-direction:column;font-size:11px;color:var(--mut);gap:2px}.rkf select,.rkf input,.rkf button{font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--ln);border-radius:8px;background:var(--pn);color:inherit}.rkf button,[data-rkx]{cursor:pointer}.rkt td,.rkt th{white-space:nowrap}.rkt td:nth-child(2){white-space:normal;min-width:160px}
 .rkc .kn{display:inline-block;min-width:20px;margin-right:5px;font-weight:700;color:var(--mut)}.rkc .rsk{color:var(--kuning)}.rk-sec{margin:14px 0 6px;font-weight:700}
 @media screen{#rk-print{display:none}}
-@media print{@page{size:A4;margin:12mm 11mm 15mm 11mm;@bottom-center{content:"⚽ Bola Live  ·  halaman " counter(page) " dari " counter(pages);font-size:8pt;color:#6a7589}}
+@media print{@page{size:A4;margin:12mm 11mm 15mm 11mm;@bottom-center{content:"Bola Live  ·  halaman " counter(page) " dari " counter(pages);font-size:8pt;color:#6a7589}}
  html:has(body.prk){background:#fff!important;color-scheme:light!important}body.prk{color-scheme:light!important} body.prk>*:not(#rk-print){display:none!important}body.prk{background:#fff!important;color:#111!important}body.prk #rk-print{display:block!important}}
 #rk-print{font:9.3pt/1.42 "Inter","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color:#1d2433;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 #rk-print *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -690,6 +690,39 @@ table.kl td b{font-family:var(--mono)}
 #rk-print .p-ok2{color:#17784a;font-weight:700}#rk-print .p-no2{color:#c0392b;font-weight:700}
 #rk-print .rt{display:inline-block;font-size:7.8pt;font-weight:700;border-radius:9px;padding:0 6px;margin-left:5px}#rk-print .rt.ok{background:#e3f5ea;color:#17784a}#rk-print .rt.no{background:#fde8e6;color:#c0392b}#rk-print .rt.dr{background:#fdf1d8;color:#9a6512}
 #rk-print .p-ft{font-size:7.8pt;color:#6a7589;margin-top:12px;border-top:2px solid #3fae6a;padding-top:5px}
+
+/* V81 (Tahap 7 Gaya C): laptop tidak membentang — Jadwal 2 kolom (maks 1040px), Live & Rangkuman 880px di tengah,
+   >=1360px: Match Center samping hanya saat dibuka (kartu 1 kolom), ditutup -> kembali 2 kolom */
+body #v-s,body #v-r{max-width:880px;margin-left:auto;margin-right:auto}
+@media(min-width:901px){
+  body .jlay{max-width:1352px;margin-left:auto;margin-right:auto;justify-content:center}
+  body .jmain{max-width:1040px}
+  body .jmain .g{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:1360px){
+  body .jpanel{display:none}
+  body.mcopen .jpanel{display:block}
+  body.mcopen .jlay{max-width:1880px}
+  body.mcopen .jmain .g{grid-template-columns:minmax(0,1fr)}
+}
+.jpanel .mcx{position:sticky;top:-8px;float:right;z-index:3;margin:-8px -8px 0 8px;background:var(--pn);border-radius:10px;min-width:44px;min-height:44px}
+#v-r .rk-sub{font-size:12px;color:var(--teks2);margin:-4px 0 8px}
+/* V81 cetak Rangkuman: benar-benar hitam-putih (hemat tinta, terbaca di printer hitam-putih); arti tetap dari TEKS label, bukan warna */
+#rk-print .p-hd{background:#fff!important;color:#111!important;border:1.5px solid #111;border-radius:8px}
+#rk-print .p-hd h1 span,#rk-print .p-hd .p-sub b{color:#111!important}#rk-print .p-hd .p-sub{color:#333!important}
+#rk-print h2,#rk-print h2[class]{background:#ececec!important;color:#111!important;border-left:4px solid #111;border-radius:4px}
+#rk-print th{background:#e4e4e4!important;color:#111!important}#rk-print .p-day td{background:#f2f2f2!important;color:#111!important}
+#rk-print .p-kpi div,#rk-print .p-kpi div[class]{background:#fff!important;border-color:#999!important;color:#333!important}#rk-print .p-kpi b{color:#111!important}
+#rk-print .p-chip,#rk-print .p-lab,#rk-print .rt{background:#fff!important;color:#111!important;border:1px solid #555!important}
+#rk-print .k-jelas.p-chip,#rk-print .k-jelas.p-lab{border-width:1.6px!important;font-weight:800}
+#rk-print .p-m,#rk-print .p-m[class]{border-left-color:#bbb!important}#rk-print .p-m.k-jelas{border-left-color:#111!important}#rk-print .p-m.k-cukup{border-left-color:#777!important}
+#rk-print .p-bar{background:#eee!important;border:.5px solid #777}#rk-print .p-bar .p-h{background:#222!important}#rk-print .p-bar .p-d{background:#d6d6d6!important}#rk-print .p-bar .p-a{background:#8c8c8c!important}
+#rk-print .p-ph,#rk-print .p-pa,#rk-print .p-ok2,#rk-print .p-no2,#rk-print td .p-lv{color:#111!important}#rk-print .p-pd{color:#555!important}
+#rk-print .p-fm .p-W,#rk-print .p-fm .p-D,#rk-print .p-fm .p-L{color:#111!important}
+#rk-print .p-m .p-l.p-w{background:#f2f2f2!important;border-color:#888!important;color:#111!important}
+#rk-print .p-ft{border-top-color:#111!important}
+#rk-print .p-key,#rk-print .p-key[class]{background:#fff!important;border-color:#999!important}
+#rk-print .p-gi{color:#444!important}#rk-print .p-ft,#rk-print .p-m .p-h,#rk-print .p-m .p-h span{color:#555!important}#rk-print .p-m .p-h b{color:#111!important}#rk-print .p-m .p-ic{color:#666!important}#rk-print b[style]{color:#111!important}   /* abu netral, bukan abu kebiruan; LIVE tetap tebal */
 </style>
 </head>
 <body>
@@ -698,7 +731,7 @@ table.kl td b{font-family:var(--mono)}
 <div class="hdr">
   <div class="logo">
     <div class="logo-icon">⚽</div>
-    Bola Live <span style="color:var(--mut);font-weight:400;margin-left:2px">V80a</span>
+    Bola Live <span style="color:var(--mut);font-weight:400;margin-left:2px">V81</span>
     <button id="hd-dot" class="hdot" data-hd="1" title="Kesehatan data" aria-label="Kesehatan data" hidden></button>
   </div>
   <div class="nvb">
@@ -732,7 +765,7 @@ table.kl td b{font-family:var(--mono)}
     <div class="dstrip" id="ds" role="group" aria-label="Pilih tanggal"></div>
     <div id="wl"></div>
     <div id="list" aria-busy="true"><span class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Memuat jadwal…</span><div class="c skc" aria-hidden="true"><span class="sk" style="width:40%;height:12px"></span><div class="skr"><span class="sk o"></span><div style="flex:1"><span class="sk" style="width:60%;height:16px;margin-bottom:8px"></span><span class="sk" style="width:40%;height:12px"></span></div></div><span class="sk" style="height:6px"></span></div><div class="c skc" aria-hidden="true"><span class="sk" style="width:40%;height:12px"></span><div class="skr"><span class="sk o"></span><div style="flex:1"><span class="sk" style="width:60%;height:16px;margin-bottom:8px"></span><span class="sk" style="width:40%;height:12px"></span></div></div><span class="sk" style="height:6px"></span></div><div class="c skc" aria-hidden="true"><span class="sk" style="width:40%;height:12px"></span><div class="skr"><span class="sk o"></span><div style="flex:1"><span class="sk" style="width:60%;height:16px;margin-bottom:8px"></span><span class="sk" style="width:40%;height:12px"></span></div></div><span class="sk" style="height:6px"></span></div></div>
-    </div><aside class="jpanel" id="mcp" aria-label="Match Center"><div id="mcp-body"><div class="em">Pilih laga untuk melihat Match Center.</div></div></aside></div>
+    </div><aside class="jpanel" id="mcp" aria-label="Match Center"><button class="mcx" data-mcx="1" aria-label="Tutup Match Center">×</button><div id="mcp-body"><div class="em">Pilih laga untuk melihat Match Center.</div></div></aside></div>
   </div>
 
   <!-- LIVE TAB (BSD) -->
@@ -1685,9 +1718,9 @@ function prFetch(list,done){var out={},lg={},q=list.filter(function(x){return x.
 function rkPrint(btn){var R=rkList(),now=Date.now();if(btn){btn.disabled=true;btn.textContent="Menyiapkan…"}
   prFetch(R.A.concat(R.F),function(DX,LG){var el=$("#rk-print");el.innerHTML=prHtml(R,DX,LG,now);if(btn){btn.disabled=false;btn.textContent="Cetak / simpan PDF"}document.body.classList.add("prk");setTimeout(function(){window.print()},60)})}
 /* V42: Rangkuman harian — semua laga hari ini (WITA) dengan analisa singkat, urut dari yang paling jelas; bisa dicetak / disimpan PDF / diunduh teks */
-function rkDay(now){now=now||Date.now();var W=8*36e5,H=6*36e5,t0=Math.floor((now+W-H)/864e5)*864e5-W+H;   /* hari bola: 06.00 WITA s.d. 06.00 besoknya (laga Eropa dini hari ikut malamnya) */
+function rkDay(now,dt){now=now||Date.now();var W=8*36e5,H=6*36e5,t0=Math.floor((now+W-H)/864e5)*864e5-W+H;if(dt&&/^\d{4}-\d{2}-\d{2}$/.test(dt))t0=Date.parse(dt+"T00:00:00Z")-W+H;   /* V81: tanggal dipilih di Jadwal (06.00 WITA s.d. 06.00 besoknya) */   /* hari bola: 06.00 WITA s.d. 06.00 besoknya (laga Eropa dini hari ikut malamnya) */
   return{t0:t0,t1:t0+864e5,td:new Date(t0+W).toISOString().slice(0,10)}}
-function rkList(now){var z=rkDay(now),M=(D&&D.matches||[]).filter(function(x){var t=Date.parse(x.utc);return t>=z.t0&&t<z.t1&&!x.np&&preP(x)});
+function rkList(now,dt){var z=rkDay(now,dt===undefined?(typeof S!=="undefined"&&S.dt)||"":dt),M=(D&&D.matches||[]).filter(function(x){var t=Date.parse(x.utc);return t>=z.t0&&t<z.t1&&!x.np&&preP(x)});
   M=fresh(M,now);var cl=function(x){var q=preP(x);return Math.max(q.h,q.a)};
   var A=M.filter(function(x){return x.status!=="FT"}).sort(function(a,b){return cl(b)-cl(a)||a.utc.localeCompare(b.utc)}),F=M.filter(function(x){return x.status==="FT"}).sort(function(a,b){return cl(b)-cl(a)});
   return{td:z.td,A:A,F:F}}
@@ -1720,6 +1753,7 @@ function lpBox(){if(!LP&&!LPb){LPb=1;fj("laporan.json").then(function(j){LP=j||{
 function renderRk(){var el=$("#v-r");if(!el)return;if(!D){el.innerHTML=SKT;return}
   var R=rkList(),dt=new Date(R.td+"T12:00:00Z"),d2=new Date(dt.getTime()+864e5),lbl=DN[dt.getUTCDay()]+", "+dt.getUTCDate()+" "+MN[dt.getUTCMonth()]+" "+dt.getUTCFullYear();
   var h='<div class="rk-h"><h2>Rangkuman harian <small>'+esc(lbl)+'</small></h2><div class="rk-act"><button data-rk="print">Cetak / simpan PDF</button><button data-rk="txt">Unduh teks</button></div></div>';
+  h+='<p class="rk-sub">'+(typeof S!=="undefined"&&S.dt?'Mengikuti tanggal yang dipilih di Jadwal.':'Hari ini (WITA). Pilih tanggal di Jadwal untuk melihat hari lain.')+'</p>';   /* V81 */
   h+='<p class="cap">'+(R.A.length+R.F.length)+' laga dari '+DN[dt.getUTCDay()]+' 06.00 sampai '+DN[d2.getUTCDay()]+' 06.00 WITA (laga Eropa dini hari ikut malamnya) yang punya prediksi, diurutkan dari yang paling jelas. Label dan "% menang" dari uji mundur; skor dari laju gol. Perkiraan statistik, bukan jaminan. Ketuk laga untuk detail.</p>';
   h+=lpBox();
   if(!R.A.length&&!R.F.length)h+='<div class="em">Belum ada laga di hari bola ini.</div>';
@@ -1871,7 +1905,7 @@ function draw(){
   });
   if(nAll>L.length)h+='<div style="text-align:center;margin:14px 0"><button class="more" data-more="1">Tampilkan 60 laga lagi <small>(sisa '+(nAll-L.length)+')</small></button></div>';
   $("#list").innerHTML=(S.st==="FAV"&&!L.length?h+'<div class="em">Belum ada laga dengan peluang tidak kalah ≥'+FAVMIN+'%'+(S.dt?' pada tanggal ini':'')+(S.lg!=="Semua"?' untuk '+esc(S.lg):'')+'.</div>':h)||'<div class="em">'+(S.dt?"Tidak ada pertandingan pada tanggal ini"+(S.lg!=="Semua"?" untuk "+esc(S.lg):"")+".":"Tidak ada pertandingan pada tab ini.")+'</div>';
-  if(wide()&&!MC.id){var f=M.find(function(x){return x.status==="LIVE"&&x.eid})||L.find(function(x){return x.eid})||top.find(function(x){return x.eid});if(f)openMC(f.eid)}
+  if(wide()&&!MC.id&&!MC.shut){var f=M.find(function(x){return x.status==="LIVE"&&x.eid})||L.find(function(x){return x.eid})||top.find(function(x){return x.eid});if(f)openMC(f.eid)}
   stamp()
 }
 
@@ -2017,18 +2051,18 @@ function showKl(id){
 function findM(id){return D&&D.matches.find(function(x){return String(x.eid)===String(id)})}
 function wide(){return window.innerWidth>=WIDE_MIN&&VIEW==="j"&&$("#mcp")}
 var WIDE_MIN=1360;   /* V77a: di 1200–1359px panel tidak muat dan dulu turun ke bawah daftar laga (tak terlihat) */
-try{window.addEventListener("resize",function(){if(MC.id&&MC.panel&&!wide()){MC.id=null;MC.panel=false}})}catch(e){}   /* layar mengecil saat panel terbuka: lepas panel agar ketukan berikutnya membuka laci */
+try{window.addEventListener("resize",function(){if(MC.id&&MC.panel&&!wide()){MC.id=null;MC.panel=false;try{document.body.classList.remove("mcopen")}catch(e){}}})}catch(e){}   /* layar mengecil saat panel terbuka: lepas panel agar ketukan berikutnya membuka laci */
 function openMC(id,refresh){
   if(refresh&&!wide()&&$("#mc").hidden)return;   // V13.2: penyegaran otomatis tidak boleh memunculkan Match Center di tab lain
-  MC.id=id;if(!refresh){var x0=findM(id);MC.tab=x0&&((x0.status==="NS"&&x0.p&&!x0.np)||x0.status==="LIVE"||x0.status==="FT")?"an":"sum";MC.d=null}   /* V35: laga belum main dibuka di tab Analisa */
-  MC.panel=wide();
+  MC.id=id;if(!refresh){MC.shut=false;var x0=findM(id);MC.tab=x0&&((x0.status==="NS"&&x0.p&&!x0.np)||x0.status==="LIVE"||x0.status==="FT")?"an":"sum";MC.d=null}   /* V35: laga belum main dibuka di tab Analisa */
+  MC.panel=wide();try{document.body.classList.toggle("mcopen",!!MC.panel)}catch(e){}   /* V81: kartu 1 kolom saat panel samping terbuka */
   if(!MC.panel){$("#mc").hidden=false;document.body.style.overflow="hidden"}
   [].forEach.call(document.querySelectorAll(".prow.sel,.cc.sel"),function(r){r.classList.remove("sel")});[].forEach.call(document.querySelectorAll('.prow[data-mc="'+id+'"],.cc[data-mc="'+id+'"]'),function(r){r.classList.add("sel")});
   var x=findM(id);if(!refresh)drawMC(x,null,true);
   fj("m/"+id+".json").then(function(d){if(MC.id!==id)return;MC.d=d;drawMC(findM(id)||x,d)}).catch(function(){if(MC.id===id&&!MC.d)drawMC(x,null)})
 }
 document.addEventListener("click",function(e){if(e.target&&e.target.id==="kltg"){KL.off=!KL.off;showKl(KL.cur)}});
-function closeMC(){$("#mc").hidden=true;document.body.style.overflow="";MC.id=null}
+function closeMC(){$("#mc").hidden=true;document.body.style.overflow="";if(MC.panel)MC.shut=true;MC.id=null;MC.panel=false;try{document.body.classList.remove("mcopen");[].forEach.call(document.querySelectorAll(".prow.sel,.cc.sel"),function(r){r.classList.remove("sel")})}catch(e){}}   /* V81: menutup panel samping juga -> kartu kembali 2 kolom */
 function sbar(l,h,a,fmt){if(h==null&&a==null)return"";var H=Number(h)||0,A=Number(a)||0,t=H+A||1;return'<div class="sbar"><span class="l">'+l+'</span><b>'+(fmt?fmt(h):h==null?"-":h)+'</b><div class="bar"><i style="width:'+(H/t*100)+'%"></i><i style="width:'+(A/t*100)+'%"></i></div><b>'+(fmt?fmt(a):a==null?"-":a)+'</b></div>'}
 var SKEY=[["ball_possession","Penguasaan bola (%)"],["xg","xG",function(v){return v==null?"-":Number(v).toFixed(2)}],["total_shots","Total tembakan"],["shots_on_target","Tepat sasaran"],["shots_off_target","Melenceng"],["blocked_shots","Diblok"],["big_chances","Peluang emas"],["corner_kicks","Sepak pojok"],["offsides","Offside"],["fouls","Pelanggaran"],["yellow_cards","Kartu kuning"],["red_cards","Kartu merah"],["pass_accuracy_pct","Akurasi umpan (%)"],["total_passes","Umpan"],["tackles","Tekel"],["saves","Penyelamatan"]];
 function statsHtml(st,x){
@@ -2656,7 +2690,7 @@ document.addEventListener("click",function(e){
   if(t.closest("[data-klall]")){KL.all=!KL.all;var w=document.querySelector(".klw"),bt=document.querySelector("[data-klall]");if(w)w.classList.toggle("all",KL.all);if(bt)bt.textContent=KL.all?"Kolom ringkas":"Kolom lengkap";return}   /* V79: kolom lengkap Klasemen di HP */
 },true);
 document.addEventListener("change",function(e){if(e.target.id==="sl-lig"){SLF.lg=e.target.value;renderLive()}if(e.target.id==="kl-sel"){var v=e.target.value;showKl(/^\d+$/.test(v)?Number(v):v)}});
-document.addEventListener("keydown",function(e){if(e.key==="Escape"&&TP.id!=null){tpClose();return}if(e.key==="Escape"&&MC.id&&!MC.panel)closeMC();var tk=(e.key==="Enter"||e.key===" ")&&e.target.closest&&e.target.closest("[data-tp]");if(tk){e.preventDefault();tpOpen(tk.dataset.tp,tk.dataset.tl);return}if((e.key==="Enter"||e.key===" ")&&e.target.closest&&e.target.closest("#tp [data-mc]"))tpClose();var c=e.target.closest&&!e.target.closest(".cdt")&&(e.target.closest(".cc[data-mc]")||e.target.closest(".rkc[data-mc]")||e.target.closest("#tp [data-mc]"));if(c&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openMC(c.dataset.mc)}});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&TP.id!=null){tpClose();return}if(e.key==="Escape"&&MC.id)closeMC();var tk=(e.key==="Enter"||e.key===" ")&&e.target.closest&&e.target.closest("[data-tp]");if(tk){e.preventDefault();tpOpen(tk.dataset.tp,tk.dataset.tl);return}if((e.key==="Enter"||e.key===" ")&&e.target.closest&&e.target.closest("#tp [data-mc]"))tpClose();var c=e.target.closest&&!e.target.closest(".cdt")&&(e.target.closest(".cc[data-mc]")||e.target.closest(".rkc[data-mc]")||e.target.closest("#tp [data-mc]"));if(c&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openMC(c.dataset.mc)}});
 
 nav("j");load(); fetch("bsd-eval.json",NC).then(function(r){return r.ok?r.json():null}).then(function(j){if(j){EV=j;draw()}}).catch(function(){}); fetch("bsd-backtest.json",NC).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.n){BT=j;draw()}}).catch(function(){});
 fetch("model-bl.json",NC).then(function(r){return r.ok?r.json():null}).then(function(j){if(j){MBL=j;draw()}}).catch(function(){}); fetch("uji-arsip.json",NC).then(function(r){return r.ok?r.json():null}).then(function(j){if(j){ARS=j;draw()}}).catch(function(){}); setInterval(function(){if(!document.hidden)load()},60000); setInterval(function(){if(!document.hidden&&VIEW==="s")load()},30000); setInterval(function(){if(!document.hidden&&MC.id&&(MC.panel||!$("#mc").hidden))openMC(MC.id,true)},60000);

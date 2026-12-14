@@ -19,3 +19,9 @@ jobs:
           for t in test.mjs test-bsd.mjs test-ui.mjs test-ci.mjs test-guard.mjs; do
             echo "== $t"; node bola-live/scripts/$t
           done
+      # V81: tes tampilan di Chrome sungguhan — mengukur lebar, tinggi header, ukuran tombol, kontras 5 tema, dan cetak hitam-putih
+      - name: Tes tampilan di browser (ukuran nyata)
+        run: |
+          set -e
+          npm install --no-save --no-audit --no-fund --prefix /tmp/pw playwright-core@1.57.0
+          CHROME="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)" PW_DIR=/tmp/pw/node_modules node bola-live/scripts/test-layout.mjs
