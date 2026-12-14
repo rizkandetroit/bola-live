@@ -180,6 +180,45 @@ select#kl-sel,select#lgs,select#sl-lig{max-width:100%;text-overflow:ellipsis}
 .cmpg{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}.cmpt{font-size:13px}.cmp5 td{padding:2px 5px;font-size:12px;white-space:nowrap}.fmini{font-size:12px}.gbb{margin-left:6px;font-size:11px;padding:1px 7px;border-radius:10px;border:1px solid var(--ln);background:transparent;color:inherit;cursor:pointer}.gbb.on{background:var(--ok);color:var(--aksen-teks);border-color:var(--ok)}
 #gbx{position:fixed;left:50%;transform:translateX(-50%);bottom:10px;z-index:60;max-width:min(560px,94vw);background:var(--pn);color:inherit;border:1px solid var(--ln);border-radius:10px;padding:8px 12px;box-shadow:0 2px 10px var(--bayang);font-size:13px}#gbx button{font-size:12px;margin-left:6px}
 .ck7 li{margin-bottom:6px}
+/* V79 (Tahap 5 Gaya C): tabel & grafik — Evaluasi/Klasemen di tengah (maks 880px), tabel selebar isinya, tabel >4 kolom ditumpuk di HP,
+   Evaluasi dilipat (4 bagian terbuka), bar mini 80px di kolom persen penting, tanda teks tanpa emoji */
+#v-e,#v-k{max-width:880px}
+#v-e table.ev,#v-k table.kl{width:auto;max-width:100%}
+#v-e .evs .ev{margin:8px 0}
+.evtop>.evs{margin-bottom:18px}
+.evgl{margin:4px 0 14px;padding:8px 12px;border:1px solid var(--ln);border-radius:10px;font-size:12px;color:var(--teks2);line-height:1.6}
+.evgl b{color:var(--teks)}
+.evg{display:grid;grid-template-columns:minmax(0,1fr);gap:0 16px}
+details.evf{border-top:1px solid var(--ln);min-width:0}
+details.evf>summary{cursor:pointer;list-style:none;display:flex;align-items:baseline;gap:8px;min-height:44px;padding:11px 0;box-sizing:border-box;font-size:14px;font-weight:600;color:var(--teks)}
+details.evf>summary::-webkit-details-marker{display:none}
+details.evf>summary::before{content:"›";font:600 16px var(--mono);color:var(--teks3);width:12px;flex:none;transition:transform .15s}
+details.evf[open]>summary::before{transform:rotate(90deg)}
+details.evf>summary small{font-weight:400;color:var(--teks3);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+details.evf>.evfb{padding:0 0 14px}
+details.evf #health>h2:first-child,details.evf #rek-box>.evs:first-child>h2:first-child{display:none}
+.tg{display:inline-block;font:600 10.5px var(--mono);letter-spacing:.05em;padding:1px 6px;border-radius:5px;border:1px solid currentColor;vertical-align:1px;white-space:nowrap}
+.tg.ok{color:var(--aksen)}.tg.cek{color:var(--kuning)}.tg.bad{color:var(--merah)}.tg.inf{color:var(--teks2);border-color:var(--ln3)}
+.mb{display:inline-block;width:80px;height:6px;border-radius:3px;background:var(--jalur);vertical-align:middle;margin-left:8px;overflow:hidden}
+.mb>i{display:block;height:100%;background:var(--sekunder)}.mb.ok>i{background:var(--aksen)}
+.klall{display:none}
+.klv .dp{color:var(--teks2)}   /* kontras di baris live (terang-siang) */
+@media(max-width:600px){
+  table.ev.stk,table.ev.stk tbody,table.ev.stk tr,table.ev.stk td{display:block;width:auto}
+  table.ev.stk tr.hd{display:none}
+  table.ev.stk tr{padding:8px 10px;border-top:1px solid var(--ln)}table.ev.stk tr:first-child{border-top:0}
+  table.ev.stk{max-width:100%!important;min-width:0!important}
+  table.ev.stk td{border:0!important;padding:0!important;text-align:left!important;white-space:normal!important}
+  table.ev.stk td:first-child{font-weight:600;color:var(--teks)!important;margin-bottom:2px}
+  table.ev.stk td:not(:first-child){display:inline;font-size:12px}
+  table.ev.stk td:not(:first-child)::before{content:attr(data-l) ": ";color:var(--teks3)}
+  table.ev.stk td:not(:first-child)::after{content:" · ";color:var(--teks3)}table.ev.stk td:last-child::after{content:""}
+  table.ev.stk .mb{width:48px}
+  details.evf>summary{flex-wrap:wrap;row-gap:2px}details.evf>summary small{flex-basis:100%;padding-left:20px;white-space:normal}
+  .klw:not(.all) table.kl .kx{display:none}.klall{display:inline-block;margin:0 0 6px}
+  .klw table.kl{width:100%}.klw:not(.all) table.kl td.t{max-width:104px}
+}
+#rk-print .p-m .p-ic{width:auto;min-width:44px;font:600 9px var(--mono);letter-spacing:.04em;color:var(--teks3);text-align:left}
 /* V78 (Tahap 4 Gaya C): Match Center — kepala ringkas + label kartu, tab 1 baris menempel, Analisa dilipat, tanda teks (tanpa emoji), tabel ditumpuk */
 .mchd{gap:8px;margin:6px 0 8px}.mchd>div{min-width:0}.mchd img,.jpanel .mchd img{width:40px;height:40px;margin:0 auto 4px}
 .mchd b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mchd>div:nth-child(2){max-width:118px}   /* jam boleh 2 baris agar nama tim muat */.mchd .bs,.jpanel .mchd .bs{font-size:24px}
@@ -609,7 +648,7 @@ table.kl td b{font-family:var(--mono)}
 <div class="hdr">
   <div class="logo">
     <div class="logo-icon">⚽</div>
-    Bola Live <span style="color:var(--mut);font-weight:400;margin-left:2px">V78</span>
+    Bola Live <span style="color:var(--mut);font-weight:400;margin-left:2px">V79</span>
     <button id="hd-dot" class="hdot" data-hd="1" title="Kesehatan data" aria-label="Kesehatan data" hidden></button>
   </div>
   <div class="nvb">
@@ -931,8 +970,8 @@ function card_0(x,rank){
     +(x.src==="BSD"?' <span class="tag l2" title="Peluang dari model BSD (machine learning)">BSD</span>':x.src==="HL"?' <span class="tag l3" title="'+(x.p&&x.p.engine==="poisson"?"Prediksi model Poisson + Elo Bola Live":"Data dan prediksi dari Highlightly")+'">'+(x.p&&x.p.engine==="poisson"?"Model BL":"Highlightly")+'</span>':x.src?' <span class="tag l1">komunitas</span>':"")+(x.lim?' <span class="tag l1">terbatas</span>':"")+tierTag(x)
     +'<span class="tme">'+stt(x)+'</span>'+wBtn(x)+'</div>'+fsRow(x)
     +'<div class="tm"><div><div class="n">'+cr(x.home.crest)+'<span class="nm">'+tpN(x.hid,x.lid,esc(x.home.name))+'</span></div>'+ttag(x,x.home)+'<div class="s">'+(x.home.pos?(x.status==="FT"?"kini ":"")+"#"+x.home.pos+", "+x.home.pts+" poin":"")+'</div></div>'+mid(x)+'<div class="r"><div class="n">'+'<span class="nm">'+tpN(x.aid,x.lid,esc(x.away.name))+'</span>'+cr(x.away.crest)+'</div>'+ttag(x,x.away)+'<div class="s">'+(x.away.pos?(x.status==="FT"?"kini ":"")+"#"+x.away.pos+", "+x.away.pts+" poin":"")+'</div></div></div>'
-    +pb(x)+'<div class="ft2"><span style="font-size:12px">'+(drawTop(x)?'Berimbang: <b>seri</b> paling mungkin':(isOpen(x)?openTxt(x):'Condong ke <b title="'+esc(pkD(x).name)+'">'+esc(shortNm(pkD(x).name))+'</b>'))+resTag(x)+(!drawTop(x)&&conflict(x)?' <span class="tag l1" title="Sebagian besar indikator menunjuk ke lawan">indikator berlawanan</span>':"")+'</span>'+cfTag(x)+'</div>'+riskLine(x)+drawRisk(x)+whyLine(x)+blLine(x)+mixLine(x)+pinLine(x)+(S.st==="FAV"?favLine(x):"")+cardDet(x)
-    +valTag(x)+'</div>'
+    +pb(x)+'<div class="ft2"><span style="font-size:12px">'+(drawTop(x)?'Berimbang: <b>seri</b> paling mungkin':(isOpen(x)?openTxt(x):'Condong ke <b title="'+esc(pkD(x).name)+'">'+esc(shortNm(pkD(x).name))+'</b>'))+resTag(x)+(!drawTop(x)&&conflict(x)?' <span class="tag l1" title="Sebagian besar indikator menunjuk ke lawan">indikator berlawanan</span>':"")+'</span>'+cfTag(x)+'</div>'+riskLine(x)+drawRisk(x)+whyLine(x)+blLine(x)+(S.st==="FAV"?favLine(x):"")+cardDet(x)
+    +'</div>'
 }
 
 
@@ -954,15 +993,31 @@ function lab3(x){var f=x&&x.status==="NS"?favOf(x):null;if(!f)return null;var i=
   if(h2Bad(x,i))notes.push("H2H kurang bagus");
   if(v&&v.warn)v.warn.forEach(function(t){if(!/absen belum tersedia/.test(t))notes.push(t)});
   return{k:k,why:why,notes:notes,f:f,i:i}}
+/* V79: bar mini (80px) untuk kolom persen penting; tanda teks (tanpa emoji) */
+function mbar(p,ok){var v=Math.max(0,Math.min(100,+p||0));return'<span class="mb'+(ok?' ok':'')+'" aria-hidden="true"><i style="width:'+v.toFixed(0)+'%"></i></span>'}
+function tgHtml(k,t){return'<span class="tg '+k+'">'+t+'</span>'}
+/* V79: satu angka pemain absen di semua bagian. Sumber: daftar absen BSD — ringkasan di data jadwal (6 nama pertama + jumlah lengkap nh/na)
+   dan detail laga (daftar lengkap). Nama digabung tanpa dobel; jumlah = yang terbesar dari gabungan nama dan jumlah lengkap ringkasan. */
+function absInfo(x,d){var UN=d&&d.lineups&&d.lineups.unavailable_players,ab=x&&x.ab||{},k=x&&x.bl&&x.bl.k||[0,0];
+  var key=function(t){return String(t||"").toLowerCase().replace(/[^0-9a-z\u00c0-\u024f]/g,"")};
+  var side=function(i){var U=UN&&UN[i?"away":"home"]||[],S=(i?ab.a:ab.h)||[],sn=i?ab.na:ab.nh,L=[],seen={};
+    var add=function(n,t,r){var q=key(n);if(!q||seen[q])return;seen[q]=1;L.push([n,t,r||""])};
+    U.forEach(function(u){add(u.short_name||u.name,u.status==="suspended"?"s":u.status==="doubtful"?"d":"i",u.reason&&!/^unknown$/i.test(u.reason)?String(u.reason).replace(/ Injury$/i,"").toLowerCase():"")});
+    S.forEach(function(z){add(z[0],z[1])});
+    var n=Math.max(L.length,+sn||0);return{L:L,n:n,du:U.length,ds:sn==null?S.length:+sn}};
+  var A=[side(0),side(1)],hasU=!!(UN&&((UN.home||[]).length||(UN.away||[]).length)),hasS=!!((ab.h||[]).length||(ab.a||[]).length||ab.nh||ab.na);
+  var beda=hasU&&hasS&&A.some(function(q){return q.du!==q.ds});
+  return{s:A,k:k,has:hasU||hasS,src:hasU&&hasS?(beda?"gabungan":"detail"):hasU?"detail":hasS?"ringkas":null}}
+function absNm(q,max,why){max=max||6;var t=q.L.slice(0,max).map(function(z){return esc(z[0])+(z[1]==="s"?" (skors)":z[1]==="d"?" (ragu)":why&&z[2]?" ("+esc(z[2])+")":"")}),m=q.n-Math.min(q.L.length,max);return t.join(", ")+(m>0?" dan "+m+" lainnya":"")}
+function absSrc(I){return I&&I.has?'<small class="abs-src">sumber: daftar absen BSD'+(I.src==="gabungan"?" (ringkasan jadwal + detail laga, digabung)":I.src==="ringkas"?" (ringkasan jadwal)":" (detail laga)")+'</small>':""}
 /* V78: label untuk kepala Match Center & kesimpulan — sumber sama dengan label kartu (lab3 / kategori abu-abu) */
 var LB3T={layak:"Lolos semua cek Favorit terverifikasi",hati:"Favorit yang belum lolos semua cek",jangan:"Favorit palsu: diunggulkan, tapi form jelek"};
 function catLb(ck){return ck&&CFN[ck]?'<span class="lb3 k-cat" title="Kategori peluang laga ini (bukan Favorit)">'+CFN[ck][0].toUpperCase()+'</span>':""}
 function mcLab(x){if(!x||x.status!=="NS")return null;var L=lab3(x);if(L)return{k:L.k,L:L,html:lbHtml(L.k,LB3T[L.k])};var ck=cfK(x);return ck?{k:"cat",ck:ck,html:catLb(ck)}:null}
 /* pemain absen: kuning "perlu dicek" + jumlah & nama; tidak pernah merah. Data kosong: teks samar. */
-function absMC(x,d,nm){var UN=d&&d.lineups&&d.lineups.unavailable_players,ab=x.ab||{},k=x.bl&&x.bl.k||[0,0];
-  var L=[0,1].map(function(i){var U=UN&&UN[i?"away":"home"];return U&&U.length?U.map(function(u){return(u.short_name||u.name)+(u.status==="suspended"?" (skors)":"")}):((i?ab.a:ab.h)||[]).map(function(z){return z[0]+(z[1]==="s"?" (skors)":"")})});
-  if(!L[0].length&&!L[1].length)return'<span class="mut">Data pemain absen belum tersedia</span>';
-  return'<span class="lb3 k-hati" title="Pemain absen tidak menurunkan label; cek dulu sebelum memakai">PERLU DICEK</span><b>Pemain absen:</b> '+[0,1].map(function(i){var a=L[i];return"<b>"+esc(nm[i])+"</b> "+(a.length?a.length+(k[i]?" ("+k[i]+" inti)":"")+": "+esc(a.slice(0,6).join(", "))+(a.length>6?" dan "+(a.length-6)+" lainnya":""):"tidak ada pemain absen")}).join(" · ")}
+function absMC(x,d,nm){var I=absInfo(x,d),k=I.k;
+  if(!I.has||!(I.s[0].n+I.s[1].n))return'<span class="mut">Data pemain absen belum tersedia</span>';
+  return'<span class="lb3 k-hati" title="Pemain absen tidak menurunkan label; cek dulu sebelum memakai">PERLU DICEK</span><b>Pemain absen:</b> '+[0,1].map(function(i){var q=I.s[i];return"<b>"+esc(nm[i])+"</b> "+(q.n?q.n+(k[i]?" ("+k[i]+" inti)":"")+": "+absNm(q,6):"tidak ada pemain absen")}).join(" · ")+" "+absSrc(I)}
 function lbHtml(k,t){return'<span class="lb3 k-'+k+'"'+(t?' title="'+esc(t)+'"':'')+'>'+(LB3[k]||esc(k))+'</span>'}
 function ringHtml(m){var p=Math.max(0,Math.min(100,Math.round(m)));return'<svg class="rg" viewBox="0 0 44 44" role="img" aria-label="Peluang menang '+p+' persen"><circle class="rgt" cx="22" cy="22" r="18"></circle><circle class="rgv" cx="22" cy="22" r="18" stroke-dasharray="'+(p*1.131).toFixed(1)+' 200" transform="rotate(-90 22 22)"></circle><text x="22" y="26">'+p+'%</text></svg>'}
 function form5Box(g,nm){if(!g)return"";return'<span class="frm fb" title="5 laga terakhir '+esc(nm)+' (terbaru di kiri)">'+g.map(function(r){var c=r[4]>r[5]?"W":r[4]===r[5]?"D":"L";return'<i class="'+c+'">'+(c==="W"?"M":c==="D"?"S":"K")+'</i>'}).join("")+'</span>'}
@@ -970,7 +1025,7 @@ function h2Short(x,i,nm){var H=h2Last(x,null);if(!H.length)return"";var R=h2Rec(
 function noEmo(t){return String(t||"").replace(/[\u{1F300}-\u{1FAFF}☀-➿]️?\s*/gu,"")}
 /* V76: teks pemain absen dibedakan — ada daftar / data ada tapi tim ini nihil / data belum tersedia (huruf samar) */
 function absTxt(own,other){return own&&own.length?null:(other&&other.length?"Tidak ada pemain absen":'<span class="mut">Data pemain absen belum tersedia</span>')}
-function absLine2(x){var b=x.ab||{},h=b.h||[],a=b.a||[],t=function(L,O,nm){var z=absTxt(L,O);return"<b>"+esc(nm)+"</b>: "+(z||L.length+" absen ("+esc(L.slice(0,3).map(function(q){return q[0]}).join(", "))+(L.length>3?", …":"")+")")};
+function absLine2(x){var I=absInfo(x,null),t=function(q,o,nm){if(!I.has)return"<b>"+esc(nm)+"</b>: "+'<span class="mut">Data pemain absen belum tersedia</span>';return"<b>"+esc(nm)+"</b>: "+(q.n?q.n+" absen ("+absNm(q,3)+")":"Tidak ada pemain absen")},h=I.s[0],a=I.s[1];   /* V79: jumlah lengkap, bukan 6 nama pertama */
   return'<div class="acl abs">'+t(h,a,x.home.name)+" · "+t(a,h,x.away.name)+'</div>'}
 function fsNote(x){var r=fsRow(x);if(!r)return"";r=noEmo(r).replace(/Tengah musim( · )?/,"");return/<div class="fsr">\s*<\/div>/.test(r)||/<div class="fsr">\s*$/.test(r)?"":r}
 function cardNS(x,rank){var q=preP(x)||{h:0,d:0,a:0},L=lab3(x),home=L?L.f.s===0:q.h>=q.a,pick=home?x.home:x.away,opp=home?x.away:x.home,i=home?0:1,m=home?q.h:q.a,   /* cincin = angka sisi pilihan di bar (sama dengan bar) */
@@ -978,14 +1033,14 @@ function cardNS(x,rank){var q=preP(x)||{h:0,d:0,a:0},L=lab3(x),home=L?L.f.s===0:
   ck=L?null:cfK(x),why=L?L.why:(drawTop(x)?"seri paling mungkin":(x.why&&x.why[0]?x.why[0]:"")),
   lb=L?lbHtml(L.k,{layak:"Lolos semua cek Favorit terverifikasi",hati:"Favorit yang belum lolos semua cek",jangan:"Favorit palsu: diunggulkan, tapi form jelek"}[L.k]):(ck?'<span class="lb3 k-cat" title="Kategori peluang laga ini (bukan Favorit)">'+CFN[ck][0].toUpperCase()+'</span>':''),
   notes=L&&L.notes.length?'<div class="cnx">'+L.notes.map(function(t){return'<span>'+esc(t)+'</span>'}).join("")+'</div>':"",ri=rank!=null?rank-1:99;
-  var det=[x.src==="BSD"?'<span class="tag l1">Sumber: BSD</span>':x.src==="HL"?'<span class="tag l1">Sumber: '+(x.p&&x.p.engine==="poisson"?"Model BL":"Highlightly")+'</span>':"",tierTag(x),fsNote(x),noEmo(riskLine(x)),noEmo(drawRisk(x)),whyLine(x),blLine(x),mixLine(x),pinLine(x),L?absLine2(x):""].join("");
+  var det=[x.src==="BSD"?'<span class="tag l1">Sumber: BSD</span>':x.src==="HL"?'<span class="tag l1">Sumber: '+(x.p&&x.p.engine==="poisson"?"Model BL":"Highlightly")+'</span>':"",tierTag(x),fsNote(x),noEmo(riskLine(x)),noEmo(drawRisk(x)),whyLine(x),blLine(x),L?absLine2(x):""].join("");
   return'<div class="c cc cn f-'+(L?L.k:"0")+(String(MC.id)===String(x.eid)?" sel":"")+'"'+(x.eid?' data-mc="'+x.eid+'" role="button" tabindex="0" aria-label="Buka Match Center '+esc(x.home.name)+' vs '+esc(x.away.name)+'"':"")+'>'
     +'<div class="cnh"><span class="cnl">'+(rank?'<span class="rk '+rkClass(ri)+'">#'+rank+'</span> ':'')+cr(x.lgc,"lgc")+lgName(x)+'</span><span class="cntm" title="'+esc(stt(x).replace(/<[^>]+>/g,""))+'">'+tf.format(new Date(x.utc))+' WITA</span>'+wBtn(x)+'</div>'
     +'<div class="cnm">'+ringHtml(m)+'<div class="cnp"><div class="cnn nm">'+tpN(home?x.hid:x.aid,x.lid,'<span title="'+esc(pick.name)+'">'+esc(shortNm(pick.name))+'</span>')+'</div><div class="cno">vs '+tpN(home?x.aid:x.hid,x.lid,'<span title="'+esc(opp.name)+'">'+esc(shortNm(opp.name))+'</span>')+' · '+(home?"kandang":"tandang")+'</div>'+(why?'<div class="cnw">'+esc(why)+'</div>':'')+'</div>'+lb+'</div>'
     +pb(x)
     +'<div class="cnf">'+form5Box(f5Of(x,i),pick.name)+h2Short(x,i,pick.name)+'</div>'+notes
     +(S.st==="FAV"&&L?'<div class="cng"><span class="cnv">tidak kalah <b class="fv">'+Math.round(L.f.v)+'%</b></span>'+gbBtn(x,L.f.w,pick.name)+'</div>':'')
-    +cardDet(x,det)+valTag(x)+'</div>'}
+    +cardDet(x,det)+'</div>'}
 
 function row_0(x){
   if(x.np)return rowNp(x);
@@ -1051,22 +1106,53 @@ function bsdEvalHtml(e){
   h+='<p class="cap">Dua ukuran berbeda, keduanya dari peluang yang dicatat sebelum kickoff. <b>Hasil paling mungkin</b>: hasil (menang/seri/kalah) dengan peluang tertinggi sama dengan hasil akhir; dipakai untuk akurasi, Brier, dan log loss di halaman ini. <b>Tanda ✓ Tepat</b> di kartu, laporan pagi, dan rekam jejak: laga terbuka (peluang menang tertinggi di bawah 45%) dinilai &quot;tidak kalah&quot;, seri paling mungkin dinilai seri, selain itu arah tebakan; hasil seri saat tebakan condong ke satu tim ditandai ~ Imbang. Karena aturannya berbeda, angka keduanya bisa berbeda.</p>';
   var d=e.acc-e.homeAcc;h+='<p class="'+(d>se?"good":"warn")+'">Dari '+e.n+' laga, BSD tepat '+pc(e.acc)+' vs patokan '+pc(e.homeAcc)+'. '+(m?(e.brier<m.brier?"Brier BSD lebih baik dari harga pasar.":"Harga pasar masih lebih akurat dari BSD."):"")+' Selisih di bawah ±'+se.toFixed(0)+' poin belum bisa dibedakan dari kebetulan.</p>';
   h+='<table class="ev"><tr><th>Pasar</th><th>Laga</th><th>Akurasi</th></tr><tr><td>1X2 (BSD)</td><td>'+e.n+'</td><td>'+pc(e.acc)+'</td></tr>'+(m?'<tr><td>1X2 (favorit pasar)</td><td>'+m.n+'</td><td>'+pc(m.acc)+'</td></tr>':"")+(e.ou?'<tr><td>Over/under 2,5</td><td>'+e.ou.n+'</td><td>'+pc(e.ou.acc)+'</td></tr>':"")+(e.bt?'<tr><td>Kedua tim cetak gol</td><td>'+e.bt.n+'</td><td>'+pc(e.bt.acc)+'</td></tr>':"")+'</table>';
-  if(v&&v.bets&&!NEUTRAL)h+='<h2>Simulasi value bet</h2><p class="sm">Taruhan 1 unit tiap kali value positif (peluang BSD × odds terbaik > 1): <b>'+v.bets+'</b> taruhan, hasil <b>'+(v.profit>=0?"+":"")+v.profit+' unit</b>, ROI <b>'+pc(v.roi)+'</b>.</p><p class="cv">Simulasi memakai odds terbaik yang tercatat sebelum kickoff. Hasil masa lalu tidak menjamin hasil berikutnya.</p>';
+  /* V79: simulasi nilai dihapus */
   h+=mktHtml(m)+segHtml(e.seg,"catatan langsung");   /* V29b */
   h+='<h2>Kalibrasi</h2>'+ctab(e.calib);
   var L=Object.keys(e.byLeague||{}).sort(function(a,b){return e.byLeague[b].n-e.byLeague[a].n});
-  if(L.length)h+='<h2>Per liga (min. 5 laga)</h2><div class="ov"><table class="ev"><tr><th>Liga</th><th>Laga</th><th>Akurasi</th><th>Selalu tuan rumah</th><th>Brier</th>'+(NEUTRAL?'':'<th>ROI value</th>')+'</tr>'+L.map(function(k){var q=e.byLeague[k];return'<tr><td>'+esc(lgLabel(k))+'</td><td>'+q.n+'</td><td>'+pc(q.acc)+'</td><td>'+pc(q.homeAcc)+'</td><td>'+f3(q.brier)+'</td>'+(NEUTRAL?'':'<td>'+(q.value&&q.value.bets?pc(q.value.roi):"-")+'</td>')+'</tr>'}).join("")+'</table></div>';
+  if(L.length)h+='<h2>Per liga (min. 5 laga)</h2><div class="ov"><table class="ev"><tr><th>Liga</th><th>Laga</th><th>Akurasi</th><th>Selalu tuan rumah</th><th>Brier</th></tr>'+L.map(function(k){var q=e.byLeague[k];return'<tr><td>'+esc(lgLabel(k))+'</td><td>'+q.n+'</td><td>'+pc(q.acc)+mbar(q.acc)+'</td><td>'+pc(q.homeAcc)+'</td><td>'+f3(q.brier)+'</td></tr>'}).join("")+'</table></div>';
   return h+'<p class="cap">Diperbarui '+tf.format(new Date(e.updated))+' WITA.</p></div>'
 }
+/* V79 (Tahap 5): Evaluasi diringkas — 4 bagian terbuka di atas (Rapor Favorit, Label di kartu, Rekap harian, Akurasi prediksi BSD),
+   bagian lain dilipat (2 kolom di layar lebar), Kesehatan data paling bawah. Isi tidak dihapus. Tabel >4 kolom ditumpuk di HP. */
+var EVOPEN=[/^Rapor Favorit/,/^Label di kartu/,/^Rekap harian/,/^Akurasi prediksi BSD/];
+var EVGL='<div><b>Brier</b>: ketepatan peluang; makin kecil, makin tepat (0 = sempurna).</div><div><b>Log loss</b>: makin kecil, makin tepat; tebakan yakin yang ternyata salah dihukum berat.</div><div><b>RPS</b>: seperti Brier, tetapi memperhitungkan urutan menang–seri–kalah; makin kecil, makin tepat.</div><div><b>Kalibrasi</b>: apakah peluang 70% memang terjadi sekitar 7 dari 10 kali.</div><div><b>xG</b>: jumlah peluang gol yang wajar dari kualitas tembakan.</div><div><b>Galat baku</b>: ukuran kebetulan; selisih di atas 2–3× galat baku dianggap nyata, bukan kebetulan.</div>';
+function evTitle(h){var c=h.cloneNode(true),sm=c.querySelector("small"),st=sm?sm.textContent:"";if(sm)sm.parentNode.removeChild(sm);[].forEach.call(c.querySelectorAll(".tg"),function(t){t.parentNode.removeChild(t)});return{t:c.textContent.replace(/\s+/g," ").trim(),s:st.replace(/\s+/g," ").trim()}}
+function evDet(t,sm,nodes){var d=document.createElement("details");d.className="evf";var s2=document.createElement("summary");s2.innerHTML=esc(t)+(sm?' <small>'+esc(sm)+'</small>':'');d.appendChild(s2);var b=document.createElement("div");b.className="evfb";nodes.forEach(function(n){b.appendChild(n)});d.appendChild(b);return d}
+function evHealthSum(){var d=document.getElementById("hd-det");if(!d)return;var st=HL0&&HL0.checks?hdStatus(HL0,Date.now()):null;d.querySelector("summary").innerHTML="Kesehatan data"+(st?" "+hdIcon(st):"")}
+function evFold(root){if(!root||!root.children||root.getAttribute("data-fold"))return;root.setAttribute("data-fold","1");
+  var top=[],fold=[],hb=null;
+  [].slice.call(root.children).forEach(function(c){
+    if(c.id==="health-box"){hb=c;return}
+    if(c.id==="rek-box"){fold.push(evDet("Rekam jejak prediksi per laga","dicatat sebelum kick-off · dampak line-up resmi",[c]));return}
+    var segs=[],cur=null,pre=[];
+    [].slice.call(c.childNodes).forEach(function(n){if(n.nodeType===1&&n.tagName==="H2"){cur={h:n,n:[]};segs.push(cur)}else if(cur)cur.n.push(n);else pre.push(n)});
+    if(!segs.length){if(c.textContent.trim())fold.push(evDet("Lainnya","",[c]));return}
+    var first=evTitle(segs[0].h).t;
+    segs.forEach(function(g,ix){var T=evTitle(g.h),oi=-1;EVOPEN.forEach(function(r,i){if(oi<0&&r.test(T.t))oi=i});var body=(ix===0?pre:[]).concat(g.n);
+      if(oi>=0&&!top[oi]){var w=document.createElement("div");w.className="evs";w.appendChild(g.h);body.forEach(function(n){w.appendChild(n)});top[oi]=w}
+      else fold.push(evDet(T.t,T.s||(ix>0?first:""),body))})});
+  while(root.firstChild)root.removeChild(root.firstChild);
+  var t=document.createElement("div");t.className="evtop";top.forEach(function(w){if(w)t.appendChild(w)});root.appendChild(t);
+  var gl=document.createElement("div");gl.className="evgl";gl.innerHTML='<b>Istilah</b>'+EVGL;root.appendChild(gl);
+  var g=document.createElement("div");g.className="evg";fold.forEach(function(d){g.appendChild(d)});
+  if(hb){var d=evDet("Kesehatan data","",[hb]);d.id="hd-det";g.appendChild(d)}root.appendChild(g);evHealthSum();tblStack(root)}
+/* tabel >4 kolom: label kolom ditempel di tiap sel (data-l) agar bisa ditumpuk di HP (CSS ≤600px) */
+function tblStack(root){if(!root||!root.querySelectorAll)return;[].forEach.call(root.querySelectorAll("table.ev"),function(t){if(t.getAttribute("data-stk"))return;t.setAttribute("data-stk","1");
+  var rows=[].slice.call(t.rows||[]);if(!rows.length)return;var hd=[];for(var i=0;i<rows.length;i++){if([].every.call(rows[i].cells,function(c){return c.tagName==="TH"}))hd.push(rows[i]);else break}
+  var ncol=0;rows.forEach(function(r){var n=0;[].forEach.call(r.cells,function(c){n+=c.colSpan||1});if(n>ncol)ncol=n});if(ncol<=4||!hd.length)return;
+  var grid=[];hd.forEach(function(r,ri){grid[ri]=grid[ri]||[];var j=0;[].forEach.call(r.cells,function(c){while(grid[ri][j]!==undefined)j++;var tx=c.textContent.replace(/[↓↑]/g,"").trim();
+    for(var a=0;a<(c.rowSpan||1);a++){grid[ri+a]=grid[ri+a]||[];for(var b=0;b<(c.colSpan||1);b++)grid[ri+a][j+b]=tx}j+=c.colSpan||1})});
+  var lab=[];for(var j=0;j<ncol;j++){var parts=[];grid.forEach(function(g){var v=g&&g[j];if(v&&parts.indexOf(v)<0)parts.push(v)});lab[j]=parts.join(" · ")}
+  hd.forEach(function(r){r.classList.add("hd")});t.classList.add("stk");
+  rows.slice(hd.length).forEach(function(r){var j2=0;[].forEach.call(r.cells,function(c){c.setAttribute("data-l",lab[j2]||"");j2+=c.colSpan||1})})})}
 function loadEval(){var gj=function(f){return fetch(f,NC).then(function(r){return r.ok?r.json():null}).catch(function(){return null})};
-  Promise.all([gj("bsd-backtest.json"),gj("bsd-eval.json"),gj("model-bl.json"),gj("uji-fase.json")]).then(function(a){if(a[3])FSU=a[3];if(a[0]){BT=a[0];draw()}if(a[1])EV=a[1];if(a[2])MBL=a[2];$("#v-e").innerHTML='<div id="health-box">'+healthHtml(HL0)+'</div>'+rekapHtml(a[1]&&a[1].rk)+favRaporHtml(a[1]&&a[1].rk)+fsuHtml(a[3])+missHtml(a[1]&&a[1].miss)+'<div id="rek-box"></div>'+btHtml(a[0])+mblHtml(a[2],a[1]&&a[1].bl)+tblHtml(a[2])+facHtml(a[2])+xcHtml(a[0])+trapHtml(a[0])+relHtml(a[0])+bsdEvalHtml(a[1])+mvHtml(a[1]&&a[1].move)+rkHtml(a[1]&&a[1].risk);rekLoad();hdLoad(function(){var hb=$("#health-box");if(hb)hb.innerHTML=healthHtml(HL0)})})}
+  Promise.all([gj("bsd-backtest.json"),gj("bsd-eval.json"),gj("model-bl.json"),gj("uji-fase.json")]).then(function(a){if(a[3])FSU=a[3];if(a[0]){BT=a[0];draw()}if(a[1])EV=a[1];if(a[2])MBL=a[2];$("#v-e").innerHTML='<div id="health-box">'+healthHtml(HL0)+'</div>'+rekapHtml(a[1]&&a[1].rk)+favRaporHtml(a[1]&&a[1].rk)+fsuHtml(a[3])+missHtml(a[1]&&a[1].miss)+'<div id="rek-box"></div>'+btHtml(a[0])+mblHtml(a[2],a[1]&&a[1].bl)+tblHtml(a[2])+facHtml(a[2])+xcHtml(a[0])+trapHtml(a[0])+relHtml(a[0])+bsdEvalHtml(a[1])+mvHtml(a[1]&&a[1].move)+rkHtml(a[1]&&a[1].risk);var ve=$("#v-e");ve.removeAttribute("data-fold");evFold(ve);rekLoad();hdLoad(function(){var hb=$("#health-box");if(hb){hb.innerHTML=healthHtml(HL0);tblStack(hb)}evHealthSum()})})}
 /* V13.4: pergerakan harga Pinnacle (buka -> terkini/tutup) */
 function dvg(o){if(!o||o.length!==3||!o.every(function(x){return x>1}))return null;var q=o.map(function(x){return 1/x}),t=q[0]+q[1]+q[2];return q.map(function(x){return x/t*100})}
 function pinMove(x){var a=x&&x.pin&&dvg(x.pin.o),b=x&&x.pin&&dvg(x.pin.c);if(!a||!b)return null;var d=b.map(function(v,i){return v-a[i]}),k=0;
   for(var i=1;i<3;i++)if(Math.abs(d[i])>Math.abs(d[k]))k=i;return{k:k,a:a[k],b:b[k],d:d[k]}}
-function pinLine(x){if(NEUTRAL)return"";if(x.status!=="NS")return"";var m=pinMove(x);if(!m||Math.abs(m.d)<3)return"";
-  var nm=m.k===0?x.home.name:m.k===2?x.away.name:"Seri",up=m.d>0;
-  return'<div class="acl pmv" title="Peluang tersirat dari harga Pinnacle, margin bandar dibuang. Harga buka vs harga terkini.">Pasar '+(up?"makin yakin":"mulai ragu")+' <b>'+esc(nm)+'</b> '+Math.round(m.a)+'% → <b class="'+(up?"up":"dn")+'">'+Math.round(m.b)+'%</b></div>'}
+/* V79: pinLine dihapus (kode nilai/odds yang sudah tersembunyi) */
 function mvHtml(v){
   if(!v)return"";var h='<div class="evs"><h2>Pergerakan harga pasar <small>Pinnacle · harga buka vs harga menjelang kickoff</small></h2>';
   if(!v.n||v.n<30)return h+'<p class="cap">Data masih dikumpulkan: '+(v.n||0)+' laga sudah dinilai, '+(v.pending||0)+' laga menunggu hasil. Penilaian ditampilkan setelah 30 laga, dan baru cukup bisa dipercaya sekitar 300 laga.</p></div>';
@@ -1183,7 +1269,7 @@ function favRaporHtml(R){if(!R||!R.days)return"";var D2=R.days.filter(function(d
   if(H.length){var n=0,w=0,all=[];H.forEach(function(r){n+=r[1];w+=r[2];if(r[2]===r[1])all.push(r)});
     h+='<p class="cap"><b>'+H.length+' hari terakhir:</b> menang <b>'+w+'/'+n+'</b> ('+Math.round(w/n*100)+'%) · <b>'+all.length+' hari tembus semua</b>'+(all.length?': '+all.map(function(r){return dLabel(r[0])+' ('+r[2]+'/'+r[1]+')'}).join(", "):'')+'</p>';
     h+='<details class="why"><summary>Rekap per hari</summary><div class="ov"><table class="ev"><tr><th style="text-align:left">Hari</th><th>Menang</th><th></th></tr>'+H.map(function(r){
-      return'<tr><td style="text-align:left">'+dLabel(r[0])+'</td><td>'+r[2]+'/'+r[1]+'</td><td>'+(r[2]===r[1]?'<span class="favok">tembus semua</span>':Math.round(r[2]/r[1]*100)+'%')+'</td></tr>'}).join("")+'</table></div></details>'}
+      return'<tr><td style="text-align:left">'+dLabel(r[0])+'</td><td>'+r[2]+'/'+r[1]+'</td><td>'+(r[2]===r[1]?'<span class="favok">tembus semua</span>':Math.round(r[2]/r[1]*100)+'%')+mbar(r[2]/r[1]*100,1)+'</td></tr>'}).join("")+'</table></div></details>'}
   D2.forEach(function(D,i){var f=D.fv,nm=function(m){return m[5]===0?m[1]:m[2]},W=winOf(f);
     h+='<details class="why"'+(i===0?" open":"")+' style="margin-top:8px"><summary><b>'+dLabel(D.d)+'</b> · menang '+W+'/'+f.n+(W===f.n?' <span class="favok">tembus semua</span>':' ('+Math.round(W/f.n*100)+'%)')+'</summary>';
     h+='<div class="ov"><table class="ev rkm"><tr><th style="text-align:left">Favorit</th><th>Peluang</th><th>Skor</th><th></th></tr>'+f.m.map(function(m){var ok=won(m),dr=m[3]===m[4];
@@ -1212,9 +1298,7 @@ function drawRisk(x){var R=MBL&&MBL.drw&&MBL.drw.rule;if(!R||!R.pass||!actOn("dr
   if(!(Math.max(b.h,b.a)<R.th&&b.d>=R.dm&&(!p||p.d>=R.dm-2)))return"";
   return'<div class="acl dr">⚖️ <b>Rawan seri:</b> pada uji mundur, laga seberimbang ini berakhir seri '+pc(R.test.draw)+' (rata-rata semua laga '+pc(R.test.base)+(R.test.bsdD!=null?'; BSD sendiri sudah memperkirakan ±'+pc(R.test.bsdD):'')+').</div>'}   /* V35c: jujur soal tambahan di atas BSD */
 function riskLine(x){var r=riskOf(x);if(!r.length)return"";return'<div class="acl rsk'+(r.length>1?" hi":"")+'">'+(r.length>1?"⚠ Rawan meleset":"⚠ Waspada")+': '+r.join(", ")+'</div>'}
-function mixLine(x){if(NEUTRAL)return"";var m=EV&&EV.move&&EV.move.mix;if(!m||!m.ok||x.status!=="NS"||!x.p||x.np)return"";var mk=x.pin&&dvg(x.pin.c);if(!mk)return"";
-  var w=m.w,q=[x.p.h,x.p.d,x.p.a].map(function(v,i){return w*v+(1-w)*mk[i]}),t=q[0]+q[1]+q[2];q=q.map(function(v){return Math.round(v/t*100)});
-  return'<div class="acl mix" title="Gabungan BSD '+Math.round(w*100)+'% + pasar Pinnacle '+Math.round((1-w)*100)+'%, bobot dipilih dari '+m.n+' laga yang sudah selesai">Gabungan BSD+pasar: <b>'+q[0]+'</b> / '+q[1]+' / <b>'+q[2]+'</b></div>'}
+/* V79: mixLine dihapus (kode nilai/odds yang sudah tersembunyi) */
 function rkHtml(R){
   var c0=BT&&BT.calib&&BT.calib.filter(function(c){return c.lo===0&&c.n})[0];
   var h='<div class="evs"><h2>Indikator risiko <small>seberapa sering BSD tepat pada laga yang ditandai</small></h2>'+(c0?'<p>Dari uji mundur '+BT.n.toLocaleString("id-ID")+' laga: saat peluang tertinggi BSD di bawah 40% (tanda "hampir sama"), tebakannya hanya tepat <b>'+pc(c0.hit)+'</b>, dibanding '+pc(BT.acc)+' untuk semua laga.</p>':"");
@@ -1381,7 +1465,7 @@ function hdStatus(H,now){if(!H||!H.checks)return null;var s=H.status||"ok",ag=hd
   ag.forEach(function(a){if(a.f==="all.json"&&w(a.st)>w(s))s=a.st});return s}
 var HDN={"all.json":"Data jadwal & prediksi","model-bl.json":"Model BL (dilatih)","bsd-backtest.json":"Uji mundur BSD","teams.json":"Ringkasan tim","pf.json":"Performa pemain","laporan.json":"Laporan pagi","rekam-index.json":"Rekam jejak","bsd-eval.json":"Evaluasi langsung"};
 function hdAgeTxt(h){if(h==null)return"tidak ada";if(h<1)return Math.max(1,Math.round(h*60))+" menit lalu";if(h<48)return Math.round(h)+" jam lalu";return Math.round(h/24)+" hari lalu"}
-function hdIcon(st){return st==="bad"?"🔴":st==="warn"?"🟡":st==="info"?"ℹ️":"🟢"}
+function hdIcon(st){return st==="bad"?tgHtml("bad","MASALAH"):st==="warn"?tgHtml("cek","PERLU CEK"):st==="info"?tgHtml("inf","INFO"):tgHtml("ok","OK")}   /* V79: tanda teks, tanpa emoji */
 function healthHtml(H,now){if(!H||!H.checks)return'<div class="evs" id="health"><h2>Kesehatan data</h2><p class="cap">Ringkasan kesehatan data belum tersedia.</p></div>';now=now||Date.now();
   var st=hdStatus(H,now),lab={ok:"Data lengkap dan terbaru",warn:"Ada keterbatasan data",bad:"Ada masalah data"}[st];
   var h='<div class="evs" id="health"><h2>'+hdIcon(st)+' Kesehatan data <small>'+lab+' · diperiksa '+hdAgeTxt((now-Date.parse(H.updated))/36e5)+'</small></h2>';
@@ -1454,7 +1538,7 @@ function luImpactHtml(rows){var X=luImpact(rows);if(!X.n)return"";var f3=functio
   h+=' Model BL berubah ≥5 poin setelah line-up resmi di '+X.big+' laga.</p>';
   if(c.n)h+='<p class="cap">Laga selesai dengan kedua potret: '+c.n+'. Brier Model BL <b>sebelum '+f3(c.b0/c.n)+'</b> vs <b>sesudah line-up '+f3(c.b1/c.n)+'</b> (lebih kecil = lebih tepat); sesudah lebih tepat di '+c.w+' laga, lebih buruk di '+c.l+'.'+(X.bs.n?' BSD: '+f3(X.bs.b0/X.bs.n)+' → '+f3(X.bs.b1/X.bs.n)+'.':'')+(c.n<200?' <b>Sampel masih kecil</b> — belum bisa disimpulkan; dipantau terus.':(c.b1<c.b0?' Angka sesudah line-up lebih tepat.':' Angka sesudah line-up tidak lebih tepat.'))+'</p>';
   return h+'</div>'}
-function rekDraw(){var b=$("#rek-box");if(b)b.innerHTML=rekHtml()+(RK.rows?luImpactHtml(RK.rows):"")}
+function rekDraw(){var b=$("#rek-box");if(b){b.innerHTML=rekHtml()+(RK.rows?luImpactHtml(RK.rows):"");tblStack(b)}}
 function rekMonth(){RK.rows=null;rekDraw();if(!RK.m)return;var m=RK.m;fj("rekam-"+m+".json").then(function(j){if(RK.m===m){RK.rows=j&&j.rows||[];RK.pg=0;rekDraw()}},function(){if(RK.m===m){RK.rows=[];rekDraw()}})}
 function rekLoad(){if(RK.idx){if(RK.rows)rekDraw();else rekMonth();return}rekDraw();fj("rekam-index.json").then(function(j){RK.idx=j&&j.months?j:{months:[]};if(!RK.m&&RK.idx.months.length){var cm=new Date(Date.now()+8*36e5).toISOString().slice(0,7),ms=RK.idx.months.map(function(q){return q.m}).filter(function(m){return m<=cm});RK.m=ms.length?ms[ms.length-1]:RK.idx.months[0].m}rekMonth()   /* V55c: bawaan = bulan berjalan (WITA), bukan bulan terjauh di jadwal */},function(){RK.idx={months:[]};rekDraw()})}
 document.addEventListener("change",function(e){var k=e.target&&e.target.dataset&&e.target.dataset.rkf;if(!k)return;if(k==="m"){RK.m=e.target.value;rekMonth();return}RK.f[k]=e.target.value;RK.pg=0;rekDraw()});
@@ -1487,26 +1571,26 @@ function prPos(L,id){if(!L||!realTbl(L.name))return null;var G=[];if(!L.grouped&
 function prForm(f){var s=f&&f.overall&&f.overall.form;if(!s)return null;s=String(s).slice(0,5);var T={W:"M",D:"S",L:"K"};return'<span class="p-fm">'+s.split("").map(function(c){return T[c]?'<span class="p-'+c+'">'+T[c]+'</span>':esc(c)}).join("")+'</span>'+(s.length===5?" ("+ptsOf(s)+" poin)":"")}
 function prMk(x,d,L){var q=preP(x),nm=[x.home.name,x.away.name],li=[],pk=q.h>=q.a?0:2,dr=drawTop(x);
   li.push('<span class="p-bar"><i class="p-h" style="width:'+q.h+'%"></i><i class="p-d" style="width:'+q.d+'%"></i><i class="p-a" style="width:'+q.a+'%"></i></span><span class="p-ph">'+esc(shortNm(nm[0]))+' '+Math.round(q.h)+'%</span> · <span class="p-pd">Seri '+Math.round(q.d)+'%</span> · <span class="p-pa">'+esc(shortNm(nm[1]))+' '+Math.round(q.a)+'%</span>');
-  var sc=sc3(x,d&&d.pred&&d.pred.markets);li.push('<span class="p-ic">⚽</span>'+(dr?'Berimbang, <b>seri</b> paling mungkin. ':isOpen(x)?'Laga terbuka: '+openTxt(x)+'. ':'<b>'+esc(nm[pk===0?0:1])+'</b> diunggulkan. ')+(sc&&sc!=="-"?'Skor paling mungkin: '+sc+'.':''));
-  var ou=x.p&&x.p.ou,bt=x.p&&x.p.bt;if(ou!=null||bt!=null)li.push('<span class="p-ic">🥅</span>'+(ou!=null?'Lebih dari 2,5 gol: <b>'+Math.round(ou)+'%</b>':'')+(ou!=null&&bt!=null?' · ':'')+(bt!=null?'Kedua tim mencetak gol: <b>'+Math.round(bt)+'%</b>':''));
+  var sc=sc3(x,d&&d.pred&&d.pred.markets);li.push('<span class="p-ic">SKOR</span>'+(dr?'Berimbang, <b>seri</b> paling mungkin. ':isOpen(x)?'Laga terbuka: '+openTxt(x)+'. ':'<b>'+esc(nm[pk===0?0:1])+'</b> diunggulkan. ')+(sc&&sc!=="-"?'Skor paling mungkin: '+sc+'.':''));
+  var ou=x.p&&x.p.ou,bt=x.p&&x.p.bt;if(ou!=null||bt!=null)li.push('<span class="p-ic">GOL</span>'+(ou!=null?'Lebih dari 2,5 gol: <b>'+Math.round(ou)+'%</b>':'')+(ou!=null&&bt!=null?' · ':'')+(bt!=null?'Kedua tim mencetak gol: <b>'+Math.round(bt)+'%</b>':''));
   var fm=d&&d.form,fh=fm&&prForm(fm.home),fa=fm&&prForm(fm.away),ph=prPos(L,x.hid),pa=prPos(L,x.aid);
   var sd=function(n,f,p){return esc(shortNm(n))+(f?' '+f:'')+(p?(f?' · klasemen #':' #')+p.p+' dari '+p.n+(p.g?' (grup)':''):'')};
-  if(fh||fa||ph||pa)li.push('<span class="p-ic">📈</span>'+(fh||fa?'Form 5 laga: ':'Klasemen: ')+sd(nm[0],fh,ph)+' &nbsp;|&nbsp; '+sd(nm[1],fa,pa));
-  var H=d&&d.h2h;if(H&&H.total_matches)li.push('<span class="p-ic">🤝</span>H2H '+H.total_matches+' laga: '+esc(shortNm(nm[0]))+' menang '+H.home_wins+', seri '+H.draws+', '+esc(shortNm(nm[1]))+' menang '+H.away_wins+'.');
+  if(fh||fa||ph||pa)li.push('<span class="p-ic">FORM</span>'+(fh||fa?'Form 5 laga: ':'Klasemen: ')+sd(nm[0],fh,ph)+' &nbsp;|&nbsp; '+sd(nm[1],fa,pa));
+  var H=d&&d.h2h;if(H&&H.total_matches)li.push('<span class="p-ic">H2H</span>H2H '+H.total_matches+' laga: '+esc(shortNm(nm[0]))+' menang '+H.home_wins+', seri '+H.draws+', '+esc(shortNm(nm[1]))+' menang '+H.away_wins+'.');
   var b=x.bl,ls=d&&d.lineups&&d.lineups.lineup_status,res=ls==="confirmed"||(b&&(b.src==="xi"||b.lsrc==="xi"));
   var mi=b&&b.mi,ab=x.ab,abs=function(k,n){var core=mi&&mi[k]&&mi[k].length?mi[k]:null,all=ab&&ab[k==="0"||k===0?"h":"a"];if(core)return esc(shortNm(n))+': '+core.slice(0,4).map(esc).join(", ")+(core.length>4?" dll":"")+' <small>(inti)</small>';if(all&&all.length)return esc(shortNm(n))+': '+all.length+' pemain'+(all.length<=3?' ('+all.map(function(z){return esc(z[0])}).join(", ")+')':'');return""};
-  if(x.status==="NS"){var a0=abs(0,nm[0]),a1=abs(1,nm[1]);li.push('<span class="p-ic">👥</span>Line-up: <b'+(res?' class="p-ok2"':'')+'>'+(res?'resmi':'masih perkiraan')+'</b>'+(a0||a1?' · Absen — '+[a0,a1].filter(Boolean).join(' &nbsp;|&nbsp; '):''))}
-  if(b&&x.status==="NS"){var qb=[b.h,b.d,b.a],kb=qb.indexOf(Math.max.apply(null,qb)),kp=[q.h,q.d,q.a].indexOf(Math.max(q.h,q.d,q.a));li.push('<span class="p-ic">🤖</span>'+(kb===kp?'Model BL <b class="p-ok2">sepakat</b> ('+Math.round(qb[kb])+'%).':'Model BL <b class="p-no2">berbeda</b>: condong ke '+(kb===1?"seri":esc(shortNm(nm[kb===0?0:1])))+' ('+Math.round(qb[kb])+'%).'))}
-  if(x.why&&x.why.length&&x.status==="NS")li.push('<span class="p-ic">📝</span>'+x.why.map(esc).join(" · ")+'.');
-  var r=riskOf(x),wl=r.length?'<div class="p-l p-w"><b>⚠ Waspada:</b> '+r.join("; ")+'.</div>':'';
+  if(x.status==="NS"){var a0=abs(0,nm[0]),a1=abs(1,nm[1]);li.push('<span class="p-ic">ABSEN</span>Line-up: <b'+(res?' class="p-ok2"':'')+'>'+(res?'resmi':'masih perkiraan')+'</b>'+(a0||a1?' · Absen — '+[a0,a1].filter(Boolean).join(' &nbsp;|&nbsp; '):''))}
+  if(b&&x.status==="NS"){var qb=[b.h,b.d,b.a],kb=qb.indexOf(Math.max.apply(null,qb)),kp=[q.h,q.d,q.a].indexOf(Math.max(q.h,q.d,q.a));li.push('<span class="p-ic">MODEL</span>'+(kb===kp?'Model BL <b class="p-ok2">sepakat</b> ('+Math.round(qb[kb])+'%).':'Model BL <b class="p-no2">berbeda</b>: condong ke '+(kb===1?"seri":esc(shortNm(nm[kb===0?0:1])))+' ('+Math.round(qb[kb])+'%).'))}
+  if(x.why&&x.why.length&&x.status==="NS")li.push('<span class="p-ic">CATATAN</span>'+x.why.map(esc).join(" · ")+'.');
+  var r=riskOf(x),wl=r.length?'<div class="p-l p-w"><b>Waspada:</b> '+r.join("; ")+'.</div>':'';
   var st=x.status==="LIVE"?'<b style="color:#d23b3b">● LIVE '+rkSt(x)+'</b>'+(rkSc(x)?' · <b>'+rkSc(x)+'</b>':''):x.status==="FT"?'Selesai '+(rkSc(x)||"")+' '+resTag(x):prDay(x.utc)+' WITA';
   var k=prKey(x);return'<div class="p-m k-'+k+'"><div class="p-h"><span>'+esc(lgLabel(x.league||"",x.lc))+(x.rl?' · '+esc(rlId(x.rl)):'')+'</span><span>'+st+'</span></div><div class="p-t">'+esc(nm[0])+' vs '+esc(nm[1])+' <span class="p-lab k-'+k+'">'+CFN[k][0]+'</span></div>'+li.map(function(t){return'<div class="p-l">'+t+'</div>'}).join("")+wl+'</div>'}
 function prHtml(R,DX,LG,now){var dt=new Date(R.td+"T12:00:00Z"),d2=new Date(dt.getTime()+864e5),lab=prLab(),A=R.A,F=R.F,all=A.concat(F),T=new Intl.DateTimeFormat("id-ID",{timeZone:TZ,hour:"2-digit",minute:"2-digit"});
   var nRes=A.filter(function(x){var d=DX[x.eid],b=x.bl;return x.status==="NS"&&((d&&d.lineups&&d.lineups.lineup_status==="confirmed")||(b&&(b.src==="xi"||b.lsrc==="xi")))}).length,nNS=A.filter(function(x){return x.status==="NS"}).length;
   var cnt=function(k){return A.filter(function(x){return prKey(x)===k}).length};
-  var h='<div class="p-hd"><div><h1>Rangkuman <span>Bola Live</span></h1><p class="p-sub"><b>'+DN[dt.getUTCDay()]+' '+dt.getUTCDate()+' '+MN[dt.getUTCMonth()]+' 06.00 – '+DN[d2.getUTCDay()]+' '+d2.getUTCDate()+' '+MN[d2.getUTCMonth()]+' '+d2.getUTCFullYear()+' 06.00 WITA</b> · '+all.length+' laga · data per '+DN[new Date(now+8*36e5).getUTCDay()]+' '+T.format(new Date(now))+' WITA'+(D&&D.allInfo&&D.allInfo.updated?' (diperbarui '+T.format(new Date(D.allInfo.updated))+')':'')+'</p></div><div class="p-ball">⚽</div></div>'
+  var h='<div class="p-hd"><div><h1>Rangkuman <span>Bola Live</span></h1><p class="p-sub"><b>'+DN[dt.getUTCDay()]+' '+dt.getUTCDate()+' '+MN[dt.getUTCMonth()]+' 06.00 – '+DN[d2.getUTCDay()]+' '+d2.getUTCDate()+' '+MN[d2.getUTCMonth()]+' '+d2.getUTCFullYear()+' 06.00 WITA</b> · '+all.length+' laga · data per '+DN[new Date(now+8*36e5).getUTCDay()]+' '+T.format(new Date(now))+' WITA'+(D&&D.allInfo&&D.allInfo.updated?' (diperbarui '+T.format(new Date(D.allInfo.updated))+')':'')+'</p></div></div>'
    +'<div class="p-kpi"><div><b>'+all.length+'</b> laga hari bola ini</div><div class="k-jelas"><b>'+cnt("jelas")+'</b> Unggul jelas</div><div class="k-cukup"><b>'+cnt("cukup")+'</b> Cukup</div><div class="k-terbuka"><b>'+cnt("terbuka")+'</b> Terbuka</div><div><b>'+nRes+'/'+nNS+'</b> line-up resmi</div></div>';
-  h+='<div class="p-key"><div class="p-kt">📖 Cara membaca</div>'
+  h+='<div class="p-key"><div class="p-kt">Cara membaca</div>'
    +'<div><b>Peluang M / S / K</b> = perkiraan BSD bahwa tim tuan rumah menang / seri / kalah, dibuat sebelum laga. Batang: gelap = tuan rumah, abu terang = seri, abu = tamu.</div>'
    +['jelas','cukup','terbuka'].map(function(k){var L=lab[k];return'<div><b>'+CFN[k][0]+'</b> ('+(k==="jelas"?"unggulan ≥ 60%":k==="cukup"?"unggulan 45–59%":"unggulan < 45%")+')'+(L?': dari '+L.n.toLocaleString("id-ID")+' laga uji mundur kategori ini, unggulannya menang <b>'+Math.round(L.hit)+'%</b>.':'.')+(k==="terbuka"?' Karena tidak ada yang jelas unggul, yang ditulis peluang <b>tidak kalah</b> (menang atau seri).':'')+'</div>'}).join("")
    +'<div><b>Skor paling mungkin</b> = 3 skor teratas dari perkiraan gol (Model BL); tiap skor biasanya hanya 8–15%, jadi skor tepat memang sulit.</div>'
@@ -1515,15 +1599,15 @@ function prHtml(R,DX,LG,now){var dt=new Date(R.td+"T12:00:00Z"),d2=new Date(dt.g
    +'<div>Perkiraan statistik, bukan jaminan hasil. Rata-rata BSD tepat sekitar '+(BT&&BT.acc?Math.round(BT.acc):53)+'% di uji mundur '+(BT&&BT.n?BT.n.toLocaleString("id-ID")+' laga':'')+'.</div></div>';
   // tabel jadwal urut jam
   var S=all.slice().sort(function(a,b){return a.utc.localeCompare(b.utc)});
-  h+='<h2>🗓️ Jadwal ringkas (urut jam kick-off)</h2><table><tr><th>Jam</th><th>Liga</th><th>Laga</th><th>Condong ke</th><th class="p-n">M / S / K</th><th>Label</th></tr>';
+  h+='<h2>Jadwal ringkas (urut jam kick-off)</h2><table><tr><th>Jam</th><th>Liga</th><th>Laga</th><th>Condong ke</th><th class="p-n">M / S / K</th><th>Label</th></tr>';
   var lastD="";S.forEach(function(x){var q=preP(x),dd=prDay(x.utc).split(" ")[0];if(dd!==lastD){lastD=dd;h+='<tr class="p-day"><td colspan="6">'+({Min:"Minggu",Sen:"Senin",Sel:"Selasa",Rab:"Rabu",Kam:"Kamis",Jum:"Jumat",Sab:"Sabtu"}[dd])+'</td></tr>'}
     var cond=drawTop(x)?'seri':isOpen(x)?esc(shortNm(pkD(x).name))+' tidak kalah':esc(shortNm(pkD(x).name));
     h+='<tr><td>'+prDay(x.utc).split(" ")[1]+(x.status==="LIVE"?' <span class="p-lv">● LIVE</span>':x.status==="FT"?' <small>selesai '+esc(rkSc(x))+'</small>':'')+'</td><td>'+esc(lgLabel(x.league||"",x.lc))+'</td><td>'+esc(x.home.name)+' – '+esc(x.away.name)+'</td><td>'+cond+'</td><td class="p-n">'+Math.round(q.h)+' / '+Math.round(q.d)+' / '+Math.round(q.a)+'</td><td><span class="p-chip k-'+prKey(x)+'">'+CFN[prKey(x)][0]+'</span></td></tr>'});
   h+='</table>';
   // detail per label
   var GI={jelas:"Unggulan punya peluang menang 60% atau lebih. Paling layak dipegang, tetapi tetap sekitar 3 dari 10 laga seperti ini tidak dimenangkan unggulan.",cukup:"Unggulan ada, tetapi selisihnya tidak besar. Kira-kira separuh laga seperti ini dimenangkan unggulan.",terbuka:"Tidak ada tim yang jelas unggul; seri dan kejutan sering terjadi. Lebih masuk akal dibaca sebagai peluang tidak kalah."};
-  ["jelas","cukup","terbuka"].forEach(function(k){var L=A.filter(function(x){return prKey(x)===k});if(!L.length)return;var cs=L.map(function(x){return prMk(x,DX[x.eid],LG[x.lid])});h+='<div class="p-grp"><h2 class="k-'+k+'">'+({jelas:"🟢 ",cukup:"🟡 ",terbuka:"⚪ "}[k])+CFN[k][0]+' ('+L.length+' laga)</h2><p class="p-gi">'+GI[k]+'</p>'+cs[0]+'</div>'+cs.slice(1).join("")});   /* judul tidak tertinggal sendirian di bawah halaman */
-  if(F.length){var ok=F.filter(function(x){return/Tepat/.test(resTag(x))}).length;var fc=F.map(function(x){return prMk(x,DX[x.eid],LG[x.lid])});h+='<div class="p-grp"><h2 class="k-ft">🏁 Sudah selesai ('+F.length+' laga · '+ok+' tepat)</h2>'+fc[0]+'</div>'+fc.slice(1).join("")}
+  ["jelas","cukup","terbuka"].forEach(function(k){var L=A.filter(function(x){return prKey(x)===k});if(!L.length)return;var cs=L.map(function(x){return prMk(x,DX[x.eid],LG[x.lid])});h+='<div class="p-grp"><h2 class="k-'+k+'">'+CFN[k][0]+' ('+L.length+' laga)</h2><p class="p-gi">'+GI[k]+'</p>'+cs[0]+'</div>'+cs.slice(1).join("")});   /* judul tidak tertinggal sendirian di bawah halaman */
+  if(F.length){var ok=F.filter(function(x){return/Tepat/.test(resTag(x))}).length;var fc=F.map(function(x){return prMk(x,DX[x.eid],LG[x.lid])});h+='<div class="p-grp"><h2 class="k-ft">Sudah selesai ('+F.length+' laga · '+ok+' tepat)</h2>'+fc[0]+'</div>'+fc.slice(1).join("")}
   h+='<div class="p-ft">Sumber: prediksi & statistik BSD (sports.bzzoiro.com), Model BL, Highlightly untuk liga Asia Tenggara. Angka bisa berubah setelah line-up resmi keluar (±1 jam sebelum kick-off). Dicetak dari rizkandetroit.github.io/bola-live.</div>';
   return h}
 function prFetch(list,done){var out={},lg={},q=list.filter(function(x){return x.eid}).slice(),lids={},n=0,fin=false;list.forEach(function(x){if(x.lid!=null&&realTbl(x.league))lids[x.lid]=1});
@@ -1603,7 +1687,7 @@ function rekapHtml(R){if(!R||!R.days||!R.days.length)return"";
     h+='<details class="why"'+(i===0?" open":"")+' style="margin-top:8px"><summary><b>'+dLabel(D.d)+'</b> · '+D.bsd[0]+' laga · BSD '+rkPct(D.bsd)+' · Model BL '+rkPct(D.bl)+(D.sk&&D.sk[0]?' · Gabungan '+rkPct(D.sk):'')+'</summary>';
     h+='<div class="ov"><table class="ev"><tr><th style="text-align:left">Liga</th><th>Laga</th><th>BSD benar</th><th>Model BL benar</th>'+(D.sk&&D.sk[0]?'<th>Gabungan benar</th>':'')+'</tr>'+D.lg.map(function(g){
       var f=function(n,k){return n?k+"/"+n:"–"};return'<tr><td style="text-align:left">'+esc(lgLabel(g[0]))+'</td><td>'+g[1]+'</td><td>'+f(g[1],g[2])+'</td><td>'+f(g[3],g[4])+'</td>'+(D.sk&&D.sk[0]?'<td>'+f(g[5],g[6])+'</td>':'')+'</tr>'}).join("")+'</table></div>';
-    if(D.m&&D.m.length){var ic=function(p,o){return p==null?'<span class="cap">–</span>':p===o?"✅":"❌"},nm=["1","X","2"];
+    if(D.m&&D.m.length){var ic=function(p,o){return p==null?'<span class="cap">–</span>':p===o?'<span class="evt eg" style="margin:0">tepat</span>':'<span class="evt er" style="margin:0">meleset</span>'},nm=["1","X","2"];
       h+='<details style="margin-top:6px"><summary class="cap">Lihat '+D.m.length+' laga</summary><div class="ov"><table class="ev rkm"><tr><th style="text-align:left">Laga</th><th>Skor</th><th>BSD</th><th>Model BL</th>'+(D.sk&&D.sk[0]?'<th>Gabungan</th>':'')+'</tr>'+D.m.map(function(m){var o=m[3]>m[4]?0:m[3]===m[4]?1:2;
         return'<tr><td style="text-align:left">'+esc(m[1])+' – '+esc(m[2])+'<br><span class="cap">'+esc(lgLabel(m[0]))+'</span></td><td>'+m[3]+'-'+m[4]+'</td><td>'+(m[5]!=null?nm[m[5]]+" ":"")+ic(m[5],o)+'</td><td>'+(m[6]!=null?nm[m[6]]+" ":"")+ic(m[6],o)+'</td>'+(D.sk&&D.sk[0]?'<td>'+(m[7]!=null?nm[m[7]]+" ":"")+ic(m[7],o)+'</td>':'')+'</tr>'}).join("")+'</table></div><p class="cap">1 = tuan rumah menang, X = seri, 2 = tamu menang.</p></details>'}
     h+='</details>'});
@@ -1626,7 +1710,7 @@ function mktHtml(m){if(!m||!m.n||m.rps==null||m.bsdRps==null)return"";
   return'<p class="cap">Dibanding pasar paling tajam (Pinnacle, '+m.n+' laga yang sama): BSD tepat '+pc(m.bsdAcc)+' vs pasar '+pc(m.acc)+'; RPS BSD '+f3(m.bsdRps)+' vs pasar '+f3(m.rps)+' ('+(m.bsdRps<=m.rps?'BSD setara atau lebih tajam':'pasar sedikit lebih tajam')+'). Harga pasar hanya dipakai sebagai pembanding, tidak ditampilkan.</p>'}
 /* V74b: akurasi per kategori label kartu (aturan baru: peluang laga ini) — arsip uji mundur & catatan langsung (dicatat sebelum kick-off) */
 function lab3Html(b,ev){var A=b&&b.cat3,V=ev&&ev.cat3;if(!A&&!V)return"";var pct=function(q,f){return q&&q.n?Math.round(q[f]/q.n*100)+"%":"-"},nn=function(q){return q&&q.n?q.n.toLocaleString("id-ID"):"0"};
-  var row=function(k,t){var a=A&&A[k],v=V&&V[k];return'<tr><td style="text-align:left">'+t+'</td><td>'+nn(a)+'</td><td><b>'+pct(a,"w")+'</b></td><td>'+pct(a,"d")+'</td><td>'+pct(a,"l")+'</td><td>'+nn(v)+'</td><td><b>'+pct(v,"w")+'</b></td><td>'+pct(v,"d")+'</td><td>'+pct(v,"l")+'</td></tr>'};
+  var row=function(k,t){var a=A&&A[k],v=V&&V[k];return'<tr><td style="text-align:left">'+t+'</td><td>'+nn(a)+'</td><td><b>'+pct(a,"w")+'</b></td><td>'+pct(a,"d")+'</td><td>'+pct(a,"l")+'</td><td>'+nn(v)+(v&&v.n&&v.n<20?' <small class="mut">sampel masih kecil</small>':'')+'</td><td><b>'+pct(v,"w")+'</b></td><td>'+pct(v,"d")+'</td><td>'+pct(v,"l")+'</td></tr>'};
   return'<h2>Label di kartu <small>aturan baru, berlaku sejak '+dLabel(LAB2_FROM)+'</small></h2><div class="ov"><table class="ev"><tr><th rowspan="2" style="text-align:left">Kategori</th><th colspan="4">Arsip uji mundur</th><th colspan="4">Catatan langsung</th></tr><tr><th>Laga</th><th>Menang</th><th>Seri</th><th>Kalah</th><th>Laga</th><th>Menang</th><th>Seri</th><th>Kalah</th></tr>'
     +row("jelas","Unggul jelas (≥60%)")+row("cukup","Cukup (45–59%)")+row("terbuka","Terbuka (<45%)")+'</table></div>'
     +'<p class="cap">Label baru berlaku sejak <b>'+dLabel(LAB2_FROM)+'</b>: kategori mengikuti peluang menang tim unggulan di laga itu. Aturan lama (sampai 10 Des 2026) memakai tingkat keunggulan BSD, angkanya masih ada di tabel "Lapisan koreksi BSD" untuk perbandingan. Menang/seri/kalah dihitung dari sisi tim unggulan, memakai peluang BSD yang tercatat sebelum kick-off. Arsip: '+(b&&b.from?df.format(new Date(b.from))+' – '+df.format(new Date(b.to)):'-')+'. Catatan langsung: laga yang kita catat sendiri sebelum kick-off'+(ev&&ev.span?' ('+df.format(new Date(ev.span.from))+' – '+df.format(new Date(ev.span.to))+')':'')+'. Filter Favorit terverifikasi tidak memakai label ini.</p>'}
@@ -1638,7 +1722,7 @@ function btHtml(b){
   if(b.calib&&b.calib.length)h+='<h2>Kalibrasi <small>apakah keyakinan model sesuai kenyataan</small></h2><div class="ov"><table class="ev"><tr><th>Keyakinan model</th><th>Laga</th><th>Rata-rata model</th><th>Kenyataan tepat</th></tr>'+b.calib.filter(function(c){return c.n}).map(function(c){var g=c.hit!=null&&c.avg!=null?c.hit-c.avg:0;return'<tr><td>'+c.lo+'–'+(c.hi>100?100:c.hi)+'%</td><td>'+c.n+'</td><td>'+pc(c.avg)+'</td><td class="'+(Math.abs(g)<=5?"good":"warn")+'">'+pc(c.hit)+'</td></tr>'}).join("")+'</table></div><p class="cap">Model yang jujur: saat ia bilang 60%, tebakannya tepat sekitar 6 dari 10 kali. Selisih lebih dari 5 poin ditandai.</p>';
   h+=lab3Html(b,EV);
   var L=Object.keys(b.byLeague||{}).map(function(k){var q=b.byLeague[k];return{k:k,q:q}}).filter(function(o){return o.q.n>=20}).sort(function(a,c){return c.q.n-a.q.n});
-  if(L.length)h+='<h2>Per liga <small>minimal 20 laga · '+L.length+' liga</small></h2><div class="ov"><table class="ev"><tr><th style="text-align:left">Liga</th><th>Laga</th><th>1X2 tepat</th><th>Tuan rumah</th><th>O/U 2,5</th><th>BTTS</th><th>Brier</th></tr>'+L.map(function(o){var q=o.q,c=btCls(q);return'<tr><td style="text-align:left">'+esc(lgLabel(o.k,C[o.k]))+(C[o.k]&&lgLabel(o.k,C[o.k])===o.k?' <small>'+esc(C[o.k])+'</small>':"")+'</td><td>'+q.n+'</td><td class="'+c+'">'+pc(q.acc)+'</td><td>'+pc(q.homeAcc)+'</td><td>'+(q.ou?pc(q.ou.acc):"-")+'</td><td>'+(q.bt?pc(q.bt.acc):"-")+'</td><td>'+f3(q.brier)+'</td></tr>'}).join("")+'</table></div><p class="cap">Hijau: tepat 55% ke atas. Merah: di bawah 45%. Liga dengan laga sedikit lebih untung-untungan.</p>';
+  if(L.length)h+='<h2>Per liga <small>minimal 20 laga · '+L.length+' liga</small></h2><div class="ov"><table class="ev"><tr><th style="text-align:left">Liga</th><th>Laga</th><th>1X2 tepat</th><th>Tuan rumah</th><th>O/U 2,5</th><th>BTTS</th><th>Brier</th></tr>'+L.map(function(o){var q=o.q,c=btCls(q);return'<tr><td style="text-align:left">'+esc(lgLabel(o.k,C[o.k]))+(C[o.k]&&lgLabel(o.k,C[o.k])===o.k?' <small>'+esc(C[o.k])+'</small>':"")+'</td><td>'+q.n+'</td><td class="'+c+'">'+pc(q.acc)+mbar(q.acc)+'</td><td>'+pc(q.homeAcc)+'</td><td>'+(q.ou?pc(q.ou.acc):"-")+'</td><td>'+(q.bt?pc(q.bt.acc):"-")+'</td><td>'+f3(q.brier)+'</td></tr>'}).join("")+'</table></div><p class="cap">Hijau: tepat 55% ke atas. Merah: di bawah 45%. Liga dengan laga sedikit lebih untung-untungan.</p>';
   return h+'<p class="cap">Diperbarui '+tf.format(new Date(b.updated))+' WITA, dihitung ulang sekali sehari.</p></div>'
 }
 function nav(v){VIEW=v;$("#v-j").hidden=v!=="j";$("#v-s").hidden=v!=="s";$("#v-k").hidden=v!=="k";$("#v-e").hidden=v!=="e";$("#v-r").hidden=v!=="r";if(v==="k")loadKl();[].forEach.call(document.querySelectorAll("#nv button"),function(b){b.className=b.dataset.n===v?"on":""});if(v==="e")loadEval();if(v==="s")renderLive();if(v==="r")renderRk()}
@@ -1682,9 +1766,8 @@ function draw(){
     +'<div class="k" title="Laga belum main dengan peluang menang tim unggulan 60% atau lebih'+(calHit(65)!=null?' (uji mundur: tebakan seperti ini benar ±'+Math.round(calHit(65))+'%)':'')+'"><b>'+strong+'</b><span>Unggulan kuat (≥60%)</span></div>'
     +'<div class="k" title="Laga belum main di tab Favorit: peluang tidak kalah ≥'+FAVMIN+'% dengan data lengkap"><b>'+nFav+'</b><span>Favorit belum main</span></div>';
   /* 14 kartu teratas: keunggulan (selisih peluang) atau value (peluang x odds - 1) */
-  open.forEach(function(x){x.val=valOf(x)});
   var hs=$("#hs");if(hs&&hs.querySelectorAll)[].forEach.call(hs.querySelectorAll("button"),function(b){b.className=b.dataset.hs===S.hs?"on":""});
-  var top=open.filter(function(x){return(!x.src||x.src==="BSD")&&(S.hs!=="value"||(x.val&&x.val.v>0))}).sort(S.hs==="value"?function(a,b){return b.val.v-a.val.v}:function(a,b){return b.edge-a.edge}).slice(0,14);
+  var top=open.filter(function(x){return!x.src||x.src==="BSD"}).sort(function(a,b){return b.edge-a.edge}).slice(0,14);
   if($("#hero"))$("#hero").innerHTML=top.map(function(x,i){return card(x,i+1)}).join("")||'<div class="em">Belum ada pertandingan yang akan tayang.</div>';
   var lgs=["Semua"].concat(Array.from(new Set(M.map(function(x){return x.league}))).sort(function(a,b){return lgFull(a,lcOf(a)).localeCompare(lgFull(b,lcOf(b)))}));
   if(lgs.indexOf(S.lg)<0)S.lg="Semua";
@@ -1755,28 +1838,10 @@ function load(){hdLoad();Promise.all([Promise.resolve(null),Promise.resolve(null
 var IMG="https://sports.bzzoiro.com/img/";
 var MC={id:null,tab:"sum",d:null},KL={idx:null,cur:null,cache:{},tm:null},SLF={st:"LIVE",lg:""};
 function o2(v){return v==null?"-":Number(v).toFixed(2).replace(".",",")}
-function oddLine(x){if(NEUTRAL)return"";
-  var o=x.odds;if(!o)return"";
-  var c=[["1",o.h],["X",o.d],["2",o.a],["O2,5",o.o25],["U2,5",o.u25],["BTTS",o.by]].filter(function(q){return q[1]});
-  if(!c.length)return"";
-  return'<div class="oddl" title="Harga terbaik antar bookmaker (BSD Football Unlimited)">'+c.map(function(q){return'<span>'+q[0]+' <b>'+o2(q[1].o)+'</b> '+esc(q[1].b||"")+'</span>'}).join("")+'</div>'
-}
-function valOf(x){ // value = peluang model x harga terbaik - 1 (positif = pasar memberi harga lebih murah dari perkiraan model)
-  if(!x||!x.odds||!x.p||x.np)return null;var best=null;
-  [["h",x.p.h,x.odds.h,x.home&&x.home.name],["d",x.p.d,x.odds.d,"Seri"],["a",x.p.a,x.odds.a,x.away&&x.away.name]].forEach(function(q){if(q[1]==null||!q[2]||q[1]<20||q[2].o>5)return;var v=q[1]/100*q[2].o-1;if(v<.02)return;if(!best||v>best.v)best={k:q[0],v:v,o:q[2].o,b:q[2].b,n:q[3],p:q[1]}});
-  return best}
-function valTag(x){if(NEUTRAL)return"";var v=x.val||valOf(x);if(!v||v.v<=0)return"";return'<div class="oddl"><span style="background:var(--ok-soft);border-color:var(--okB);color:var(--ok)" title="Peluang model '+Math.round(v.p)+'% × odds '+o2(v.o)+' ('+esc(v.b||"")+') − 1">Value <b>+'+Math.round(v.v*100)+'%</b> · '+esc(v.n||"")+' @'+o2(v.o)+'</span></div>'}
-function prow(x){
-  var o=x.odds||{},v=x.val||valOf(x),lv=x.status==="LIVE",ns=x.status==="NS",t=lv?(x.ht?"HT":x.min!=null?x.min+"\'":"LIVE"):x.status==="FT"?"FT":tf.format(new Date(x.utc));
-  var sc=function(i){return ns?"":(x.score[i]==null?"-":x.score[i])};
-  var pk=x.np?'<span class="pk mut">'+(ns?"Tanpa prediksi":lv?"Live":"Selesai")+'</span>':'<span class="pk">'+esc(pk2(x))+'</span>';
-  var ob=function(lab,q,k){return'<span class="ob'+(v&&v.k===k?" hv":"")+'"><i>'+lab+'</i><b>'+(q&&q.o?o2(q.o):"–")+'</b></span>'};
-  return'<button class="prow'+(lv?" lv":"")+(String(MC.id)===String(x.eid)?" sel":"")+'"'+(x.eid?' data-mc="'+x.eid+'"':' disabled')+'>'
-   +'<span class="pt'+(lv?" lvt":"")+'">'+t+'</span>'
-   +'<span class="ptm"><span class="pr">'+cr(x.home.crest)+'<span class="nm">'+tpN(x.hid,x.lid,esc(x.home.name))+'</span><b>'+sc(0)+'</b></span><span class="pr">'+cr(x.away.crest)+'<span class="nm">'+tpN(x.aid,x.lid,esc(x.away.name))+'</span><b>'+sc(1)+'</b></span></span>'
-   +'<span class="pp">'+(x.np?'<span class="mut" style="font-size:12px">Tanpa prediksi</span>':'<span class="pbar"><i style="width:'+x.p.h+'%;background:var(--H)"></i><i style="width:'+x.p.d+'%;background:var(--D)"></i><i style="width:'+x.p.a+'%;background:var(--A)"></i></span><span class="pnum"><span style="color:var(--hT)">'+Math.round(x.p.h)+'%</span><span>'+Math.round(x.p.d)+'%</span><span style="color:var(--aT)">'+Math.round(x.p.a)+'%</span></span>')
-   +'<span class="ogrid">'+ob("1",o.h,"h")+ob("X",o.d,"d")+ob("2",o.a,"a")+'</span></span>'
-   +'<span class="pside">'+pk+(v&&v.v>0?'<span class="vb" title="Peluang '+Math.round(v.p)+'% × odds '+o2(v.o)+' − 1">Value +'+Math.round(v.v*100)+'% · '+esc(v.k==="d"?"Seri":v.n||"")+'</span>':x.level&&!x.np?cfTag(x):"")+'</span></button>'}
+/* V79: oddLine dihapus (kode nilai/odds yang sudah tersembunyi) */
+/* V79: valOf dihapus (kode nilai/odds yang sudah tersembunyi) */
+/* V79: valTag dihapus (kode nilai/odds yang sudah tersembunyi) */
+/* V79: prow (baris odds & value, tidak dipakai) dihapus */
 function pk2(x){return x.pick==="h"?x.home.name:x.away.name}
 function scoreTxt(x){if(x.status==="NS")return"vs";var t=(x.score[0]==null?"-":x.score[0])+" - "+(x.score[1]==null?"-":x.score[1]);if(x.et)t+=' <small>(PW '+(x.score[0]+x.et[0])+'-'+(x.score[1]+x.et[1])+')</small>';if(x.pen)t+=' <small>(pen '+x.pen[0]+'-'+x.pen[1]+')</small>';return t}
 
@@ -1828,11 +1893,12 @@ function kuatTd(r){var T=tmOf(r);if(!T||T.sr==null)return'<td class="s">-</td>';
   return'<td title="Kekuatan asli menurut Model BL: peringkat '+T.sr+' dari '+T.sn+' tim di liga ini (serangan + pertahanan, sudah dikoreksi kekuatan lawan). '+(d>=3?'Lebih kuat dari posisi klasemennya.':d<=-3?'Posisi klasemen lebih tinggi dari kekuatan aslinya.':'Sesuai posisi klasemen.')+'"><span class="kq'+c+'">'+T.sr+'</span></td>'}
 function luckTd(r){var L=luckV(tmOf(r));if(!L)return'<td class="s">-</td>';var v=Math.round(L.v*10)/10,c=v>=3?" up":v<=-3?" dn":"";
   return'<td title="Dalam '+L.n+' laga ber-xG: poin nyata '+L.p+', poin wajar dari peluang yang diciptakan & kebobolan '+String(Math.round(L.x*10)/10).replace(".",",")+'. '+(v>=3?'Lebih beruntung dari permainannya — rawan turun.':v<=-3?'Kurang beruntung — permainannya lebih baik dari poinnya.':'Poin sesuai permainan.')+'"><span class="kq'+c+'">'+(v>0?"+":"")+String(v.toFixed(1)).replace(".",",")+'</span></td>'}
+function kxTd(h){return String(h).replace(/^<td( class="([^"]*)")?/,function(m,a,c){return'<td class="kx'+(c?" "+c:"")+'"'})}   /* V79: kolom yang disembunyikan di HP */
 function klTable(rows){var X=KL.tm&&rows.some(function(r){var T=tmOf(r);return T&&(T.sr!=null||luckV(T))});
-  return'<div class="ov klw"><table class="kl"><tr><th>#</th><th style="text-align:left">Tim</th><th>Poin</th><th>M</th><th>Mn</th><th>S</th><th>K</th><th>Gol</th><th>SG</th><th>xG±</th>'+(X?'<th title="Peringkat kekuatan asli menurut Model BL">Kuat</th><th title="Poin nyata dikurangi poin wajar dari xG">Faktor beruntung (xG)</th>':'')+'<th>Form</th></tr>'+rows.map(function(r){
+  return'<button class="lnk klall" data-klall>'+(KL.all?"Kolom ringkas":"Kolom lengkap")+'</button><div class="ov klw'+(KL.all?" all":"")+'"><table class="kl"><tr><th>#</th><th style="text-align:left">Tim</th><th>Poin</th><th>M</th><th class="kx">Mn</th><th class="kx">S</th><th class="kx">K</th><th class="kx">Gol</th><th>SG</th><th class="kx">xG±</th>'+(X?'<th class="kx" title="Peringkat kekuatan asli menurut Model BL">Kuat</th><th class="kx" title="Poin nyata dikurangi poin wajar dari xG">Faktor beruntung (xG)</th>':'')+'<th>Form</th></tr>'+rows.map(function(r){
     var mv=r.mv?'<small class="mv '+(r.mv>0?"up":"dn")+'" title="'+(r.mv>0?"Naik ":"Turun ")+Math.abs(r.mv)+' posisi dari klasemen resmi">'+(r.mv>0?"▲":"▼")+Math.abs(r.mv)+'</small>':"";
     var lb=r.lv?(r.lv.k==="live"?' <span class="st lv" title="Sedang bertanding vs '+esc(r.lv.vs)+'">'+esc(r.lv.s)+(r.lv.ht?" HT":r.lv.min!=null?" "+r.lv.min+"\'":"")+'</span>':' <span class="lvft" title="Selesai vs '+esc(r.lv.vs)+', belum masuk klasemen resmi">'+esc(r.lv.s)+' FT</span>'):(r.live?' <span class="st lv">live</span>':"");
-    return'<tr class="'+zoneCls(r.zone)+(r.lv?" klv":"")+'" title="'+esc(r.zone?r.zone.label:"")+'"><td>'+esc(r.position)+mv+'</td><td class="t">'+cr(r.logo||IMG+"team/"+r.team_id+"/")+'<span data-tp="'+esc(r.team_id)+'" data-tl="'+esc(KL.cur)+'" role="button" tabindex="0"><span class="fn">'+esc(r.team_name)+'</span><span class="sn" title="'+esc(r.team_name)+'">'+esc(shortNm(r.team_name))+'</span></span>'+lb+'</td><td><b>'+r.pts+'</b>'+(r.dp!=null?'<small class="dp">+'+r.dp+'</small>':"")+'</td><td>'+r.played+'</td><td>'+r.won+'</td><td>'+r.drawn+'</td><td>'+r.lost+'</td><td>'+r.gf+':'+r.ga+'</td><td>'+(r.gd>0?"+":"")+r.gd+'</td><td>'+(r.xgd==null?"-":(r.xgd>0?"+":"")+Number(r.xgd).toFixed(1).replace(".",","))+'</td>'+(X?kuatTd(r)+luckTd(r):'')+'<td>'+frm(r.form)+'</td></tr>'}).join("")+'</table></div>'
+    return'<tr class="'+zoneCls(r.zone)+(r.lv?" klv":"")+'" title="'+esc(r.zone?r.zone.label:"")+'"><td>'+esc(r.position)+mv+'</td><td class="t">'+cr(r.logo||IMG+"team/"+r.team_id+"/")+'<span data-tp="'+esc(r.team_id)+'" data-tl="'+esc(KL.cur)+'" role="button" tabindex="0"><span class="fn">'+esc(r.team_name)+'</span><span class="sn" title="'+esc(r.team_name)+'">'+esc(shortNm(r.team_name))+'</span></span>'+lb+'</td><td><b>'+r.pts+'</b>'+(r.dp!=null?'<small class="dp">+'+r.dp+'</small>':"")+'</td><td>'+r.played+'</td><td class="kx">'+r.won+'</td><td class="kx">'+r.drawn+'</td><td class="kx">'+r.lost+'</td><td class="kx">'+r.gf+':'+r.ga+'</td><td>'+(r.gd>0?"+":"")+r.gd+'</td><td class="kx">'+(r.xgd==null?"-":(r.xgd>0?"+":"")+Number(r.xgd).toFixed(1).replace(".",","))+'</td>'+(X?kxTd(kuatTd(r))+kxTd(luckTd(r)):'')+'<td>'+frm(r.form,1)+'</td></tr>'}).join("")+'</table></div>'
 }
 function legend(z){if(!z||!z.length)return"";return'<p class="cap">'+z.map(function(q){return'<span class="'+zoneCls(q)+'" style="padding-left:7px;margin-right:10px">'+esc(q.label)+' ('+q.from+'–'+q.to+')</span>'}).join("")+'</p>'}
 function topList(t,lab,unit){if(!t||!t.length)return"";return'<div><h3>'+lab+'</h3><table class="kl">'+t.slice(0,10).map(function(p){return'<tr><td>'+p.rank+'</td><td class="t">'+cr(IMG+"player/"+p.player_id+"/?sor=true&bg=transparent")+esc(p.player_name)+' <small class="s">'+esc(p.team_name||"")+'</small></td><td><b>'+p.value+'</b> '+unit+'</td></tr>'}).join("")+'</table></div>'}
@@ -1931,33 +1997,17 @@ function incHtml(inc){
     return'<div class="inc"><div class="h">'+(home?txt:"")+'</div><div class="m">'+(i.minute!=null?i.minute+(i.added_time?"+"+i.added_time:"")+"'":"")+'</div><div class="a">'+(!home?txt:"")+'</div></div>'}).join("")
 }
 function comHtml(c){if(!c||!c.length)return'<div class="em">Komentar belum tersedia.</div>';return c.map(function(l){return'<div class="com'+(l.important?" imp":"")+'"><span class="m">'+(l.minute!=null?l.minute+(l.added_time?"+"+l.added_time:"")+"'":"")+'</span> '+esc(l.text||"")+'</div>'}).join("")}
-function luSide(s,un,lab){
+function luSide(s,un,lab,nAbs){
   if(!s)return'<div><b>'+esc(lab)+'</b><div class="em">-</div></div>';
   var pl=function(p){return'<div class="p"><span class="no">'+(p.jersey_number||"")+'</span>'+cr(IMG+"player/"+p.id+"/?sor=true")+'<span>'+esc(p.name||p.short_name)+' <small class="s">'+esc(p.position||"")+'</small>'+(p.ai_score!=null&&p.ai_score<1?' <small class="s">'+Math.round(p.ai_score*100)+'%</small>':"")+'</span></div>'};
-  return'<div><b>'+esc(s.team_name||lab)+'</b> <span class="tag l2">'+esc(s.formation||"")+'</span>'+(s.confidence!=null?' <small class="s">keyakinan '+Math.round(s.confidence*(s.confidence<=1?100:1))+'%</small>':"")+(s.players||[]).map(pl).join("")+'<h3>Cadangan</h3>'+(s.substitutes||[]).map(pl).join("")+((un||[]).length?'<h3>Absen</h3>'+un.map(function(p){return'<div class="p"><span class="evt ey" style="margin:0 6px 0 0">absen</span>'+esc(p.name)+' <small class="s">'+esc(p.status||"")+' '+esc(p.reason||"")+'</small></div>'}).join(""):"")+'</div>'
+  return'<div><b>'+esc(s.team_name||lab)+'</b> <span class="tag l2">'+esc(s.formation||"")+'</span>'+(s.confidence!=null?' <small class="s">keyakinan '+Math.round(s.confidence*(s.confidence<=1?100:1))+'%</small>':"")+(s.players||[]).map(pl).join("")+'<h3>Cadangan</h3>'+(s.substitutes||[]).map(pl).join("")+((un||[]).length?'<h3>Absen ('+(nAbs!=null?nAbs:un.length)+')</h3>'+un.map(function(p){return'<div class="p"><span class="evt ey" style="margin:0 6px 0 0">absen</span>'+esc(p.name)+' <small class="s">'+esc(p.status||"")+' '+esc(p.reason||"")+'</small></div>'}).join(""):"")+'</div>'
 }
 function luHtml(l,x){if(!l||!l.lineups)return'<div class="em">Line-up belum tersedia'+(l&&l.lineup_status?" ("+esc(l.lineup_status)+")":"")+'. Prediksi AI biasanya muncul ±14 hari sebelum laga, line-up resmi ±45 menit sebelum kickoff.</div>';
-  var u=l.unavailable_players||{};return'<p class="cap">'+(l.lineup_status==="confirmed"?"Line-up resmi.":"Line-up PREDIKSI AI BSD (beta), bukan resmi.")+'</p><div class="lu">'+luSide(l.lineups.home,u.home,x?x.home.name:"")+luSide(l.lineups.away,u.away,x?x.away.name:"")+'</div>'}
-function oddsHtml(d,x){
-  var h="",o=d&&d.odds&&d.odds.odds;
-  if(x&&x.odds){h+='<h3>Harga terbaik</h3>'+oddLine(x)}
-  if(o){h+='<h3>Konsensus bookmaker</h3><div class="mcg">'+[["1",o.home_win],["X",o.draw],["2",o.away_win],["Over 1,5",o.over_15_goals],["Over 2,5",o.over_25_goals],["Over 3,5",o.over_35_goals],["Under 2,5",o.under_25_goals],["BTTS ya",o.btts_yes],["BTTS tidak",o.btts_no]].filter(function(q){return q[1]}).map(function(q){return'<div>'+q[0]+'<b>'+o2(q[1])+'</b><small class="s">'+(100/q[1]).toFixed(0)+'% tersirat</small></div>'}).join("")+'</div>'+(d.odds.update_reason?'<p class="cap">Pembaruan odds: '+esc(d.odds.update_reason)+'</p>':"")}
-  var c=!NEUTRAL&&d&&d.odds_cmp;if(c&&c.markets){var k=Object.keys(c.markets)[0];h+='<h3>Perbandingan '+(c.bookmakers_count?c.bookmakers_count+" ":"")+'bookmaker</h3>'+(c.main_lines&&c.main_lines.asian_handicap!=null?'<p class="cap">Garis utama Asian handicap: '+c.main_lines.asian_handicap+' · total gol: '+(c.main_lines.over_under_25||"-")+'</p>':"")+cmpTable(c.markets)}
-  var p=d&&d.polymarket&&d.polymarket.markets;if(p&&p.one_x_two)h+='<h3>Polymarket (pasar prediksi)</h3><div class="mcg"><div>Tuan rumah<b>'+pc1(p.one_x_two.home)+'</b></div><div>Seri<b>'+pc1(p.one_x_two.draw)+'</b></div><div>Tamu<b>'+pc1(p.one_x_two.away)+'</b></div>'+(p.btts?'<div>BTTS<b>'+pc1(p.btts.yes)+'</b></div>':"")+(p.over_under?'<div>Over 2,5<b>'+pc1(p.over_under.over_25)+'</b></div>':"")+'</div>';
-  return h||'<div class="em">Odds belum tersedia (BSD hanya odds sebelum laga).</div>'
-}
-function pc1(v){return v==null?"-":Math.round(v*100)+"%"}
-function cmpTable(mk){ // bentuk markets fleksibel: {market:{bookmaker:{outcome:odds}}} atau {market:[{bookmaker,outcome,decimal_odds}]}
-  var out="";Object.keys(mk).slice(0,4).forEach(function(m){var v=mk[m],rows={},outs={};
-    if(Array.isArray(v))v.forEach(function(r){var b=r.bookmaker_name||r.bookmaker_slug||r.bookmaker,k=(r.outcome_name||r.outcome)+(r.line!=null?" "+r.line:"");(rows[b]=rows[b]||{})[k]=r.decimal_odds||r.odds;outs[k]=1});
-    else if(v&&typeof v==="object")Object.keys(v).forEach(function(b){var r=v[b];
-      if(r&&r.bookmakers&&typeof r.bookmakers==="object"){var lab=(r.outcome_name||b);Object.keys(r.bookmakers).forEach(function(bk){var q=r.bookmakers[bk],val=q&&(q.decimal_odds||q.odds);if(typeof val==="number"){(rows[bk]=rows[bk]||{})[lab]=val;outs[lab]=1}});return}   // V19: format mentah BSD
-      if(r&&typeof r==="object"&&!Array.isArray(r)){Object.keys(r).forEach(function(k){var val=r[k];if(typeof val==="object"&&val)val=val.decimal_odds||val.odds||val.price;if(typeof val==="number"){(rows[b]=rows[b]||{})[k]=val;outs[k]=1}})}});
-    var O=Object.keys(outs).slice(0,4),B=Object.keys(rows);if(!B.length||!O.length)return;
-    var best={};O.forEach(function(k){best[k]=Math.max.apply(null,B.map(function(b){return rows[b][k]||0}))});
-    out+='<div class="ov"><table class="kl"><tr><th style="text-align:left">'+esc(m)+'</th>'+O.map(function(k){return'<th>'+esc(k)+'</th>'}).join("")+'</tr>'+B.slice(0,25).map(function(b){return'<tr><td class="t">'+esc(b)+'</td>'+O.map(function(k){var q=rows[b][k];return'<td'+(q&&q===best[k]?' style="font-weight:700;color:var(--ok)"':"")+'>'+(q?o2(q):"-")+'</td>'}).join("")+'</tr>'}).join("")+'</table></div>'});
-  return out
-}
+  var u=l.unavailable_players||{},AI=x?absInfo(x,{lineups:l}):null,ex=function(i){var U=u[i?"away":"home"]||[];if(!AI)return U;var have={};U.forEach(function(p){have[String(p.short_name||p.name||"").toLowerCase()]=1});return U.concat(AI.s[i].L.filter(function(z){return!have[String(z[0]).toLowerCase()]}).map(function(z){return{name:z[0],status:z[1]==="s"?"suspended":z[1]==="d"?"doubtful":"injured",reason:""}}))};
+  return'<p class="cap">'+(l.lineup_status==="confirmed"?"Line-up resmi.":"Line-up PREDIKSI AI BSD (beta), bukan resmi.")+'</p>'+(AI&&AI.has?'<p class="cap">Pemain absen: <b>'+esc(x.home.name)+' '+AI.s[0].n+'</b> · <b>'+esc(x.away.name)+' '+AI.s[1].n+'</b> '+absSrc(AI)+'</p>':'')+'<div class="lu">'+luSide(l.lineups.home,ex(0),x?x.home.name:"",AI&&AI.s[0].n)+luSide(l.lineups.away,ex(1),x?x.away.name:"",AI&&AI.s[1].n)+'</div>'}
+/* V79: oddsHtml dihapus (kode nilai/odds yang sudah tersembunyi) */
+
+/* V79: cmpTable dihapus (kode nilai/odds yang sudah tersembunyi) */
 function predHtml(p,x){
   if(MC.d&&MC.d.src==="HL"){var m0=p&&p.markets&&p.markets.match_result;if(!m0)return snapHtml(null,x)||'<div class="em">Belum ada prediksi untuk laga ini.</div>';
     var pkm0=(m0.prob_home>=m0.prob_away?'h':'a');return'<div class="pb pk-'+pkm0+'"><i class="h" style="width:'+m0.prob_home+'%"></i><i class="d" style="width:'+m0.prob_draw+'%"></i><i class="a" style="width:'+m0.prob_away+'%"></i></div><div class="pl pk-'+pkm0+'"><span class="h">'+esc(x.home.name)+' '+Math.round(m0.prob_home)+'%</span><span class="d">Seri '+Math.round(m0.prob_draw)+'%</span><span class="a">'+Math.round(m0.prob_away)+'% '+esc(x.away.name)+'</span></div><p class="cap">Prediksi model Highlightly · diperbarui '+(p.updated_at?df.format(new Date(p.updated_at))+" "+tf.format(new Date(p.updated_at))+" WITA":"-")+'. Perkiraan statistik, bukan jaminan.</p>'}
@@ -1991,13 +2041,12 @@ function trId(key,text,cb){
   .then(function(a){var t=a.join(" ");TR[key]={s:text.length,t:t};var ks=Object.keys(TR);if(ks.length>150)delete TR[ks[0]];try{localStorage.setItem("bltr",JSON.stringify(TR))}catch(e){}cb(t)}).catch(function(){cb(null)})
 }
 function md(t){return esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(^|\s)- /g,"<br>• ").replace(/\n+/g,"<br>")}
-function valBox(x){if(NEUTRAL)return"";var v=x&&(x.val||valOf(x));return v&&v.v>0?'<div class="vbox">Value <b>+'+Math.round(v.v*100)+'%</b> pada <b>'+esc(v.k==="d"?"Seri":v.n)+'</b> — peluang model '+Math.round(v.p)+'% × odds terbaik '+o2(v.o)+' ('+esc(v.b||"")+').</div>':""}
+/* V79: valBox dihapus (kode nilai/odds yang sudah tersembunyi) */
 function snapHtml(d,x){
   var h='',p=d&&d.pred&&d.pred.markets,mr=p&&p.match_result,ph=mr?mr.prob_home:x&&x.p&&!x.np?x.p.h:null,pd=mr?mr.prob_draw:x&&x.p?x.p.d:null,pa=mr?mr.prob_away:x&&x.p?x.p.a:null;
   if(ph!=null)h+='<div class="snap"><div class="pb pk-'+(ph>=pa?'h':'a')+'"><i class="h" style="width:'+ph+'%"></i><i class="d" style="width:'+pd+'%"></i><i class="a" style="width:'+pa+'%"></i></div><div class="pl pk-'+(ph>=pa?'h':'a')+'"><span class="h">'+esc(x.home.name)+' '+Math.round(ph)+'%</span><span class="d">Seri '+Math.round(pd)+'%</span><span class="a">'+Math.round(pa)+'% '+esc(x.away.name)+'</span></div>'
     +(p?'<div class="mcg"><div>Skor paling mungkin<b>'+sc3(x,p)+'</b></div><div>Over 2,5<b>'+((p.over_under||{}).prob_over_25==null?"-":Math.round(p.over_under.prob_over_25)+"%")+'</b></div><div>Kedua tim cetak gol<b>'+((p.btts||{}).prob_yes==null?"-":Math.round(p.btts.prob_yes)+"%")+'</b></div></div>':"")+'</div>';
-  var v=NEUTRAL?null:x&&(x.val||valOf(x));   /* V76a: mode netral — tanpa kotak harga/nilai */if(v&&v.v>0)h+='<div class="vbox">Value <b>+'+Math.round(v.v*100)+'%</b> pada <b>'+esc(v.k==="d"?"Seri":v.n)+'</b> — peluang model '+Math.round(v.p)+'% × odds terbaik '+o2(v.o)+' ('+esc(v.b||"")+').</div>';
-  if(x&&x.odds&&!NEUTRAL)h+='<h3>Odds terbaik</h3>'+oddLine(x);
+  /* V79: kotak nilai & odds terbaik dihapus (sudah tersembunyi sejak mode netral) */
   var hh=d&&d.h2h;if(hh&&hh.total_matches)h+='<h3>Head-to-head ('+hh.total_matches+' laga)</h3><div class="mcg"><div>'+esc(x.home.name)+'<b>'+hh.home_wins+' menang</b></div><div>Seri<b>'+hh.draws+'</b></div><div>'+esc(x.away.name)+'<b>'+hh.away_wins+' menang</b></div></div>';
   return h}
 function infoHtml(d,x){
@@ -2309,14 +2358,14 @@ function fsuHtml(U){if(!U||!U.A)return"";var f=function(z){return z&&z.n?z.n.toL
     h+='<p class="cap"><b>Per fase musim</b></p><div class="ov"><table class="ev"><tr><th style="text-align:left">Fase</th><th>Laga</th><th>Menang</th><th>Perkiraan</th><th>Seri</th></tr>'+Object.keys(BL).map(function(k){var x=a.ph[k];return x&&x.n?'<tr><td style="text-align:left">'+BL[k]+'</td><td>'+x.n+'</td><td>'+n1(x.win)+'%</td><td>'+n1(x.pw)+'%</td><td>'+n1(x.draw)+'%</td></tr>':""}).join("")+'</table></div>';
     h+='<p class="cap"><b>Per bulan</b> (gabungan semua musim)</p><div class="ov"><table class="ev"><tr><th style="text-align:left">Bulan</th><th>Laga</th><th>Menang</th><th>Perkiraan</th><th>Seri</th></tr>'+Object.keys(a.month).sort(function(p,q){return((+p+4)%12)-((+q+4)%12)}).map(function(k){var x=a.month[k];return'<tr><td style="text-align:left">'+BN[+k]+'</td><td>'+x.n+'</td><td>'+n1(x.win)+'%</td><td>'+n1(x.pw)+'%</td><td>'+n1(x.draw)+'%</td></tr>'}).join("")+'</table></div>';
     h+='<p class="cap"><b>Per aturan</b>: laga & % menang sebelum → sesudah aturan dipakai; "dicoret" = laga yang akan dibuang aturan itu.</p><div class="ov"><table class="ev"><tr><th style="text-align:left">Aturan</th><th>Laga</th><th>Menang</th><th>Seri</th><th>Dicoret (menang / perkiraan)</th><th>Selisih</th></tr>'+a.rules.map(function(r){var ok=r.gain!=null&&r.gain>2*r.se;
-      return'<tr><td style="text-align:left">'+esc(r.name)+'</td><td>'+r.before.n+' → '+r.after.n+'</td><td>'+n1(r.before.win)+'% → <b>'+n1(r.after.win)+'%</b></td><td>'+n1(r.before.draw)+'% → '+n1(r.after.draw)+'%</td><td>'+(r.drop.n?r.drop.n+' laga · '+n1(r.drop.win)+'% / '+n1(r.drop.pw)+'%':"-")+'</td><td>'+(r.gain==null?"-":(r.gain>0?"+":"")+n1(r.gain)+' ±'+n1(r.se)+(ok?' ✅':' <small>belum terbukti</small>'))+'</td></tr>'}).join("")+'</table></div>';
+      return'<tr><td style="text-align:left">'+esc(r.name)+'</td><td>'+r.before.n+' → '+r.after.n+'</td><td>'+n1(r.before.win)+'% → <b>'+n1(r.after.win)+'%</b></td><td>'+n1(r.before.draw)+'% → '+n1(r.after.draw)+'%</td><td>'+(r.drop.n?r.drop.n+' laga · '+n1(r.drop.win)+'% / '+n1(r.drop.pw)+'%':"-")+'</td><td>'+(r.gain==null?"-":(r.gain>0?"+":"")+n1(r.gain)+' ±'+n1(r.se)+(ok?' <span class="evt eg">terbukti</span>':' <small>belum terbukti</small>'))+'</td></tr>'}).join("")+'</table></div>';
     var t=a.tg;h+='<p class="cap"><b>Favorit palsu</b>: '+f(t.palsu)+' · bukan palsu: '+f(t.bukanPalsu)+'<br><b>Kalah ≥3 dari 5</b>: '+f(t.kalah3)+'<br><b>Motivasi akhir musim</b> — sudah aman: '+f(t.mot.aman)+' · sudah juara: '+f(t.mot.juara)+' · berjuang: '+f(t.mot.berjuang)+'</p></details>'});
   var mA=U.A&&U.A.month,mB=U.B&&U.B.month;if(mA){var ks=Object.keys(mA).sort(function(p,q){return((+p+4)%12)-((+q+4)%12)});
     h+='<details class="why"><summary><b>% seri per bulan</b> <small>(Des–Feb cenderung lebih banyak seri)</small></summary><div class="ov"><table class="ev"><tr><th style="text-align:left">Bulan</th><th>Favorit tab: seri</th><th>Laga</th><th>Menang ≥70%: seri</th><th>Laga</th></tr>'+ks.map(function(k){var a=mA[k],b=mB&&mB[k];
       return'<tr><td style="text-align:left">'+BN[+k]+'</td><td><b>'+n1(a.draw)+'%</b></td><td>'+a.n+'</td><td>'+(b&&b.n?'<b>'+n1(b.draw)+'%</b>':"-")+'</td><td>'+(b?b.n:0)+'</td></tr>'}).join("")+'</table></div><p class="cap">Rata-rata seri: favorit tab '+n1(U.A.base.draw)+'%, menang ≥70% '+n1(U.B.base.draw)+'%. Bulan dengan sedikit laga (Jun–Jul) mudah berubah-ubah.</p></details>'}
   h+=l5LiveHtml(EV&&EV.l5);
   h+=t3Html(U.t3,EV&&EV.t3);
-  return h+'<p class="cap">Diperbarui '+esc(String(U.updated||"").slice(0,10))+'. Selisih ✅ = lebih dari 2× galat baku (nyata). Aturan baru dipakai sebagai filter hanya bila ✅ dan disetujui.</p></div>'}
+  return h+'<p class="cap">Diperbarui '+esc(String(U.updated||"").slice(0,10))+'. Tanda <i>terbukti</i> = selisih lebih dari 2× galat baku (nyata, bukan kebetulan). Aturan baru dipakai sebagai filter hanya bila terbukti dan disetujui.</p></div>'}
 /* V73 (Tahap 3): aturan baru vs perkiraan model. Terbukti = arsip |selisih| > 3× galat baku & ≥30 laga DAN arah sama di live (≥30 laga);
    hanya lolos arsip = kandidat. "Setelah laga Eropa" hanya data live, dipantau sampai Maret 2027. */
 var T3N=[["seriBeruntun","Seri beruntun (favorit seri ≥2 dari 3 laga terakhir)",0],["lawanBagus","Lawan sedang bagus (tak kalah 5 laga / menang ≥4 dari 5)",1],["tandang","Favorit tandang (dibanding kandang)",2],["rawanMusim","Rawan seri Des–Feb + peluang seri model ≥25%",3],["pascaEropa","Setelah laga Eropa ≤4 hari (data live saja)",-1]];
@@ -2326,7 +2375,7 @@ function t3Html(A,Lv){if(!A&&!Lv)return"";var f=function(x){return x&&x.n?x.n+" 
   [["B","Favorit peluang menang ≥70%"],["A","Favorit tab"]].forEach(function(g){h+='<p class="cap"><b>'+g[1]+'</b></p><div class="ov"><table class="ev"><tr><th style="text-align:left">Aturan</th><th>Arsip: menang</th><th>Arsip: seri</th><th>Live: menang</th><th>Live: seri</th><th>Status</th></tr>';
     T3N.forEach(function(t){var a=A&&A[g[0]]&&t[2]>=0?A[g[0]][t[2]]:null,l=Lv&&Lv[g[0]+":"+t[0]+":ya"];var st="belum terbukti";
       if(t[2]<0)st="dipantau sampai Maret 2027";else if(a&&(a.kandidatMenang||a.kandidatSeri)){var key=a.kandidatMenang?"win":"draw",ad=a.flag[key].dif,ld=l&&l.n?(key==="win"?l.win-l.pw:l.draw-l.pd):null;
-        st=ld!=null&&l.n>=30&&(ad<0)===(ld<0)?"✅ terbukti":"kandidat (menunggu data live)"}
+        st=ld!=null&&l.n>=30&&(ad<0)===(ld<0)?'<span class="evt eg" style="margin:0">terbukti</span>':"kandidat (menunggu data live)"}
       h+='<tr><td style="text-align:left">'+t[1]+'</td><td>'+(a?f(a.flag.win):"-")+'</td><td>'+(a?f(a.flag.draw):"-")+'</td><td>'+lv(l,"win")+'</td><td>'+lv(l,"draw")+'</td><td>'+st+'</td></tr>'});h+='</table></div>'});
   return h+'</details>'}
 /* V72: pantauan live aturan "kalah ≥3 dari 5" (BSD, termasuk Eropa & piala); form dikunci sebelum kick-off */
@@ -2371,7 +2420,7 @@ function ckHtml(x,d,T,si,nm,ids){var P=MBL&&MBL.pred&&MBL.pred[x.eid],ck=P&&P.ck
   var F=d&&d.form,v2=F&&F.home&&F.away?esc(nm[0])+" di kandang: "+(rec5(F.home.home)||"-")+"<br>"+esc(nm[1])+" di tandang: "+(rec5(F.away.away)||"-"):"<small>Rekor kandang/tandang muncul setelah detail laga dimuat.</small>";
   li("2. Kandang vs tandang"+arsB("kandangTandang"),v2+'<br><small>Keunggulan kandang per liga sudah dihitung Model BL.</small>');
   // 3. cedera & skors
-  var ab=x.ab||{},k=x.bl&&x.bl.k||[0,0],c3=[0,1].map(function(i){var a=(i?ab.a:ab.h)||[];return esc(nm[i])+": "+(a.length?a.length+" absen"+(k[i]?", <b>"+k[i]+" pemain inti</b>":""):absTxt(a,(i?ab.h:ab.a)||[]))}).join(" · ")+ABN;
+  var AI=absInfo(x,d),k=AI.k,c3=AI.has?[0,1].map(function(i){var q=AI.s[i];return esc(nm[i])+": "+(q.n?q.n+" absen"+(k[i]?", <b>"+k[i]+" pemain inti</b>":""):"tidak ada pemain absen")}).join(" · ")+" "+absSrc(AI):'<span class="mut">Data pemain absen belum tersedia</span>'+ABN;   /* V79: jumlah sama dengan Ringkasan & Line-up */
   li("3. Cedera & skors"+evDone("Model BL sudah menurunkan peluang tim yang kehilangan pemain inti (koreksi pemain inti / kekuatan line-up)."),c3);
   // 4. xG & pertahanan
   var c4=[0,1].map(function(i){var t=T&&T[ids[i]],L=t&&t.luck;if(!L)return null;var b=[];if(L.n&&L.gf!=null)b.push("gol "+n1(L.gf/L.n)+" · kebobolan "+n1(L.ga/L.n));if(L.xn&&L.xgf!=null)b.push("xG "+n1(L.xgf/L.xn)+" · xGA "+n1(L.xga/L.xn));return b.length?esc(nm[i])+": "+b.join(" · ")+" per laga":null}).filter(Boolean);
@@ -2428,10 +2477,9 @@ function anHtml_0(x,d){
   // 4. pemain & jadwal
   var pi=[],lu=d&&d.lineups,conf=lu&&lu.lineup_status==="confirmed",UN=lu&&lu.unavailable_players,top=L&&L.top&&L.top.scorers||[];
   pi.push(li(conf?"<b>Line-up resmi sudah keluar.</b>":"Line-up resmi belum keluar (biasanya ±1 jam sebelum kickoff). Yang dipakai sekarang: perkiraan line-up & daftar absen."));
-  [0,1].forEach(function(i){var side=i?"away":"home",U=UN&&UN[side]||[],ab=x.ab&&(i?x.ab.a:x.ab.h)||[],k=x.bl&&x.bl.k?x.bl.k[i]:0;
-    var list=U.length?U.map(function(u){return esc(u.short_name||u.name)+(u.status==="suspended"?" (skors)":u.reason&&!/^unknown$/i.test(u.reason)?" ("+esc(String(u.reason).replace(/ Injury$/i,"").toLowerCase())+")":"")}):ab.map(function(a){return esc(a[0])+(a[1]==="s"?" (skors)":"")});
+  var AI=absInfo(x,d);[0,1].forEach(function(i){var side=i?"away":"home",U=UN&&UN[side]||[],k=x.bl&&x.bl.k?x.bl.k[i]:0,q=AI.s[i];
     var ts=top.filter(function(s){return s.team_id===ids[i]}).sort(function(a,b){return b.value-a.value})[0],tsOut=ts&&U.some(function(u){return u.id===ts.player_id});
-    var s="<b>"+esc(nm[i])+"</b>: "+(list.length?list.length+" absen — "+list.slice(0,6).join(", ")+(list.length>6?" dan "+(list.length-6)+" lainnya":""):absTxt(list,(function(){var o=i?"home":"away",U2=UN&&UN[o]||[];return U2.length?U2:(x.ab&&(i?x.ab.h:x.ab.a))||[]})()));
+    var s="<b>"+esc(nm[i])+"</b>: "+(q.n?q.n+" absen — "+absNm(q,6,1):AI.has?"tidak ada pemain absen":'<span class="mut">Data pemain absen belum tersedia</span>');
     if(k)s+=". <b>"+k+" di antaranya pemain inti</b>";
     if(tsOut)s+=". <b>Pencetak gol terbanyak tim ("+esc(ts.player_name)+", "+ts.value+" gol) tidak main</b>"+evInd("Kehilangan pencetak gol utama masuk akal melemahkan serangan; belum diuji khusus");
     else if(ts)s+=". Pencetak gol terbanyak, "+esc(ts.player_name)+" ("+ts.value+" gol), tersedia";
@@ -2510,16 +2558,16 @@ function anHtml_0(x,d){
 function drawMC(x,d,loading){
   var b=MC.panel?$("#mcp-body"):$("#mc-body");if(!x&&!d){b.innerHTML='<div class="em">Laga tidak ditemukan.</div>';return}
   x=x||{home:{name:"Tuan rumah"},away:{name:"Tamu"},score:[null,null],status:d.status,utc:d.updated};
-  var tabs=[["an","Analisa"],["sum","Ringkasan"],["pred","Prediksi"],["stats","Statistik"],["lu","Line-up"],["inc","Kejadian"],["com","Komentar"],["ps","Pemain"],["odds","Odds"],["h2h","H2H"]];
-  if(NEUTRAL){tabs=tabs.filter(function(t){return t[0]!=="odds"});if(MC.tab==="odds")MC.tab="sum"}   // V20: mode netral tanpa tab Odds
+  var tabs=[["an","Analisa"],["sum","Ringkasan"],["pred","Prediksi"],["stats","Statistik"],["lu","Line-up"],["inc","Kejadian"],["com","Komentar"],["ps","Pemain"],["h2h","H2H"]];
+  if(MC.tab==="odds")MC.tab="sum";   // V79: tab Odds dihapus (tampilan netral)
   var isHL=(d&&d.src==="HL")||(x&&x.src==="HL");if(isHL){tabs=tabs.filter(function(t){return["an","sum","pred","stats","inc"].indexOf(t[0])>=0});if(!tabs.some(function(t){return t[0]===MC.tab}))MC.tab="sum"}
   var st=x.status==="LIVE"?'<span class="st lv">'+(x.ht?"Turun minum":x.pend?(x.pendLate?"Menunggu data":"Baru mulai"):x.min!=null?x.min+"\'":"Live")+'</span>':x.status==="FT"?'<span class="st ft">Selesai</span>':df.format(new Date(x.utc))+" "+tf.format(new Date(x.utc))+" WITA";
   var h='<div class="cap">'+cr(x.lgc,"lgc")+esc(lgLabel(x.league||"",x.lc))+(x.rl?" · "+esc(rlId(x.rl)):"")+(x.eid?' '+wBtn(x,1):'')+'</div><div class="mchd"><div>'+cr(x.home.crest)+'<b'+(x.hid!=null?' data-tp="'+x.hid+'" data-tl="'+(x.lid!=null?x.lid:"")+'" role="button" tabindex="0" title="Profil tim"':'')+' title="'+esc(x.home.name)+'">'+esc(x.home.name)+'</b></div><div><div class="bs">'+scoreTxt(x)+'</div>'+st+(function(){var m=mcLab(x);return m?'<div class="mclb">'+m.html+'</div>':""})()+'</div><div>'+cr(x.away.crest)+'<b'+(x.aid!=null?' data-tp="'+x.aid+'" data-tl="'+(x.lid!=null?x.lid:"")+'" role="button" tabindex="0" title="Profil tim"':'')+' title="'+esc(x.away.name)+'">'+esc(x.away.name)+'</b></div></div>';
   h+='<div class="mctabs">'+tabs.map(function(t){return'<button data-mct="'+t[0]+'"'+(MC.tab===t[0]?' class="on"':"")+'>'+t[1]+'</button>'}).join("")+'</div>';
   var body;
   if(MC.tab==="an")body=anHtml(x,d,loading)+(!d&&loading?'<p class="cap">Memuat detail (form, H2H, absen)…</p>':!d?'<p class="cap">'+(x.status==="FT"?'Detail laga ini (xG, kejadian) belum tersimpan; dilengkapi bertahap.':'Detail form, H2H, dan daftar absen hanya disiapkan untuk laga 4 hari ke depan; analisa di atas memakai data ringkas.')+'</p>':"");
-  else if(!d)body=loading?'<div class="em">Memuat detail...</div>':'<div class="em">'+(x.status==="FT"&&x.src!=="HL"?'Detail laga ini belum tersimpan. Laga yang sudah selesai sedang dilengkapi bertahap (±100 laga per jam); coba buka lagi nanti.':x.src==="HL"?'Detail lengkap tidak tersedia untuk liga dari Highlightly.':'Detail lengkap disiapkan untuk laga live, 4 hari ke depan, dan laga yang sudah selesai.')+' Ringkasan tetap tersedia.</div>'+(MC.tab==="h2h"?h2hPanel(x):MC.tab==="pred"?snapHtml(null,x):MC.tab==="odds"&&x.odds?oddLine(x):"");
-  else body=MC.tab==="sum"?infoHtml(d,x):MC.tab==="pred"?predHtml(d.pred,x)+valBox(x):MC.tab==="stats"?statsHtml(d.stats,x):MC.tab==="lu"?lxSafe(x)+luHtml(d.lineups,x):MC.tab==="inc"?incHtml(d.incidents):MC.tab==="com"?comHtml(d.commentary):MC.tab==="ps"?psHtml(d.player_stats,x):MC.tab==="odds"?oddsHtml(d,x):h2hHtml(d.h2h,x);
+  else if(!d)body=loading?'<div class="em">Memuat detail...</div>':'<div class="em">'+(x.status==="FT"&&x.src!=="HL"?'Detail laga ini belum tersimpan. Laga yang sudah selesai sedang dilengkapi bertahap (±100 laga per jam); coba buka lagi nanti.':x.src==="HL"?'Detail lengkap tidak tersedia untuk liga dari Highlightly.':'Detail lengkap disiapkan untuk laga live, 4 hari ke depan, dan laga yang sudah selesai.')+' Ringkasan tetap tersedia.</div>'+(MC.tab==="h2h"?h2hPanel(x):MC.tab==="pred"?snapHtml(null,x):"");
+  else body=MC.tab==="sum"?infoHtml(d,x):MC.tab==="pred"?predHtml(d.pred,x):MC.tab==="stats"?statsHtml(d.stats,x):MC.tab==="lu"?lxSafe(x)+luHtml(d.lineups,x):MC.tab==="inc"?incHtml(d.incidents):MC.tab==="com"?comHtml(d.commentary):MC.tab==="ps"?psHtml(d.player_stats,x):h2hHtml(d.h2h,x);
   b.innerHTML=h+body+(d?'<p class="cap" style="margin-top:14px">Detail diperbarui '+tf.format(new Date(d.updated))+' WITA · sumber '+(d.src==="HL"?"Highlightly":"BSD")+'</p>':"")
 }
 document.addEventListener("click",function(e){
@@ -2537,7 +2585,7 @@ document.addEventListener("click",function(e){
   if(t.closest("[data-mcx]")||t.id==="mc"){closeMC();return}
   var tb=t.closest("[data-mct]");if(tb){MC.tab=tb.dataset.mct;drawMC(findM(MC.id),MC.d);return}
   var sl=t.closest("[data-sl]");if(sl){SLF.st=sl.dataset.sl;SLF.u=1;renderLive();return}
-  var hb=t.closest("[data-hs]");if(hb){S.hs=hb.dataset.hs;draw();return}
+  if(t.closest("[data-klall]")){KL.all=!KL.all;var w=document.querySelector(".klw"),bt=document.querySelector("[data-klall]");if(w)w.classList.toggle("all",KL.all);if(bt)bt.textContent=KL.all?"Kolom ringkas":"Kolom lengkap";return}   /* V79: kolom lengkap Klasemen di HP */
 },true);
 document.addEventListener("change",function(e){if(e.target.id==="sl-lig"){SLF.lg=e.target.value;renderLive()}if(e.target.id==="kl-sel"){var v=e.target.value;showKl(/^\d+$/.test(v)?Number(v):v)}});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&TP.id!=null){tpClose();return}if(e.key==="Escape"&&MC.id&&!MC.panel)closeMC();var tk=(e.key==="Enter"||e.key===" ")&&e.target.closest&&e.target.closest("[data-tp]");if(tk){e.preventDefault();tpOpen(tk.dataset.tp,tk.dataset.tl);return}if((e.key==="Enter"||e.key===" ")&&e.target.closest&&e.target.closest("#tp [data-mc]"))tpClose();var c=e.target.closest&&!e.target.closest(".cdt")&&(e.target.closest(".cc[data-mc]")||e.target.closest(".rkc[data-mc]")||e.target.closest("#tp [data-mc]"));if(c&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openMC(c.dataset.mc)}});
