@@ -51,7 +51,14 @@ export function dataHealth(dir,{now=Date.now(),guard={},warn=[]}={}){
   const MB=J(dir+"model-bl.json");
   const ver={site,bsd:mv,modelBL:MB?{updated:MB.updated||null,n:MB.nMatches||null,partial:!!MB.partial}:null};
   const RI=J(dir+"rekam-index.json");if(RI){const s=RI.st||{},nm=L=>(L||[]).slice(0,5).map(x=>x.h+" vs "+x.a+" ("+(x.f||[]).join(", ")+")").join("; ");   // V62: sebut laganya
-    add("rekam","Rekam jejak prediksi",s.conflicts?"warn":"ok",(RI.total||0)+" catatan",s.conflicts?s.conflicts+" laga mendapat angka peluang berbeda setelah kickoff (angka lama dipertahankan): "+nm(s.cx):"0 konflik angka peluang, "+(s.dup||0)+" duplikat");
+    // V81a: konflik angka setelah kickoff = kuning hanya 48 jam setelah kickoff laganya; sesudah itu INFO (sudah ditangani, angka lama dipertahankan).
+    // Riwayat sumber menyimpan laga ~120 hari, jadi tanpa batas ini satu kejadian lama membuat status kuning berbulan-bulan dan menutupi masalah baru.
+    // Konflik yang tidak tercantum di cx (cx dibatasi 20) dianggap baru (hati-hati).
+    const CX=s.cx||[],fresh=CX.filter(x=>!(now-Date.parse(x.u)>=48*H)),nFresh=fresh.length+Math.max(0,(s.conflicts||0)-CX.length),old=CX.filter(x=>now-Date.parse(x.u)>=48*H);
+    add("rekam","Rekam jejak prediksi",nFresh?"warn":s.conflicts?"info":"ok",(RI.total||0)+" catatan",
+      nFresh?nFresh+" laga mendapat angka peluang berbeda setelah kickoff (angka lama dipertahankan): "+nm(fresh.length?fresh:CX)+(old.length?" · "+old.length+" laga lama sudah ditangani":"")
+      :s.conflicts?s.conflicts+" laga lama mendapat angka berbeda setelah kickoff, sudah ditangani (angka lama dipertahankan): "+nm(old)
+      :"0 konflik angka peluang, "+(s.dup||0)+" duplikat");
     if(s.moved)add("rekam-mv","Jadwal bergeser sesudah kickoff tercatat","info",s.moved+" laga",(nm(s.mvL)||"")+" — arsip tetap memakai angka saat kickoff semula; tidak dianggap masalah.")}
   // kelengkapan per laga
   const LG=new Map(),MD=new Map();

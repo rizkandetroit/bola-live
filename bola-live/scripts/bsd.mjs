@@ -929,7 +929,7 @@ async function main(){
     if(hist.length){try{const I0=await readState("rekam-index.json"),prev=[],miss=[];if(I0&&Array.isArray(I0.months))for(const q of I0.months){const R=await readState("rekam-"+q.m+".json");if(R&&Array.isArray(R.rows))prev.push(...R.rows);else miss.push(q.m)}
       if(miss.length)throw new Error("arsip bulan "+miss.join(", ")+" tidak terbaca; arsip tidak ditulis ulang agar tidak menyusut");
       const{rows,st}=mergeRekam(prev,hist,now),G=byMonth(rows);for(const m in G)writeState("rekam-"+m+".json",{v:1,m,rows:G[m]},{pub:true,dir});
-      writeState("rekam-index.json",rekIndex(G,now,st),{pub:true,dir});deep.rekam=rows.length;if(st.conflicts)ghWarn("rekam jejak: "+st.conflicts+" laga punya angka berbeda setelah kickoff; angka lama dipertahankan")}catch(e){errors.push("rekam jejak: "+e.message)}}
+      writeState("rekam-index.json",rekIndex(G,now,st),{pub:true,dir});deep.rekam=rows.length;{const nf=(st.cx||[]).filter(x=>!(now-Date.parse(x.u)>=48*36e5)).length+Math.max(0,(st.conflicts||0)-(st.cx||[]).length);if(nf)ghWarn("rekam jejak: "+nf+" laga punya angka berbeda setelah kickoff; angka lama dipertahankan")}   /* V81a: konflik lama (>48 jam setelah kickoff) tidak diperingatkan ulang tiap run */}catch(e){errors.push("rekam jejak: "+e.message)}}
     try{const LP=morningReport(hist,now);writeFileSync(dir+"laporan.json",JSON.stringify(LP));writeFileSync(dir+"laporan.txt",reportText(LP))}catch(e){errors.push("laporan pagi: "+e.message)}   // V48
   const links=(linked||[]).map(r=>({oid:r.oid,eid:r.eid,lid:r.lid,hid:r.hid,aid:r.aid,rl:r.rl,odds:r.odds,dx:r.dx,bp:r.p&&!r.np?{h:r.p.h,d:r.p.d,a:r.p.a}:null}));
   const all={updated:new Date(now).toISOString(),week:[from,to],errors:errors.slice(0,30).map(e=>"BSD: "+e),matches,links,

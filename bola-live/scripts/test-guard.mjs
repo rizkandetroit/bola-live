@@ -71,6 +71,16 @@ const run=(d,mode,env={})=>spawnSync(process.execPath,[join(here,"guard.mjs"),mo
  put(d,"site/all.json",{updated:iso(now),errors:[],bsd:{},matches:[]});assert.equal(dataHealth(S,{now,guard:{fixed:["results.json: 2000 -> 10"]}}).checks.find(c=>c.k==="guard").st,"warn");
  assert.equal(matchHealth([{eid:9,lid:1,league:"X",status:"FT",score:[2,1],utc:iso(now+80*H),home:{name:"a"},away:{name:"b"}}],now).an.map(a=>a.k).join(),"jadwal","V55b: selesai padahal kickoff di masa depan");
  {const q=m=>matchHealth([{eid:1,lid:5,status:"NS",utc:iso(now+H),p:{h:50,d:25,a:25},home:{name:"a"},away:{name:"b"},...m}],now,{lg:()=>null}).c;assert.equal(q({league:"Puchar Polski"}).tblNeed,0,"V52: piala tanpa klasemen tidak dihitung");assert.equal(q({league:"Ekstraklasa"}).tblNeed,1)}
+ // V81a: konflik angka setelah kickoff -> kuning hanya 48 jam setelah kickoff, sesudah itu INFO (laganya tetap disebut)
+ {put(d,"site/all.json",{updated:iso(now),errors:[],bsd:{calls:10},matches:[M[0]]});
+  const R=(st)=>{put(d,"site/rekam-index.json",{updated:iso(now),total:500,st});const Y=dataHealth(S,{now});return [Y.status,Y.checks.find(c=>c.k==="rekam")]};
+  let [s1,c1]=R({conflicts:1,cx:[{id:1,h:"PSMS Medan",a:"Putra Sinar Giri",u:iso(now-10*24*H),f:["bt"]}]});
+  assert.equal(c1.st,"info","konflik lama -> info");assert.equal(s1,"ok","konflik lama tidak membuat status kuning");assert(/PSMS Medan vs Putra Sinar Giri/.test(c1.note)&&/sudah ditangani/.test(c1.note),c1.note);
+  [s1,c1]=R({conflicts:1,cx:[{id:2,h:"A",a:"B",u:iso(now-5*H),f:["p"]}]});assert.equal(c1.st,"warn","konflik baru (<48 jam) -> kuning");assert.equal(s1,"warn");assert(/A vs B/.test(c1.note));
+  [s1,c1]=R({conflicts:2,cx:[{id:1,h:"PSMS Medan",a:"Putra Sinar Giri",u:iso(now-10*24*H),f:["bt"]},{id:2,h:"A",a:"B",u:iso(now-5*H),f:["p"]}]});assert.equal(c1.st,"warn");assert(/1 laga mendapat/.test(c1.note)&&/1 laga lama sudah ditangani/.test(c1.note),c1.note);
+  [s1,c1]=R({conflicts:25,cx:Array.from({length:20},(_,i)=>({id:i,h:"H"+i,a:"A"+i,u:iso(now-9*24*H),f:["p"]}))});assert.equal(c1.st,"warn","konflik di luar daftar cx dianggap baru");
+  [s1,c1]=R({conflicts:0,dup:0});assert.equal(c1.st,"ok");assert.equal(s1,"ok");
+  put(d,"site/rekam-index.json",{updated:iso(now),total:500,st:{conflicts:0,dup:0}});console.log("guard V81a konflik lama ok")}
  // data rusak tidak membuat pemeriksa gagal
  put(d,"site/all.json",{matches:[{status:"NS",utc:"bukan tanggal"},{status:"FT",utc:iso(now-H)},null].filter(Boolean)});assert.doesNotThrow(()=>dataHealth(S,{now}));
  assert.doesNotThrow(()=>dataHealth(join(d,"kosong")+"/",{now}));
